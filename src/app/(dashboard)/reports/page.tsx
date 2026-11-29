@@ -28,6 +28,13 @@ const SSS = dynamic(() => import("./sss/page"), {
   });
 const reports = [
   {
+    id: "analytics",
+    name: "HR Analytics",
+    group: "People",
+    description: "Explore workforce trends and HR insights.",
+    href: "/analytics",
+  },
+  {
     id: "sss",
     name: "SSS contributions",
     group: "Government",
@@ -110,7 +117,7 @@ export default function ReportsPage() {
           value={group}
           onChange={(e) => setGroup(e.target.value)}
         >
-          {["All", "Government", "Payroll", "Attendance"].map((g) => (
+          {["All", "Government", "Payroll", "Attendance", "People"].map((g) => (
             <option key={g}>{g}</option>
           ))}
         </select>

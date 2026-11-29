@@ -202,16 +202,8 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     label: "Reports",
-    href: "/analytics",
+    href: "/reports",
     icon: BarChart3,
-    children: [
-      { label: "HR Analytics", href: "/analytics", icon: BarChart3 },
-      { label: "Reports Center", href: "/reports", icon: FileText },
-      { label: "SSS R3", href: "/reports/sss", icon: FileText },
-      { label: "PhilHealth RF-1", href: "/reports/philhealth", icon: FileText },
-      { label: "Pag-IBIG MCRF", href: "/reports/pagibig", icon: FileText },
-      { label: "BIR", href: "/reports/bir", icon: FileText },
-    ],
   },
   {
     label: "Settings",
