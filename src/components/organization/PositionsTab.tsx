@@ -64,9 +64,10 @@ export function PositionsTab() {
     load()
   }
 
+  const [search,setSearch]=useState('')
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Positions</h1>
           <p className="text-gray-500 text-sm mt-1">Job positions and pay grade assignments</p>
@@ -77,6 +78,7 @@ export function PositionsTab() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3"><KpiCard icon={<Briefcase/>} label="Positions" value={loading?'...':positions.length}/><KpiCard icon={<Users/>} label="Assigned employees" tone="accent" value={loading?'...':positions.reduce((sum,p)=>sum+p._count.employees,0)}/><KpiCard icon={<Briefcase/>} label="Unfilled positions" value={loading?'...':positions.filter(p=>!p._count.employees).length}/></div>
+      <Input aria-label="Search positions" placeholder="Search position or department..." value={search} onChange={e=>setSearch(e.target.value)}/>
       {showForm && (
         <Card className="border-[#AAB7B7]">
           <CardHeader><CardTitle className="text-base">New Position</CardTitle></CardHeader>
@@ -116,7 +118,7 @@ export function PositionsTab() {
         <div className="p-8 text-center text-gray-400">No positions yet</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {positions.map(p => (
+          {positions.filter(p=>`${p.title} ${p.department?.name??''}`.toLowerCase().includes(search.toLowerCase())).map(p => (
             <Card key={p.id}>
               <CardContent className="p-4">
                 <div className="flex items-start justify-between">

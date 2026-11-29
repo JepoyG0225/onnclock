@@ -39,7 +39,7 @@ function subscribe(portal: boolean, callback: (update: Update) => void) {
             const fingerprint = fresh.map(n => n.key).sort().join('|')
             try { if (localStorage.getItem(key) === fingerprint) return; localStorage.setItem(key, fingerprint) } catch { /* private browsing */ }
             toast.info(fresh.length === 1 ? fresh[0].title : `${fresh.length} new notifications`, { description: fresh.length === 1 ? fresh[0].employee : undefined })
-            try { await enableNotificationSound() } catch { /* Browser requires a user gesture to enable sound. */ }
+            try { if (localStorage.getItem('onclock-notification-muted') !== 'true') await enableNotificationSound() } catch { /* Browser requires a user gesture to enable sound. */ }
           }
           if (navigator.locks) void navigator.locks.request(`notification-alert:${scope}`, announce)
           else void announce()

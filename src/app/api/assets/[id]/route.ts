@@ -1,3 +1,4 @@
+import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 /**
  * PATCH /api/assets/[id] — edit asset fields
  * DELETE /api/assets/[id] — delete asset (cascades assignment history)
@@ -77,4 +78,13 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
   await prisma.companyAsset.delete({ where: { id } })
   return NextResponse.json({ success: true })
+}
+
+export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}){
+ const {ctx,error}=await requireAuth();if(error)return error
+ if(!await ctxHasPermission(ctx,'assets:manage'))return NextResponse.json({error:'Asset access required'},{status:403})
+ const companyId=resolveCompanyIdForRequest(ctx,req);if(!companyId)return NextResponse.json({error:'Company required'},{status:400})
+ const gate=await requireHrisProOrTrialApi(companyId);if(gate)return gate
+ const{id}=await params;const asset=await prisma.companyAsset.findFirst({where:{id,companyId},include:{assignments:{orderBy:{assignedAt:'desc'},include:{employee:{select:{id:true,firstName:true,lastName:true,employeeNo:true}}}}}})
+ return asset?NextResponse.json({asset},{headers:{'Cache-Control':'private, no-store'}}):NextResponse.json({error:'Asset not found'},{status:404})
 }

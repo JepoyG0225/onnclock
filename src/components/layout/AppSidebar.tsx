@@ -101,6 +101,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: Users,
     children: [
       { label: "All Employees", href: "/employees", icon: Users },
+      { label: "Document Center", href: "/employee-files", icon: FileText, releasedAt: "2026-11-29T00:00:00+08:00" },
       { label: "Organization", href: "/organization", icon: Building2 },
       { label: "Recruitment", href: "/recruitment", icon: ClipboardList },
       { label: "Employee Journeys", href: "/employee-journeys", icon: ClipboardCheck, releasedAt: "2026-11-26T00:00:00+08:00" },
@@ -205,6 +206,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: BarChart3,
     children: [
       { label: "HR Analytics", href: "/analytics", icon: BarChart3 },
+      { label: "Reports Center", href: "/reports", icon: FileText },
       { label: "SSS R3", href: "/reports/sss", icon: FileText },
       { label: "PhilHealth RF-1", href: "/reports/philhealth", icon: FileText },
       { label: "Pag-IBIG MCRF", href: "/reports/pagibig", icon: FileText },

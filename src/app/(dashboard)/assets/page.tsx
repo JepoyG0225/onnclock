@@ -1,4 +1,5 @@
 'use client'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PermissionGate } from '@/components/auth/PermissionGate'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -38,6 +39,10 @@ const STATUS_CLR: Record<Asset['status'], string> = {
 const DEFAULT_CATEGORIES = ['Laptop', 'Desktop', 'Phone', 'ID Card', 'Uniform', 'Tablet', 'Headset', 'Vehicle', 'Other']
 
 export default function AssetsPage() {
+  const [detail,setDetail]=useState<(Omit<Asset,'assignments'>&{assignments:(Asset['assignments'][number]&{returnedAt:string|null;conditionAtIssue:string|null;conditionAtReturn:string|null;status:string})[]})|null>(null)
+  const [detailLoading,setDetailLoading]=useState(false),[detailOpen,setDetailOpen]=useState(false)
+  async function openDetail(id:string){setDetail(null);setDetailOpen(true);setDetailLoading(true);try{const r=await fetch('/api/assets/'+id);const d=await r.json();if(!r.ok)throw Error(d.error);setDetail(d.asset)}catch(e){toast.error(String(e));setDetailOpen(false)}finally{setDetailLoading(false)}}
+  async function repairAsset(){if(!detail)return;const status=detail.status==='IN_REPAIR'?'AVAILABLE':'IN_REPAIR';const r=await fetch('/api/assets/'+detail.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});if(!r.ok){toast.error((await r.json()).error);return}toast.success('Asset status updated');await openDetail(detail.id);await load()}
   const [assets, setAssets] = useState<Asset[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -162,8 +167,8 @@ export default function AssetsPage() {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-6">
-      <div className="flex items-start justify-between flex-wrap gap-3">
+    <div className="space-y-5 min-w-0">
+      <div className="flex items-start justify-between flex-wrap gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Boxes className="w-6 h-6 text-blue-600" />
@@ -238,7 +243,7 @@ export default function AssetsPage() {
                           <p className="text-xs text-slate-400">{a.serialNumber ?? ''}</p>
                         </td>
                         <td className="p-3"><Badge variant="outline">{a.category}</Badge></td>
-                        <td className="p-3">{a.name}</td>
+                        <td className="p-3"><button className="font-medium text-[#0054d7] text-left" onClick={()=>void openDetail(a.id)}>{a.name}</button>{a.warrantyUntil&&<p className="mt-1 text-xs text-slate-500">Warranty: {new Date(a.warrantyUntil).toLocaleDateString()}</p>}</td>
                         <td className="p-3 text-sm">
                           {active ? (
                             <>
@@ -283,7 +288,7 @@ export default function AssetsPage() {
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowAdd(false)} />
-          <Card className="relative w-full max-w-md shadow-2xl">
+          <Card className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">Add Asset</CardTitle>
               <PermissionGate permission="assets:manage"><button onClick={() => setShowAdd(false)}><X className="w-4 h-4 text-slate-400" /></button></PermissionGate>
@@ -314,9 +319,9 @@ export default function AssetsPage() {
 
       {/* Assign modal */}
       {assignFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-stretch justify-end">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setAssignFor(null)} />
-          <Card className="relative w-full max-w-md shadow-2xl">
+          <Card className="relative w-full max-w-xl h-full overflow-y-auto rounded-none sm:rounded-l-2xl shadow-2xl">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">Assign {assignFor.name}</CardTitle>
               <PermissionGate permission="assets:manage"><button onClick={() => setAssignFor(null)}><X className="w-4 h-4 text-slate-400" /></button></PermissionGate>
@@ -342,6 +347,7 @@ export default function AssetsPage() {
           </Card>
         </div>
       )}
+      <Dialog open={detailOpen} onOpenChange={setDetailOpen}><DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{detail?.name??'Asset details'}</DialogTitle></DialogHeader>{detailLoading?<AppSpinner className="py-10"/>:detail&&<><div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-sm"><div><p className="text-xs text-slate-500">Asset tag</p>{detail.assetTag||'Not set'}</div><div><p className="text-xs text-slate-500">Serial number</p>{detail.serialNumber||'Not set'}</div><div><p className="text-xs text-slate-500">Status</p>{detail.status.replaceAll('_',' ')}</div><div><p className="text-xs text-slate-500">Warranty</p>{detail.warrantyUntil?.slice(0,10)||'Not recorded'}</div></div><p className="text-sm text-slate-500">{detail.notes}</p>{['AVAILABLE','IN_REPAIR'].includes(detail.status)&&<PermissionGate permission="assets:manage"><Button variant="outline" onClick={repairAsset}>{detail.status==='IN_REPAIR'?'Return to available':'Send for repair'}</Button></PermissionGate>}<h3 className="font-semibold text-primary">Assignment history</h3>{detail.assignments.map(a=><article key={a.id} className="border-l-2 border-orange-300 pl-4 py-2"><p className="text-sm font-medium text-primary">{a.employee.firstName} {a.employee.lastName}</p><p className="text-xs text-slate-500">{a.employee.employeeNo} - {a.status}</p><p className="mt-2 text-xs">Issued {new Date(a.assignedAt).toLocaleDateString()} - {a.conditionAtIssue||'No issue condition recorded'}</p><p className="mt-1 text-xs">{a.returnedAt?`Returned ${new Date(a.returnedAt).toLocaleDateString()} - ${a.conditionAtReturn||'No return condition recorded'}`:'Not yet returned'}</p></article>)}{!detail.assignments.length&&<p className="text-sm text-slate-500">No assignments recorded.</p>}</>}</DialogContent></Dialog>
     </div>
   )
 }

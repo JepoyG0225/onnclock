@@ -73,14 +73,14 @@ export default function PagIBIGReportPage() {
         <CardContent className="p-4 flex flex-wrap gap-4 items-end">
           <div>
             <label className="text-xs font-medium text-gray-600 block mb-1">Month</label>
-            <select value={month} onChange={e => setMonth(Number(e.target.value))} className="border rounded px-3 py-2 text-sm">
+            <select value={month} onChange={e => setMonth(Number(e.target.value))} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm">
               {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
             </select>
           </div>
           <div>
             <label className="text-xs font-medium text-gray-600 block mb-1">Year</label>
-            <select value={year} onChange={e => setYear(Number(e.target.value))} className="border rounded px-3 py-2 text-sm">
-              {[2023, 2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
+            <select value={year} onChange={e => setYear(Number(e.target.value))} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+              {Array.from({length: 7}, (_, i) => new Date().getFullYear() + 1 - i).map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <Button onClick={downloadXLSX} disabled={downloading || rows.length === 0} className="bg-yellow-600 hover:bg-yellow-700">

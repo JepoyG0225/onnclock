@@ -56,6 +56,12 @@ export default function SSSReportPage() {
     }
   }
 
+  function downloadCSV() {
+    const cell=(v:unknown)=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"'
+    const data=[['Employee number','SSS number','Last name','First name','MSC','Employee share','Employer share','EC','Total'],...rows.map(r=>[r.employeeNo,r.sssNo,r.lastName,r.firstName,r.msc,r.employeeShare,r.employerShare,r.ec,r.total])]
+    const url=URL.createObjectURL(new Blob(['\uFEFF'+data.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+    const a=document.createElement('a');a.href=url;a.download=`SSS-R3-${year}-${month}.csv`;a.click();URL.revokeObjectURL(url)
+  }
   const totalEmployee = rows.reduce((s, r) => s + r.employeeShare, 0)
   const totalEmployer = rows.reduce((s, r) => s + r.employerShare, 0)
   const totalEC       = rows.reduce((s, r) => s + r.ec, 0)
@@ -78,7 +84,7 @@ export default function SSSReportPage() {
             <select
               value={month}
               onChange={e => setMonth(Number(e.target.value))}
-              className="border rounded px-3 py-2 text-sm"
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm"
             >
               {MONTHS.map((m, i) => (
                 <option key={m} value={i + 1}>{m}</option>
@@ -90,9 +96,9 @@ export default function SSSReportPage() {
             <select
               value={year}
               onChange={e => setYear(Number(e.target.value))}
-              className="border rounded px-3 py-2 text-sm"
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm"
             >
-              {[2023, 2024, 2025, 2026].map(y => (
+              {Array.from({length: 7}, (_, i) => new Date().getFullYear() + 1 - i).map(y => (
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>
@@ -101,7 +107,7 @@ export default function SSSReportPage() {
             <Download className="w-4 h-4 mr-2" />
             {downloading ? 'Generating...' : 'Download XLSX'}
           </Button>
-          <Button onClick={downloadXLSX} disabled={downloading || rows.length === 0} variant="outline">
+          <Button onClick={downloadCSV} disabled={downloading || rows.length === 0} variant="outline">
             <FileSpreadsheet className="w-4 h-4 mr-2" />
             Download CSV
           </Button>

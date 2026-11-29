@@ -1,6 +1,7 @@
 ﻿'use client'
 
-import { useLiveNotifications, enableNotificationSound } from '@/components/notifications-live'
+import { NotificationSoundControl } from '@/components/NotificationSoundControl'
+import { useLiveNotifications } from '@/components/notifications-live'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { signOut } from 'next-auth/react'
@@ -33,6 +34,7 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
   const router = useRouter()
   const { collapsed, setMobileOpen } = useSidebar()
   const isMobile = useIsMobile()
+  const [notificationTab,setNotificationTab]=useState<'requests'|'updates'>('requests')
   const [allItems, setAllItems] = useState<Array<{
     id: string
     type: 'LEAVE' | 'DTR' | 'DISCIPLINARY' | 'TIME_CORRECTION' | 'OVERTIME' | 'CASH_ADVANCE' | 'BUDGET' | 'PAYROLL' | 'EXPENSE' | 'REST_DAY'
@@ -176,7 +178,7 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
               )}
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent align="end" className="w-[min(420px,calc(100vw-24px))] rounded-2xl p-2">
             <div className="flex items-center justify-between px-2 py-1.5">
               <DropdownMenuLabel className="py-0">Notifications</DropdownMenuLabel>
               {items.length > 0 && (
@@ -189,9 +191,10 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
                 </button>
               )}
             </div>
-        <Button variant="ghost" size="sm" className="text-xs" onClick={() => { void enableNotificationSound().then(() => toast.success('Notification sound enabled')).catch(() => toast.error('Allow audio in your browser to hear notifications')) }} title="Enable notification sound">Enable sound</Button>
+<NotificationSoundControl/>
             <DropdownMenuSeparator />
-            {items.length === 0 && personal.length === 0 ? (
+            <div className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">{(['requests','updates'] as const).map(tab=><button type="button" key={tab} data-app-tab data-active={notificationTab===tab} onClick={()=>setNotificationTab(tab)} className="rounded-lg px-3 py-2 text-xs font-medium text-primary">{tab==='requests'?'Requests':'Updates'} <span data-tab-counter className="ml-1 rounded-full px-1.5">{tab==='requests'?items.length:unreadPersonal}</span></button>)}</div>
+            {(notificationTab==='requests'?items.length===0:personal.length===0) ? (
               <div className="px-3 py-4 text-xs text-gray-400 text-center">
                 <Bell className="w-5 h-5 text-gray-200 mx-auto mb-1.5" />
                 All caught up
@@ -199,7 +202,7 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
             ) : (
               <div className="max-h-80 overflow-auto">
                 {/* Admin pending-approval feed (ephemeral, localStorage-dismissed) */}
-                {items.map(item => (
+                {notificationTab==='requests'&&items.map(item => (
                   <DropdownMenuItem
                     key={item.id}
                     className="flex items-start gap-2 py-2.5 hover:bg-gray-50 focus:bg-gray-50 cursor-pointer"
@@ -219,13 +222,13 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
                       {item.employee && (
                         <p className="text-[11px] text-gray-500 truncate">{item.employee} · {item.employeeNo}</p>
                       )}
-                      <p className="text-[10px] text-gray-400">{new Date(item.createdAt).toLocaleString()}</p>
+                      <p className="text-[10px] text-gray-400">{new Date(item.createdAt).toLocaleString()}</p><p className="mt-1 text-xs font-medium text-[#0054d7]">Review request</p>
                     </div>
                   </DropdownMenuItem>
                 ))}
 
                 {/* Personal in-app notifications (persistent, cross-device) */}
-                {personal.length > 0 && (
+                {notificationTab==='updates'&&personal.length > 0 && (
                   <>
                     {items.length > 0 && <DropdownMenuSeparator />}
                     <div className="px-2 py-1 flex items-center justify-between">

@@ -1,3 +1,4 @@
+import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 import { randomUUID } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
@@ -51,6 +52,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const { id } = await params
   const { ctx, error } = await requireAuth()
   if (error) return error
+  if (!await ctxHasPermission(ctx, 'employees:read')) return NextResponse.json({error:'Employee document access required'},{status:403})
 
   const employee = await prisma.employee.findFirst({
     where: { id, companyId: ctx.companyId },
@@ -81,6 +83,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params
   const { ctx, error } = await requireAuth()
   if (error) return error
+  if (!await ctxHasPermission(ctx, 'employees:write')) return NextResponse.json({error:'Employee document upload access required'},{status:403})
 
   const employee = await prisma.employee.findFirst({
     where: { id, companyId: ctx.companyId },

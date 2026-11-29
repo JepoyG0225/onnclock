@@ -7,6 +7,7 @@ export function mutationPermissions(path: string, method: string): Permission[] 
   const at = (prefix: string) => p === prefix || p.startsWith(prefix + '/')
   // Personal self-service uses ownership checks in its handlers.
   if (at('/api/employees/me') || at('/api/users/me')) return null
+  if (at('/api/employee-files')) return ['documents:manage']
   if (at('/api/employees')) return [method === 'DELETE' && /^\/api\/employees\/[^/]+$/.test(p) ? 'employees:delete' : 'employees:write']
   if (at('/api/dtr')) return [/(?:approve|weekly-approve|approve-all)$/.test(p) ? 'dtr:approve' : 'dtr:write']
   if (p === '/api/attendance/admin-action') return ['dtr:write']
