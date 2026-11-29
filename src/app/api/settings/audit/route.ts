@@ -86,6 +86,19 @@ export async function GET(req: NextRequest) {
       { action: { contains: q, mode: "insensitive" } },
       { userId: { contains: q, mode: "insensitive" } },
     ];
+  const employeeId=p.get('employee');
+  if(employeeId){
+    if(!await prisma.employee.findFirst({where:{id:employeeId,companyId:ctx.companyId},select:{id:true}}))return NextResponse.json({error:'Employee not found'},{status:404});
+    const [dtr,leaves,documents,slips]=await Promise.all([
+      prisma.dTRRecord.findMany({where:{employeeId},select:{id:true}}),prisma.leaveRequest.findMany({where:{employeeId},select:{id:true}}),
+      prisma.employeeDocument.findMany({where:{employeeId},select:{id:true}}),prisma.payslip.findMany({where:{employeeId},select:{id:true}})
+    ]);
+    where.AND=[{OR:[{entityId:employeeId},{newValues:{path:['employeeId'],equals:employeeId}},{oldValues:{path:['employeeId'],equals:employeeId}},
+      {entity:{in:['DTR','DTRRecord','DtrRecord']},entityId:{in:dtr.map(r=>r.id)}},
+      {entity:{in:['LeaveRequest','LEAVE','Leave']},entityId:{in:leaves.map(r=>r.id)}},
+      {entity:'EmployeeDocument',entityId:{in:documents.map(r=>r.id)}},{entity:{in:['Payslip','PAYSLIP']},entityId:{in:slips.map(r=>r.id)}}]}];
+  }
+  const employeeOptions=await prisma.employee.findMany({where:{companyId:ctx.companyId},select:{id:true,firstName:true,lastName:true,employeeNo:true},orderBy:{lastName:'asc'}});
   const exporting = p.get("format") === "csv";
   const [rows, totalCount, entities, actions, members] = await Promise.all([
     prisma.auditLog.findMany({
@@ -114,10 +127,17 @@ export async function GET(req: NextRequest) {
     where: { id: { in: [...new Set(rows.map((r) => r.userId))] } },
     select: { id: true, name: true, email: true },
   });
+  const documentEventIds=rows.filter(r=>r.entity==='EmployeeDocument').map(r=>r.entityId);
+  const payslipEventIds=rows.filter(r=>/^(Payslip|PAYSLIP)$/.test(r.entity)).map(r=>r.entityId);
+  const [documentOwners,payrollLinks]=await Promise.all([
+    documentEventIds.length?prisma.employeeDocument.findMany({where:{id:{in:documentEventIds},employee:{companyId:ctx.companyId}},select:{id:true,employeeId:true}}):[],
+    payslipEventIds.length?prisma.payslip.findMany({where:{id:{in:payslipEventIds},employee:{companyId:ctx.companyId}},select:{id:true,payrollRunId:true}}):[]
+  ]);
   const logs = rows.map((r) => ({
     ...r,
     oldValues: redact(r.oldValues),
     newValues: redact(r.newValues),
+    recordUrl: r.entity === "EmployeeDocument" ? "/employee-files?employee="+encodeURIComponent(String((r.newValues as {employeeId?:string}|null)?.employeeId||employeeId||documentOwners.find(d=>d.id===r.entityId)?.employeeId||r.entityId)) : /^(Employee|EMPLOYEE)$/.test(r.entity) ? "/employees/"+encodeURIComponent(r.entityId) : /^(DTR|DTRRecord|DtrRecord)$/.test(r.entity) ? "/timesheets" : /^(LeaveRequest|LEAVE|Leave)$/.test(r.entity) ? "/leaves" : /^(Payslip|PAYSLIP)$/.test(r.entity) ? (payrollLinks.find(p=>p.id===r.entityId)?"/payroll/"+payrollLinks.find(p=>p.id===r.entityId)!.payrollRunId:"/payroll") : null,
     userName: users.find((u) => u.id === r.userId)?.name ?? null,
     userEmail: users.find((u) => u.id === r.userId)?.email ?? null,
   }));
@@ -166,6 +186,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json(
     {
       logs,
+      employees: employeeOptions.map(e=>({id:e.id,name:`${e.lastName}, ${e.firstName} (${e.employeeNo})`})),
       totalCount,
       page,
       limit,

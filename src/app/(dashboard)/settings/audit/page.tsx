@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { ModuleHeading } from "@/components/ui/module-heading";
@@ -15,6 +16,7 @@ import { Download, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 type Log = {
   id: string;
+  recordUrl?:string|null;
   action: string;
   entity: string;
   entityId: string;
@@ -28,6 +30,7 @@ type Log = {
 export default function AuditPage() {
   const [filters, setFilters] = useState({
       q: "",
+      employee: "",
       entity: "",
       action: "",
       user: "",
@@ -41,6 +44,7 @@ export default function AuditPage() {
       entities: string[];
       actions: string[];
       users: { id: string; name: string }[];
+      employees?:{id:string;name:string}[];
     }>({ logs: [], totalCount: 0, entities: [], actions: [], users: [] }),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -120,6 +124,7 @@ export default function AuditPage() {
           value={filters.q}
           onChange={(e) => filter("q", e.target.value)}
         />
+        <select aria-label="Employee timeline" className="h-10 min-w-0 rounded-xl border px-3 text-sm" value={filters.employee} onChange={e=>filter('employee',e.target.value)}><option value="">All employee timelines</option>{data.employees?.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select>
         {(["entity", "action", "user"] as const).map((k) => (
           <select
             key={k}
@@ -206,6 +211,7 @@ export default function AuditPage() {
                       >
                         View changes
                       </button>
+                      {l.recordUrl&&<Link className="mt-2 block text-xs text-blue-700" href={l.recordUrl}>Open related record</Link>}
                     </td>
                   </tr>
                 ))}

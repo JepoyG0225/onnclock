@@ -1,4 +1,5 @@
 'use client'
+import { useReportPeriod } from '@/components/reports/ReportPeriod'
 import { useEffect, useState } from 'react'
 import { FileText, RefreshCw, Download, Printer, SlidersHorizontal, Eye } from 'lucide-react'
 import { AppSpinner } from '@/components/ui/AppSpinner'
@@ -8,7 +9,9 @@ import { type AttendanceReport, type ReportEmployee, type ReportType, reportType
 
 const phTime = (value: string | null) => value ? new Date(value).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' }) : '—'
 export default function AttendanceReports({ standalone = false }: { standalone?: boolean }) {
-  const [month, setMonth] = useState(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).format(new Date()))
+  const savedPeriod=useReportPeriod()
+  const [month, setMonth] = useState(() => savedPeriod ? `${savedPeriod.year}-${String(savedPeriod.month).padStart(2,'0')}` : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).format(new Date()))
+  useEffect(()=>{const [y,m]=month.split('-').map(Number);if(y&&m)savedPeriod?.onChange?.(m,y)},[month])
   const [period, setPeriod] = useState<'month' | 'date' | 'range'>('month')
   const [reportDate, setReportDate] = useState(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()))
   const [rangeStart, setRangeStart] = useState(reportDate), [rangeEnd, setRangeEnd] = useState(reportDate)

@@ -1,3 +1,4 @@
+import {currentDocuments} from '@/lib/documents/policy'
 import {prisma} from '@/lib/prisma'
 import {phToday} from './policy'
 import {jsonData} from './service'
@@ -7,7 +8,8 @@ export async function syncExpiryRecords(companyId?:string){
  const [documents,certifications]=await Promise.all([
  prisma.employeeDocument.findMany({where:{expiresAt:{lte:until},employee:{isActive:true,...(companyId?{companyId}:{})}},include:{employee:{select:{companyId:true}}}}),
  prisma.employeeCertification.findMany({where:{expiryDate:{lte:until},employee:{isActive:true,...(companyId?{companyId}:{})}},include:{employee:{select:{companyId:true}}}})])
- const sources=[...documents.map(d=>({type:'DOCUMENT',id:d.id,employeeId:d.employeeId,companyId:d.employee.companyId,title:d.documentType,date:d.expiresAt!})),...certifications.map(d=>({type:'CERTIFICATION',id:d.id,employeeId:d.employeeId,companyId:d.employee.companyId,title:d.name,date:d.expiryDate!}))]
+ const revisions=await prisma.hrOperation.findMany({where:{...(companyId?{companyId}:{}),kind:'DOCUMENT_SUBMISSION',status:'APPROVED'},select:{status:true,data:true}})
+ const sources=[...currentDocuments(documents,revisions).map(d=>({type:'DOCUMENT',id:d.id,employeeId:d.employeeId,companyId:d.employee.companyId,title:d.documentType,date:d.expiresAt!})),...certifications.map(d=>({type:'CERTIFICATION',id:d.id,employeeId:d.employeeId,companyId:d.employee.companyId,title:d.name,date:d.expiryDate!}))]
  let created=0
  for(const s of sources){const date=s.date.toISOString().slice(0,10),requestKey=`expiry:${s.type}:${s.id}:${date}`
  const result=await prisma.hrOperation.createMany({skipDuplicates:true,data:[{companyId:s.companyId,employeeId:s.employeeId,requestKey,kind:'EXPIRY',title:`${s.title} expiry`.slice(0,200),status:'OPEN',dueDate:s.date,createdBy:'system-expiry-monitor',data:jsonData({documentType:s.title,expiryDate:date,reference:'',renewedDate:null,notes:'Update or renew the source record after review.',sourceType:s.type,sourceId:s.id})}]});created+=result.count

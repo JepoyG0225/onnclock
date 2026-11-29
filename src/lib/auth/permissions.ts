@@ -231,6 +231,7 @@ export function routePermission(pathname: string): Permission | null {
 
 /** Whether a user holding `granted` permissions may open `pathname`. */
 export function canAccessRoute(pathname: string, granted: readonly string[]): boolean {
+  if(pathname.replace(/\/$/,'') === '/reports')return ['reports:generate','dtr:read','payroll:read','analytics:read'].some(p=>granted.includes(p))
   if(pathname === '/employee-journeys')return ['onboarding:manage','offboarding:manage'].some(p=>granted.includes(p))
   if(pathname === '/requisitions' || pathname.startsWith('/requisitions/')) return ['budget:read','budget:approve','payroll:read','employees:read','expenses:read','expenses:approve'].some(p=>granted.includes(p))
   const required = routePermission(pathname)
@@ -391,7 +392,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'contracts', label: 'Contracts & regularization', permission: 'contracts:manage', paths: ["/hr-center"] },
       { key: 'compliance', label: 'Government compliance', permission: 'compliance:manage' },
       { key: 'expiry_monitor', label: 'Document requirements checklist, expiry monitoring & reminders', permission: 'documents:manage' },
-      { key: 'documents', label: 'HR documents & templates (create, edit, delete templates)', permission: 'documents:manage' },
+      { key: 'documents', label: 'HR documents: submissions, review, reminders, group checklists & templates', permission: 'documents:manage' },
       { key: 'ssscases', label: 'SSS benefit cases', permission: 'ssscases:manage' },
       { key: 'wageorders', label: 'Wage-order checks', permission: 'wageorders:manage' },
       { key: 'salarychanges', label: 'Salary changes', permission: 'salarychanges:manage' },
@@ -415,7 +416,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'philhealth_reports', label: 'PhilHealth RF-1 Reports', permission: 'reports:generate', paths: ['/reports/philhealth'] },
       { key: 'pagibig_reports', label: 'Pag-IBIG MCRF Reports', permission: 'reports:generate', paths: ['/reports/pagibig'] },
       { key: 'bir_reports', label: 'BIR Reports', permission: 'reports:generate', paths: ['/reports/bir'] },
-      { key: 'reports',            label: 'Government Reports',       permission: 'reports:generate', paths: ["/reports"] },
+      { key: 'reports',            label: 'Reports Center, presets & scheduled exports',       permission: 'reports:generate', paths: ["/reports"] },
       { key: 'analytics_access', label: 'Analytics Access', permission: 'analytics:read' },
     ],
   },
@@ -430,7 +431,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'approvals_manage', label: 'Manage Approval Workflows', permission: 'approvals:manage', paths: ["/settings/workflows"] },
       { key: 'payroll_rules',      label: 'Shift Differential',       permission: 'settings:write', paths: ["/settings/payroll-rules"] },
       { key: 'audit',              label: 'Audit & Compliance',       permission: 'users:manage', paths: ["/settings/audit"] },
-      { key: 'audit_read', label: 'Audit records, change comparison & export', permission: 'audit:read' },
+      { key: 'audit_read', label: 'Audit records, employee timelines, comparisons & export', permission: 'audit:read' },
       { key: 'billing',            label: 'Billing',                  permission: 'users:manage', paths: ["/settings/billing", "/billing"] },
       { key: 'billing_manage', label: 'Manage Billing', permission: 'billing:manage' },
       { key: 'users',              label: 'User Management',          permission: 'users:manage', paths: ["/settings/users"] },

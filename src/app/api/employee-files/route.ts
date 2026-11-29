@@ -1,3 +1,9 @@
+import {
+  checklistSchema,
+  readChecklist,
+  requiredTypes,
+  currentDocuments,
+} from "@/lib/documents/policy";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/api-auth";
 import { ctxHasPermission } from "@/lib/auth/effective-permissions";
@@ -20,7 +26,15 @@ async function access(permission: "employees:read" | "documents:manage") {
 export async function GET() {
   const { ctx, error } = await access("employees:read");
   if (error || !ctx) return error!;
-  const [employees, config, canManage, canUpload] = await Promise.all([
+  const [
+    employees,
+    config,
+    canManage,
+    canUpload,
+    revisions,
+    departments,
+    positions,
+  ] = await Promise.all([
     prisma.employee.findMany({
       where: { companyId: ctx.companyId, isActive: true },
       select: {
@@ -29,6 +43,9 @@ export async function GET() {
         lastName: true,
         employeeNo: true,
         documents: true,
+        departmentId: true,
+        positionId: true,
+        employmentStatus: true, employmentType:true,
       },
       orderBy: { lastName: "asc" },
     }),
@@ -37,20 +54,42 @@ export async function GET() {
     }),
     ctxHasPermission(ctx, "documents:manage"),
     ctxHasPermission(ctx, "employees:write"),
+    prisma.hrOperation.findMany({
+      where: {
+        companyId: ctx.companyId,
+        kind: "DOCUMENT_SUBMISSION",
+        status: "APPROVED",
+      },
+      select: { data: true, status: true },
+    }),
+    prisma.department.findMany({
+      where: { companyId: ctx.companyId },
+      select: { id: true, name: true },
+    }),
+    prisma.position.findMany({
+      where: { companyId: ctx.companyId },
+      select: { id: true, title: true },
+    }),
   ]);
   return NextResponse.json(
     {
-      employees,
-      requirements: (config?.data as { types?: string[] } | null)?.types ?? [],
+      employees: employees.map((e) => ({
+        ...e,
+        allDocuments: e.documents,
+        documents: currentDocuments(e.documents, revisions),
+        requirements: requiredTypes(readChecklist(config?.data), e),
+      })),
+      ...readChecklist(config?.data),
+      requirements: readChecklist(config?.data).types,
+      departments,
+      positions,
       canManage,
       canUpload,
     },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }
-const schema = z.object({
-  types: z.array(z.string().trim().min(1).max(100)).max(50),
-});
+const schema = checklistSchema;
 export async function POST(req: NextRequest) {
   const { ctx, error } = await access("documents:manage");
   if (error || !ctx) return error!;
@@ -63,6 +102,27 @@ export async function POST(req: NextRequest) {
   const types = [
     ...new Map(parsed.data.types.map((t) => [t.toLowerCase(), t])).values(),
   ];
+  const rules = parsed.data.rules;
+  for (const rule of rules) {
+    if (
+      rule.departmentId &&
+      !(await prisma.department.findFirst({
+        where: { id: rule.departmentId, companyId: ctx.companyId },
+      }))
+    )
+      return NextResponse.json(
+        { error: "Invalid department" },
+        { status: 422 },
+      );
+    if (
+      rule.positionId &&
+      !(await prisma.position.findFirst({
+        where: { id: rule.positionId, companyId: ctx.companyId },
+      }))
+    )
+      return NextResponse.json({ error: "Invalid position" }, { status: 422 });
+  }
+  const payload = { types, rules, reminders: parsed.data.reminders };
   await prisma.$transaction(async (tx) => {
     const requestKey = "document-checklist:" + ctx.companyId;
     const old = await tx.hrOperation.findUnique({ where: { requestKey } });
@@ -74,10 +134,10 @@ export async function POST(req: NextRequest) {
         kind: "DOCUMENT_CHECKLIST_CONFIG",
         title: "Employee document requirements",
         status: "ACTIVE",
-        data: { types },
+        data: payload,
         createdBy: ctx.userId,
       },
-      update: { data: { types }, version: { increment: 1 } },
+      update: { data: payload, version: { increment: 1 } },
     });
     await tx.auditLog.create({
       data: {
@@ -87,7 +147,7 @@ export async function POST(req: NextRequest) {
         entity: "DocumentChecklist",
         entityId: requestKey,
         oldValues: old?.data ?? {},
-        newValues: { types },
+        newValues: payload,
       },
     });
   });

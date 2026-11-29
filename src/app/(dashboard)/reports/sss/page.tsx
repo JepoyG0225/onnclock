@@ -1,4 +1,5 @@
 'use client'
+import { useReportPeriod } from '@/components/reports/ReportPeriod'
 import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { AppSpinner } from '@/components/ui/AppSpinner'
@@ -20,9 +21,11 @@ interface SSSRow {
 }
 
 export default function SSSReportPage() {
+  const period = useReportPeriod()
   const now = new Date()
-  const [month, setMonth] = useState(now.getMonth() + 1)
-  const [year,  setYear]  = useState(now.getFullYear())
+  const [month, setMonth] = useState(period?.month ?? now.getMonth() + 1)
+  const [year,  setYear]  = useState(period?.year ?? now.getFullYear())
+  useEffect(()=>{period?.onChange?.(month,year)},[month,year])
   const [rows,  setRows]  = useState<SSSRow[]>([])
   const [loading, setLoading] = useState(false)
   const [downloading, setDownloading] = useState(false)

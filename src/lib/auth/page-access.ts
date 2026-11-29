@@ -203,6 +203,7 @@ export function canAccessPath(
   if (pathname.startsWith("/admin") || pathname.startsWith("/api")) {
     return true;
   }
+  if(pathname.replace(/\/$/,'')==='/reports')return ['reports:generate','dtr:read','payroll:read','analytics:read'].some(p=>userPermissions.includes(p as Permission));
   const required = getRequiredPermissionsForPath(pathname);
   if (!required.length) return true;
   return required.some((p) => userPermissions.includes(p));

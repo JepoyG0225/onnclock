@@ -1,9 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import DocumentWorkflow from "@/components/documents/DocumentWorkflow";
+import type { Checklist } from "@/lib/documents/policy";
 import Link from "next/link";
 import { ModuleHeading } from "@/components/ui/module-heading";
 import { Button } from "@/components/ui/button";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -13,7 +21,14 @@ import {
 } from "@/components/ui/dialog";
 import { AppSpinner } from "@/components/ui/AppSpinner";
 import { KpiCard } from "@/components/ui/kpi-card";
-import { FileText, AlertCircle, CheckCircle, Upload, Plus, Trash2 } from "lucide-react";
+import {
+  FileText,
+  AlertCircle,
+  CheckCircle,
+  Upload,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 type Doc = {
   id: string;
@@ -28,6 +43,7 @@ type Employee = {
   lastName: string;
   employeeNo: string;
   documents: Doc[];
+  requirements?: string[];
 };
 export default function EmployeeFiles() {
   const [data, setData] = useState<{
@@ -35,12 +51,18 @@ export default function EmployeeFiles() {
       requirements: string[];
       canManage: boolean;
       canUpload: boolean;
+      rules?: Checklist["rules"];
+      reminders?: boolean;
+      departments?: { id: string; name: string }[];
+      positions?: { id: string; title: string }[];
     }>({ employees: [], requirements: [], canManage: false, canUpload: false }),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [q, setQ] = useState(""),
     [status, setStatus] = useState("all"),
     [config, setConfig] = useState(false),
+    [rules, setRules] = useState<Checklist["rules"]>([]),
+    [reminders, setReminders] = useState(false),
     [requirements, setRequirements] = useState<string[]>([]),
     [selected, setSelected] = useState<Employee | null>(null),
     [preview, setPreview] = useState<Doc | null>(null),
@@ -56,6 +78,16 @@ export default function EmployeeFiles() {
       const d = await r.json();
       if (!r.ok) throw Error(d.error || "Unable to load files");
       setData(d);
+      const requested = new URLSearchParams(window.location.search).get(
+        "employee",
+      );
+      if (requested)
+        setSelected(
+          (current) =>
+            current ??
+            d.employees.find((e: Employee) => e.id === requested) ??
+            null,
+        );
       setSelected((s) =>
         s ? (d.employees.find((e: Employee) => e.id === s.id) ?? null) : null,
       );
@@ -78,7 +110,7 @@ export default function EmployeeFiles() {
     !expired(d) &&
     new Date(d.expiresAt).getTime() <= Date.now() + 30 * 86400000;
   const missing = (e: Employee) =>
-    data.requirements.filter(
+    (e.requirements ?? data.requirements).filter(
       (t) =>
         !e.documents.some(
           (d) =>
@@ -102,9 +134,9 @@ export default function EmployeeFiles() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          types: requirements
-            .map((s) => s.trim())
-            .filter(Boolean),
+          rules,
+          reminders,
+          types: requirements.map((s) => s.trim()).filter(Boolean),
         }),
       });
       const d = await r.json();
@@ -154,6 +186,8 @@ export default function EmployeeFiles() {
             <Button
               onClick={() => {
                 setRequirements([...data.requirements]);
+                setRules(data.rules ?? []);
+                setReminders(!!data.reminders);
                 setConfig(true);
               }}
             >
@@ -200,7 +234,7 @@ export default function EmployeeFiles() {
               icon={<CheckCircle />}
             />
           </div>
-          {!data.requirements.length && (
+          {!data.requirements.length && !data.rules?.length && (
             <p className="rounded-xl bg-blue-50 p-4 text-sm text-primary">
               No company checklist configured. Add required document types to
               track completeness.
@@ -254,8 +288,8 @@ export default function EmployeeFiles() {
                     </td>
                     <td className="p-4">{e.documents.length}</td>
                     <td className="p-4">
-                      {data.requirements.length
-                        ? `${data.requirements.length - missing(e).length} / ${data.requirements.length}`
+                      {(e.requirements ?? data.requirements).length
+                        ? `${(e.requirements ?? data.requirements).length - missing(e).length} / ${(e.requirements ?? data.requirements).length}`
                         : "Not configured"}
                     </td>
                     <td className="p-4 text-xs text-slate-500">
@@ -289,7 +323,9 @@ export default function EmployeeFiles() {
       <Dialog open={config} onOpenChange={setConfig}>
         <DialogContent className="mx-4 max-w-xl">
           <DialogHeader className="border-b border-slate-100 pb-4">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[#ff5900]">Document checklist</p>
+            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[#ff5900]">
+              Document checklist
+            </p>
             <DialogTitle>Required employee documents</DialogTitle>
             <p className="mt-2 text-sm leading-6 text-slate-500">
               Choose the documents employees need to keep on file.
@@ -298,35 +334,267 @@ export default function EmployeeFiles() {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium text-primary">Document types</p>
-              <span className="text-xs text-slate-500">{requirements.length} / 50</span>
+              <span className="text-xs text-slate-500">
+                {requirements.length} / 50
+              </span>
             </div>
             <div className="max-h-[40vh] space-y-2 overflow-y-auto pr-1">
               {requirements.map((name, index) => (
-                <div key={index} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-xs font-semibold text-[#ff5900]">{index + 1}</span>
-                  <Input aria-label={`Document ${index + 1}`} placeholder="e.g. Government ID" maxLength={100} disabled={busy} value={name}
+                <div
+                  key={index}
+                  className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-xs font-semibold text-[#ff5900]">
+                    {index + 1}
+                  </span>
+                  <Input
+                    aria-label={`Document ${index + 1}`}
+                    placeholder="e.g. Government ID"
+                    maxLength={100}
+                    disabled={busy}
+                    value={name}
                     className="min-w-0 flex-1 bg-white"
-                    onChange={e => setRequirements(items => items.map((item, i) => i === index ? e.target.value : item))} />
-                  <button type="button" aria-label={`Remove document ${index + 1}`} disabled={busy}
+                    onChange={(e) =>
+                      setRequirements((items) =>
+                        items.map((item, i) =>
+                          i === index ? e.target.value : item,
+                        ),
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove document ${index + 1}`}
+                    disabled={busy}
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                    onClick={() => setRequirements(items => items.filter((_, i) => i !== index))}>
+                    onClick={() =>
+                      setRequirements((items) =>
+                        items.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
                     <Trash2 size={16} />
                   </button>
                 </div>
               ))}
-              {!requirements.length && <p className="rounded-xl border border-dashed p-5 text-center text-sm text-slate-500">No required documents yet. Add a document to start your checklist.</p>}
+              {!requirements.length && (
+                <p className="rounded-xl border border-dashed p-5 text-center text-sm text-slate-500">
+                  No required documents yet. Add a document to start your
+                  checklist.
+                </p>
+              )}
             </div>
-            <Button variant="outline" className="w-full border-dashed" disabled={busy || requirements.length >= 50}
-              onClick={() => setRequirements(items => [...items, ""])}>
-              <Plus size={16} className="mr-2" />Add document
+            <Button
+              variant="outline"
+              className="w-full border-dashed"
+              disabled={busy || requirements.length >= 50}
+              onClick={() => setRequirements((items) => [...items, ""])}
+            >
+              <Plus size={16} className="mr-2" />
+              Add document
             </Button>
             <p className="text-xs leading-5 text-slate-500">
               Match each name to the document type used when uploading files.
               Expired documents are counted as missing requirements.
             </p>
           </div>
+          <div className="mt-5 space-y-3 border-t pt-4">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={reminders}
+                onChange={(e) => setReminders(e.target.checked)}
+              />
+              Daily reminders for missing or expired requirements
+            </label>
+            <h3 className="text-sm font-semibold">
+              Additional requirements by employee group
+            </h3>
+            <p className="text-xs text-slate-500">
+              Matching groups add to the company checklist. Leave a filter blank
+              to include everyone.
+            </p>
+            {rules.map((rule, i) => (
+              <div
+                key={i}
+                className="space-y-2 rounded-xl border bg-slate-50 p-3"
+              >
+                <Input
+                  aria-label={`Group ${i + 1} name`}
+                  placeholder="Group name"
+                  value={rule.name}
+                  onChange={(e) =>
+                    setRules((items) =>
+                      items.map((r, n) =>
+                        n === i ? { ...r, name: e.target.value } : r,
+                      ),
+                    )
+                  }
+                />
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <select
+                    aria-label="Department"
+                    className="w-full rounded-lg border p-2 text-sm"
+                    value={rule.departmentId}
+                    onChange={(e) =>
+                      setRules((items) =>
+                        items.map((r, n) =>
+                          n === i ? { ...r, departmentId: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="">All departments</option>
+                    {data.departments?.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Position"
+                    className="w-full rounded-lg border p-2 text-sm"
+                    value={rule.positionId}
+                    onChange={(e) =>
+                      setRules((items) =>
+                        items.map((r, n) =>
+                          n === i ? { ...r, positionId: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="">All positions</option>
+                    {data.positions?.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.title}
+                      </option>
+                    ))}
+                  </select>
+                  <select aria-label="Employment type" className="w-full rounded-lg border p-2 text-sm" value={rule.employmentType} onChange={e=>setRules(items=>items.map((r,n)=>n===i?{...r,employmentType:e.target.value as Checklist["rules"][number]["employmentType"]}:r))}><option value="">All employment types</option>{['FULL_TIME','PART_TIME','CONTRACTUAL'].map(t=><option key={t}>{t}</option>)}</select>
+                  <select
+                    aria-label="Employment status"
+                    className="w-full rounded-lg border p-2 text-sm"
+                    value={rule.employmentStatus}
+                    onChange={(e) =>
+                      setRules((items) =>
+                        items.map((r, n) =>
+                          n === i
+                            ? {
+                                ...r,
+                                employmentStatus: e.target
+                                  .value as Checklist["rules"][number]["employmentStatus"],
+                              }
+                            : r,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="">All employment statuses</option>
+                    {[
+                      "PROBATIONARY",
+                      "REGULAR",
+                      "CONTRACTUAL",
+                      "PART_TIME",
+                      "PROJECT_BASED",
+                      "RESIGNED",
+                      "TERMINATED",
+                      "RETIRED",
+                    ].map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+                {rule.types.map((t, j) => (
+                  <div key={j} className="flex gap-2">
+                    <Input
+                      aria-label={`Group document ${j + 1}`}
+                      value={t}
+                      placeholder="Document type"
+                      onChange={(e) =>
+                        setRules((items) =>
+                          items.map((r, n) =>
+                            n === i
+                              ? {
+                                  ...r,
+                                  types: r.types.map((v, k) =>
+                                    k === j ? e.target.value : v,
+                                  ),
+                                }
+                              : r,
+                          ),
+                        )
+                      }
+                    />
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setRules((items) =>
+                          items.map((r, n) =>
+                            n === i
+                              ? {
+                                  ...r,
+                                  types: r.types.filter((_, k) => k !== j),
+                                }
+                              : r,
+                          ),
+                        )
+                      }
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ))}
+                <div className="flex justify-between gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setRules((items) =>
+                        items.map((r, n) =>
+                          n === i ? { ...r, types: [...r.types, ""] } : r,
+                        ),
+                      )
+                    }
+                  >
+                    Add document
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setRules((items) => items.filter((_, n) => n !== i))
+                    }
+                  >
+                    Remove group
+                  </Button>
+                </div>
+              </div>
+            ))}
+            <Button
+              variant="outline"
+              disabled={rules.length >= 50}
+              onClick={() =>
+                setRules((items) => [
+                  ...items,
+                  {
+                    name: "",
+                    departmentId: "",
+                    positionId: "",
+                    employmentStatus: "", employmentType:"",
+                    types: [""],
+                  },
+                ])
+              }
+            >
+              Add employee group
+            </Button>
+          </div>
           <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
-            <Button variant="outline" disabled={busy} onClick={() => setConfig(false)}>Cancel</Button>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => setConfig(false)}
+            >
+              Cancel
+            </Button>
             <Button disabled={busy} onClick={saveRequirements}>
               {busy ? "Saving..." : "Save requirements"}
             </Button>
@@ -334,72 +602,18 @@ export default function EmployeeFiles() {
         </DialogContent>
       </Dialog>
       <Dialog open={!!selected} onOpenChange={(v) => !v && setSelected(null)}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="mx-4 sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {selected?.firstName} {selected?.lastName} - Files
             </DialogTitle>
           </DialogHeader>
-          {selected?.documents.map((d) => (
-            <div
-              key={d.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
-            >
-              <div>
-                <p className="font-medium text-primary">{d.documentType}</p>
-                <p className="text-xs text-slate-500">{d.fileName}</p>
-                <p
-                  className={`mt-1 text-xs ${expired(d) ? "text-red-700" : soon(d) ? "text-orange-700" : "text-slate-500"}`}
-                >
-                  {d.expiresAt
-                    ? `${expired(d) ? "Expired" : soon(d) ? "Expiring soon" : "Expires"}: ${d.expiresAt.slice(0, 10)}`
-                    : "No expiry recorded"}
-                </p>
-              </div>
-              <Button variant="outline" onClick={() => setPreview(d)}>
-                Preview
-              </Button>
-            </div>
-          ))}
-          {selected && !selected.documents.length && (
-            <p className="text-sm text-slate-500">No files uploaded yet.</p>
-          )}
-          {data.canUpload && (
-            <div className="my-4 space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-              <h3 className="font-medium text-primary">Upload document</h3>
-              <div className="space-y-2">
-                <label id="upload-document-type-label" className="block text-xs font-medium text-primary">Document type</label>
-                <Select value={customType ? "custom" : type ? `type-${data.requirements.indexOf(type)}` : ""}
-                  onValueChange={value => { setCustomType(value === "custom"); setType(value === "custom" ? "" : data.requirements[Number(value.slice(5))]); }}>
-                  <SelectTrigger aria-labelledby="upload-document-type-label" className="h-11 rounded-xl border-slate-200 bg-white px-4 shadow-none focus:ring-orange-200">
-                    <SelectValue placeholder="Select a document type" />
-                  </SelectTrigger>
-                  <SelectContent className="z-[70] rounded-xl border-slate-200 bg-white p-1 shadow-xl">
-                    {data.requirements.map((name, index) => <SelectItem className="rounded-lg py-3 focus:bg-orange-50 focus:text-[#162d54]" key={name} value={`type-${index}`}>{name}</SelectItem>)}
-                    <SelectItem className="rounded-lg py-3 text-[#0054d7] focus:bg-orange-50" value="custom">Other document type...</SelectItem>
-                  </SelectContent>
-                </Select>
-                {customType && <Input aria-label="Custom document type" placeholder="Enter document name" maxLength={100} value={type} onChange={e => setType(e.target.value)} className="h-11 rounded-xl bg-white" />}
-              </div>
-              <label className="block text-xs text-slate-500">
-                Expiry date (optional)
-                <Input
-                  type="date"
-                  value={expiry}
-                  onChange={(e) => setExpiry(e.target.value)}
-                />
-              </label>
-              <Input
-                aria-label="Select document file"
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-              <div className="flex justify-end border-t border-slate-200 pt-3"><Button disabled={busy || !file || !type.trim()} onClick={upload}>
-                <Upload size={16} />
-                {busy ? "Uploading..." : "Upload document"}
-              </Button></div>
-            </div>
+          {selected && (
+            <DocumentWorkflow
+              key={selected.id}
+              employeeId={selected.id}
+              onChange={() => void load()}
+            />
           )}
           <Link
             href={"/employees/" + selected?.id}

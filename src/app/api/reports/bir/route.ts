@@ -1,3 +1,4 @@
+import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -9,6 +10,7 @@ export const runtime = 'nodejs'
 export async function GET(req: NextRequest) {
   const { ctx, error } = await requireAuth()
   if (error) return error
+  if (!await ctxHasPermission(ctx, 'reports:generate')) return NextResponse.json({error:'Report access required'},{status:403})
 
   const { searchParams } = new URL(req.url)
   const type  = searchParams.get('type') ?? '1601c'

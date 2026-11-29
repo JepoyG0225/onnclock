@@ -1,4 +1,5 @@
 'use client'
+import { useReportPeriod } from '@/components/reports/ReportPeriod'
 import { useEffect, useMemo, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -312,9 +313,11 @@ function AnnualizationPanel({ year }: { year: number }) {
 }
 
 export default function BIRReportPage() {
+  const period = useReportPeriod()
   const now = new Date()
-  const [month, setMonth] = useState(now.getMonth() + 1)
-  const [year,  setYear]  = useState(now.getFullYear())
+  const [month, setMonth] = useState(period?.month ?? now.getMonth() + 1)
+  const [year,  setYear]  = useState(period?.year ?? now.getFullYear())
+  useEffect(()=>{period?.onChange?.(month,year)},[month,year])
   const [employees, setEmployees] = useState<{ id: string; firstName: string; lastName: string; employeeNo: string }[]>([])
   const [employeeId, setEmployeeId] = useState('')
   const selectedEmployee = employees.find(e => e.id === employeeId)
