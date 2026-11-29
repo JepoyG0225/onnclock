@@ -10,3 +10,12 @@ For every new feature, module, page, or privileged action:
 - Do not change existing companies' role grants merely to add checklist entries.
 
 The user expects deployment after completed changes unless they explicitly request otherwise in the current task.
+
+# Company setup guide maintenance
+
+For every new or materially changed feature/module:
+- Update `SETUP_STEPS` in `src/lib/onboarding/setup-journey.ts` in the same change. Include a useful setup/review action, current destination, permission, and plan gate; update existing steps when navigation changes.
+- Preserve existing step IDs and saved completion. Use a new stable ID for a newly required setup/review action so it appears for existing companies.
+- Keep optional workflows as review steps; do not require sample transactions, uploads, or enabling optional automation to reach completion.
+- Hide the guide and active-step overlay only when all applicable steps are complete. Newly added applicable steps should make it visible again; do not persist a permanent dismissal at 100%.
+- Extend and run `tests/setup-journey.test.cjs` along with permission checks before deployment.

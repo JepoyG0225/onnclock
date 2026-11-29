@@ -40,3 +40,22 @@ test('plan and permission filtering excludes inaccessible modules',async()=>{con
 test('read-only setup cannot mark any step reviewed',async()=>{const f=fixture(['settings:read']);const r=await f.route.PATCH({json:async()=>({id:'attendance',done:true})});assert.equal(r.status,403);assert.equal(f.writes.length,0)})
 test('automatic steps cannot be forged; review updates are atomic and tenant bound',async()=>{const f=fixture();assert.equal((await f.route.PATCH({json:async()=>({id:'department',done:true})})).status,422);assert.equal((await f.route.PATCH({json:async()=>({id:'roles',done:true})})).status,200);assert.equal(f.writes.length,1);assert.equal(f.writes[0].at(-1),'company-a');assert.equal(f.writes[0][1],'{"roles":true}')})
 test('unknown and plan-locked steps are rejected',async()=>{const f=fixture(all,false);for(const id of ['unknown','learning'])assert.equal((await f.route.PATCH({json:async()=>({id,done:true})})).status,422);assert.equal(f.writes.length,0)})
+
+test('100 percent requires every step; new steps reopen progress without resetting completed steps',()=>{
+ const {setupProgress}=loader()('src/lib/onboarding/setup-journey.ts');
+ assert.deepEqual(setupProgress([{done:true}]),{done:1,complete:true,percent:100});
+ assert.deepEqual(setupProgress([{done:true},{done:false}]),{done:1,complete:false,percent:50});
+ assert.equal(setupProgress([...Array(200).fill({done:true}),{done:false}]).percent,99);
+ assert.equal(setupProgress([]).complete,false);
+});
+test('completed guide renders no launcher or active-step overlay',()=>{
+ function component(done){let state=0;const values=[{steps:[{id:'test',done,automatic:null}],canEdit:true},false,'test'];const hooks={...React,useState:init=>[state<values.length?values[state++]:(state++,typeof init==='function'?init():init),()=>{}],useEffect:()=>{},useRef:()=>({current:0}),useCallback:fn=>fn};const C=loader({'react':hooks,'next/navigation':{usePathname:()=>'/reports',useRouter:()=>({push:()=>{}})}})('src/components/onboarding/CompanySetupJourney.tsx').CompanySetupJourney;return C({companyId:'a'})}
+ assert.equal(component(true),null);assert.notEqual(component(false),null);
+});
+test('setup catalog covers recent modules with unique stable IDs and current navigation',()=>{
+ const {SETUP_STEPS}=loader()('src/lib/onboarding/setup-journey.ts');assert.equal(new Set(SETUP_STEPS.map(s=>s.id)).size,SETUP_STEPS.length);
+ for(const id of ['document-center','document-rules','report-presets','audit-timelines','payroll-operations'])assert.ok(SETUP_STEPS.find(s=>s.id===id));
+ assert.equal(SETUP_STEPS.find(s=>s.id==='reports').href,'/reports');
+ assert.equal(SETUP_STEPS.find(s=>s.id==='attendance-reports').href,'/reports');
+ for(const step of SETUP_STEPS){assert.ok(all.includes(step.permission));assert.ok(step.description.trim());assert.ok(step.href.startsWith('/'))}
+});

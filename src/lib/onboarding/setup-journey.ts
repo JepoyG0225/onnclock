@@ -27,7 +27,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "title": "Set request approvers",
     "description": "Assign approvers for leave, cash advances, expenses and attendance.",
     "href": "/settings/approvals",
-    "permission": "settings:write",
+    "permission": "approvals:manage",
     "automatic": null,
     "pro": false
   },
@@ -113,10 +113,10 @@ export const SETUP_STEPS: SetupStep[] = [
   },
   {
     "id": "attendance-reports",
-    "module": "Attendance",
+    "module": "Reports Center",
     "title": "Explore attendance reports",
-    "description": "Choose an employee and period to report attendance and daily activities.",
-    "href": "/attendance/reports",
+    "description": "Open Reports Center and select Attendance reports to preview timesheets and daily activity logs.",
+    "href": "/reports",
     "permission": "dtr:read",
     "automatic": null,
     "pro": false
@@ -167,7 +167,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "title": "Review leave encashment",
     "description": "Check which leave types are convertible and how approved conversions enter payroll.",
     "href": "/leaves/encashments",
-    "permission": "leaves:read",
+    "permission": "payroll:read",
     "automatic": null,
     "pro": false
   },
@@ -177,7 +177,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "title": "Review payroll settings",
     "description": "Confirm pay periods, contribution schedules and payroll rules.",
     "href": "/payroll/settings",
-    "permission": "payroll:read",
+    "permission": "payroll:write",
     "automatic": null,
     "pro": false
   },
@@ -206,7 +206,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "module": "Payroll & finance",
     "title": "Review budget requisitions",
     "description": "Check how budgets are requested, reviewed and approved.",
-    "href": "/budget-requisitions",
+    "href": "/requisitions",
     "permission": "budget:read",
     "automatic": null,
     "pro": true
@@ -216,7 +216,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "module": "Payroll & finance",
     "title": "Set up expense reimbursement",
     "description": "Review expense types, receipts, approvals and bank or cash reimbursement tracking.",
-    "href": "/expenses",
+    "href": "/requisitions?tab=expenses",
     "permission": "expenses:read",
     "automatic": null,
     "pro": true
@@ -247,7 +247,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "title": "Customize your payslip design",
     "description": "Choose company colors, header, footer and deduction visibility.",
     "href": "/payroll/settings",
-    "permission": "payroll:read",
+    "permission": "payroll:write",
     "automatic": null,
     "pro": false
   },
@@ -403,10 +403,10 @@ export const SETUP_STEPS: SetupStep[] = [
   },
   {
     "id": "reports",
-    "module": "Reports",
-    "title": "Review government reports",
-    "description": "Locate SSS, PhilHealth, Pag-IBIG and BIR reports for completed payrolls.",
-    "href": "/reports/sss",
+    "module": "Reports Center",
+    "title": "Explore Reports Center",
+    "description": "Choose government, payroll and attendance reports from the report selector.",
+    "href": "/reports",
     "permission": "reports:generate",
     "automatic": null,
     "pro": false
@@ -420,5 +420,111 @@ export const SETUP_STEPS: SetupStep[] = [
     "permission": "analytics:read",
     "automatic": null,
     "pro": true
+  },
+  {
+    "id": "document-center",
+    "module": "Document Center",
+    "title": "Review employee document collection",
+    "description": "Review required files, employee submissions, HR decisions, replacements and version history.",
+    "href": "/employee-files",
+    "permission": "employees:read",
+    "automatic": null,
+    "pro": true
+  },
+  {
+    "id": "document-rules",
+    "module": "Document Center",
+    "title": "Configure document requirements and reminders",
+    "description": "Set company and employee-group checklists, then choose whether daily missing-document reminders are needed.",
+    "href": "/employee-files",
+    "permission": "documents:manage",
+    "automatic": null,
+    "pro": true
+  },
+  {
+    "id": "report-presets",
+    "module": "Reports Center",
+    "title": "Review saved reports and scheduled exports",
+    "description": "Save favorite presets and choose daily, weekly or monthly CSV summaries when useful. Scheduling is optional.",
+    "href": "/reports",
+    "permission": "reports:generate",
+    "automatic": null,
+    "pro": false
+  },
+  {
+    "id": "audit-timelines",
+    "module": "Company & access",
+    "title": "Review employee audit timelines",
+    "description": "Filter changes by employee, compare recorded values and open related records.",
+    "href": "/settings/audit",
+    "permission": "audit:read",
+    "automatic": null,
+    "pro": false
+  },
+  {
+    "id": "payroll-operations",
+    "module": "Payroll & finance",
+    "title": "Review planning and remittances",
+    "description": "Review payroll cost planning and government remittance tracking.",
+    "href": "/payroll/operations",
+    "permission": "payroll:read",
+    "automatic": null,
+    "pro": false
+  },
+  {
+    "id": "time-corrections",
+    "module": "Attendance",
+    "title": "Review time correction requests",
+    "description": "Check original clock entries and how corrections are reviewed.",
+    "href": "/time-corrections",
+    "permission": "corrections:approve",
+    "automatic": null,
+    "pro": false
+  },
+  {
+    "id": "holiday-calendar",
+    "module": "Attendance",
+    "title": "Review the holiday calendar",
+    "description": "Confirm holidays that apply to your company and review employee holiday-pay eligibility.",
+    "href": "/holidays",
+    "permission": "settings:read",
+    "automatic": null,
+    "pro": false
+  },
+  {
+    "id": "live-attendance-map",
+    "module": "Attendance",
+    "title": "Review the live attendance map",
+    "description": "Locate employee attendance locations and review the map filters.",
+    "href": "/attendance/map",
+    "permission": "dtr:read",
+    "automatic": null,
+    "pro": false
+  },
+  {
+    "id": "storage",
+    "module": "Company & access",
+    "title": "Review file storage",
+    "description": "Check available storage and how uploaded files count toward your plan.",
+    "href": "/settings/storage",
+    "permission": "billing:manage",
+    "automatic": null,
+    "pro": false
+  },
+  {
+    "id": "billing",
+    "module": "Company & access",
+    "title": "Review billing and seats",
+    "description": "Check your subscription, available seats, credits and renewal details.",
+    "href": "/settings/billing",
+    "permission": "billing:manage",
+    "automatic": null,
+    "pro": false
   }
 ]
+
+export function setupProgress(steps: readonly {done:boolean}[]) {
+  const done=steps.filter(step=>step.done).length;
+  const complete=steps.length>0 && done===steps.length;
+  return {done,complete,percent:complete?100:steps.length?Math.min(99,Math.round(done/steps.length*100)):0};
+}

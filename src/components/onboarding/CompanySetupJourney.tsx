@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { CheckCircle2, Circle, Compass, ArrowRight, RefreshCw, X } from 'lucide-react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import type { SetupStep } from '@/lib/onboarding/setup-journey'
+import { setupProgress, type SetupStep } from '@/lib/onboarding/setup-journey'
 
 type Step = SetupStep & { done: boolean }
 type Progress = { steps: Step[]; canEdit: boolean }
@@ -32,9 +32,10 @@ export function CompanySetupJourney({ companyId }: { companyId: string }) {
   }, [load, active, open])
   useEffect(() => { try { setActive(sessionStorage.getItem(`setup-step:${companyId}`)) } catch {} }, [companyId])
   function select(id: string | null) { setActive(id); try { if (id) sessionStorage.setItem(`setup-step:${companyId}`, id); else sessionStorage.removeItem(`setup-step:${companyId}`) } catch {} }
-  const steps = data?.steps ?? [], done = steps.filter(s => s.done).length
-  const percent = steps.length ? Math.round(done / steps.length * 100) : 0
+  const steps = data?.steps ?? [];
+  const {done,percent,complete}=setupProgress(steps)
   const current = steps.find(s => s.id === active), next = steps.find(s => !s.done)
+  useEffect(()=>{if(complete){setOpen(false);setActive(null);try{sessionStorage.removeItem(`setup-step:${companyId}`)}catch{}}},[complete,companyId])
   function guide(step: Step) { select(step.id); setOpen(false); router.push(step.href) }
   async function mark(step: Step, complete: boolean) {
     if (saving || !data?.canEdit || step.automatic) return
@@ -46,6 +47,7 @@ export function CompanySetupJourney({ companyId }: { companyId: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save progress.') }
     finally { setSaving(false) }
   }
+  if((!data && !error) || complete || (data && !steps.length))return null
   return <>
     {current && !open && <section aria-label="Current setup step" className="fixed bottom-20 right-4 z-40 w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-blue-100 bg-white p-4 shadow-xl">
       <button onClick={() => select(null)} aria-label="Pause setup guide" className="absolute right-3 top-3 rounded p-1 text-slate-500"><X className="h-4 w-4" /></button>
