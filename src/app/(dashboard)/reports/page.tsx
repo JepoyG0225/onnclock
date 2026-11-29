@@ -2,9 +2,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { FileText, ArrowUpRight, Search } from "lucide-react";
+import { FileText, ArrowUpRight } from "lucide-react";
 import { ModuleHeading } from "@/components/ui/module-heading";
-import { Input } from "@/components/ui/input";
 import { AppSpinner } from "@/components/ui/AppSpinner";
 const SSS = dynamic(() => import("./sss/page"), {
     loading: () => (
@@ -26,6 +25,9 @@ const SSS = dynamic(() => import("./sss/page"), {
       <AppSpinner className="py-12" message="Loading report preview..." />
     ),
   });
+const Attendance = dynamic(() => import("@/components/attendance/AttendanceReports"), {
+  loading: () => <AppSpinner className="py-12" message="Loading report preview..." />,
+});
 const reports = [
   {
     id: "analytics",
@@ -85,101 +87,37 @@ const reports = [
   },
 ];
 export default function ReportsPage() {
-  const [q, setQ] = useState(""),
-    [group, setGroup] = useState("All"),
-    [selected, setSelected] = useState("sss");
-  const rows = reports.filter(
-    (r) =>
-      (group === "All" || r.group === group) &&
-      `${r.name} ${r.description}`.toLowerCase().includes(q.toLowerCase()),
-  );
+  const [selected, setSelected] = useState("sss");
+  const report = reports.find(r => r.id === selected)!;
+  const hasPreview = report.group === "Government" || selected === "attendance";
   return (
-    <div className="space-y-5 min-w-0">
-      <ModuleHeading
-        eyebrow="Reporting workspace"
-        title="Reports Center"
-        description="Find a report, review the figures, then export the selected period."
-      />
-      <div className="flex flex-wrap gap-3 rounded-2xl border bg-white p-4">
-        <div className="relative flex-1 min-w-48">
-          <Search size={16} className="absolute left-3 top-3 text-slate-400" />
-          <Input
-            aria-label="Search reports"
-            className="pl-9"
-            placeholder="Search reports..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
-        <select
-          aria-label="Report category"
-          className="rounded-xl border px-3 text-sm"
-          value={group}
-          onChange={(e) => setGroup(e.target.value)}
-        >
-          {["All", "Government", "Payroll", "Attendance", "People"].map((g) => (
-            <option key={g}>{g}</option>
-          ))}
-        </select>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {rows.map((r) => (
-          <article
-            key={r.id}
-            className={`rounded-2xl border bg-white p-4 ${selected === r.id ? "border-[#ff5900] ring-1 ring-orange-100" : "border-slate-200"}`}
-          >
-            <FileText className="mb-3 text-[#ff5900]" size={20} />
-            <p className="text-[10px] uppercase tracking-wide text-slate-500">
-              {r.group}
-            </p>
-            <h2 className="mt-1 font-semibold text-primary">{r.name}</h2>
-            <p className="mt-2 min-h-10 text-xs leading-5 text-slate-500">
-              {r.description}
-            </p>
-            {r.group === "Government" ? (
-              <button
-                className="mt-4 text-sm font-semibold text-[#0054d7]"
-                onClick={() => setSelected(r.id)}
-              >
-                Preview report
-              </button>
-            ) : (
-              <Link
-                className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#0054d7]"
-                href={r.href}
-              >
-                Open reports <ArrowUpRight size={14} />
-              </Link>
-            )}
-          </article>
-        ))}
-      </div>
-      {!rows.length && (
-        <p className="p-6 text-center text-slate-500">No matching reports.</p>
-      )}
-      <section
-        className="min-w-0 rounded-2xl border bg-slate-50 p-3 sm:p-5"
-        aria-label="Report preview"
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-semibold text-primary">Report preview</h2>
-          <Link
-            className="text-xs text-[#0054d7]"
-            href={reports.find((r) => r.id === selected)!.href}
-          >
-            Open full report
+    <div className="min-w-0 space-y-5">
+      <ModuleHeading eyebrow="Reporting workspace" title="Reports Center"
+        description="Choose a report, review the figures, then export the selected period." />
+      <div className="rounded-2xl border bg-white p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <label htmlFor="report-type" className="mb-2 block text-xs font-medium text-primary">Report type</label>
+            <select id="report-type" value={selected} onChange={e => setSelected(e.target.value)}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-orange-200">
+              {["Government", "Attendance", "Payroll", "People"].map(group => (
+                <optgroup key={group} label={group}>{reports.filter(r => r.group === group).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</optgroup>
+              ))}
+            </select>
+          </div>
+          <Link href={report.href} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ff5900] px-4 text-sm font-medium text-white hover:bg-orange-600">
+            Open {hasPreview ? "full report" : "reports"}<ArrowUpRight size={16} />
           </Link>
         </div>
-        {selected === "sss" ? (
-          <SSS />
-        ) : selected === "philhealth" ? (
-          <PH />
-        ) : selected === "pagibig" ? (
-          <PI />
-        ) : (
-          <BIR />
-        )}
-      </section>
+        <p className="mt-3 text-xs leading-5 text-slate-500">{report.description}</p>
+      </div>
+      {hasPreview ? <section className="min-w-0 rounded-2xl border bg-slate-50 p-3 sm:p-5" aria-label="Report preview">
+        {selected === "sss" ? <SSS /> : selected === "philhealth" ? <PH /> : selected === "pagibig" ? <PI /> : selected === "bir" ? <BIR /> : <Attendance />}
+      </section> : <div className="rounded-2xl border bg-white p-6 text-center sm:p-10">
+        <FileText className="mx-auto mb-3 text-[#ff5900]" size={28} />
+        <h2 className="font-semibold text-primary">{report.name}</h2>
+        <p className="mt-2 text-sm text-slate-500">Use Open reports to select a period and review {report.name.toLowerCase()}.</p>
+      </div>}
     </div>
   );
 }

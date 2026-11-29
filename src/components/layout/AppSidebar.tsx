@@ -114,7 +114,6 @@ const NAV_ITEMS: NavItem[] = [
     icon: Clock,
     children: [
       { label: "Timesheets", href: "/timesheets", icon: Clock },
-      { label: "Attendance Reports", href: "/attendance/reports", icon: Calendar },
       { label: "Live GPS Map", href: "/attendance/map", icon: MapPin },
       { label: "Schedules", href: "/schedules", icon: Calendar },
       {
@@ -201,7 +200,7 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    label: "Reports",
+    label: "Reports Center",
     href: "/reports",
     icon: BarChart3,
   },
@@ -269,7 +268,7 @@ export function AppSidebar({
     "Employment",
     "Time & Attendance",
     "Leave Management",
-    "Reports",
+    "Reports Center",
     "Settings",
     "Payroll & Finance",
   ]);
