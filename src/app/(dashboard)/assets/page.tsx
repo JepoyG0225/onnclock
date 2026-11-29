@@ -1,4 +1,5 @@
 'use client'
+import { ModuleHelp } from "@/components/ui/module-help";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PermissionGate } from '@/components/auth/PermissionGate'
 
@@ -168,7 +169,7 @@ export default function AssetsPage() {
 
   return (
     <div className="space-y-5 min-w-0">
-      <div className="flex items-start justify-between flex-wrap gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5">
+      <div className="relative flex items-start justify-between flex-wrap gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5 pr-12"><ModuleHelp title="Assets" description="Track company equipment, employee assignments, returns, warranties, and repairs." />
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Boxes className="w-6 h-6 text-blue-600" />

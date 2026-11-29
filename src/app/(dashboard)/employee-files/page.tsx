@@ -286,24 +286,37 @@ export default function EmployeeFiles() {
         </>
       )}
       <Dialog open={config} onOpenChange={setConfig}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className="mx-4 max-w-xl">
+          <DialogHeader className="border-b border-slate-100 pb-4">
+            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[#ff5900]">Document checklist</p>
             <DialogTitle>Required employee documents</DialogTitle>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Choose the documents employees need to keep on file.
+            </p>
           </DialogHeader>
-          <p className="text-sm text-slate-500">
-            One document type per line. Match the types used when uploading
-            files. Expired documents do not satisfy a requirement.
-          </p>
-          <textarea
-            aria-label="Required document types"
-            rows={8}
-            className="rounded-xl border p-3"
-            value={requirements}
-            onChange={(e) => setRequirements(e.target.value)}
-          />
-          <Button disabled={busy} onClick={saveRequirements}>
-            Save requirements
-          </Button>
+          <div className="space-y-3">
+            <label htmlFor="required-document-types" className="block text-sm font-medium text-primary">Document types</label>
+            <textarea
+              id="required-document-types"
+              aria-label="Required document types"
+              aria-describedby="document-types-help"
+              rows={6}
+              placeholder={"e.g. Government ID\nEmployment contract\nMedical certificate"}
+              className="block min-h-44 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm leading-7 text-primary placeholder:text-slate-400 focus:border-[#0054d7] focus:outline-none focus:ring-2 focus:ring-blue-100"
+              value={requirements}
+              onChange={(e) => setRequirements(e.target.value)}
+            />
+            <p id="document-types-help" className="text-xs leading-5 text-slate-500">
+              Enter one type per line, matching the type used when uploading files.
+              Expired documents are counted as missing requirements.
+            </p>
+          </div>
+          <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+            <Button variant="outline" disabled={busy} onClick={() => setConfig(false)}>Cancel</Button>
+            <Button disabled={busy} onClick={saveRequirements}>
+              {busy ? "Saving..." : "Save requirements"}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
       <Dialog open={!!selected} onOpenChange={(v) => !v && setSelected(null)}>

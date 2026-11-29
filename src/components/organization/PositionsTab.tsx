@@ -1,4 +1,5 @@
 'use client'
+import { ModuleHelp } from "@/components/ui/module-help";
 import { KpiCard } from '@/components/ui/kpi-card'
 import { PermissionGate } from '@/components/auth/PermissionGate'
 import { useState, useEffect } from 'react'
@@ -67,7 +68,7 @@ export function PositionsTab() {
   const [search,setSearch]=useState('')
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5">
+      <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5 pr-12"><ModuleHelp title="Positions" description="Manage job titles and their departments to keep employee roles organized." />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Positions</h1>
           <p className="text-gray-500 text-sm mt-1">Job positions and pay grade assignments</p>

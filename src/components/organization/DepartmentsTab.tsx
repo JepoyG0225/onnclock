@@ -1,4 +1,5 @@
 'use client'
+import { ModuleHelp } from "@/components/ui/module-help";
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 import { KpiCard } from '@/components/ui/kpi-card'
@@ -149,7 +150,7 @@ export function DepartmentsTab() {
     <div className="space-y-6">
 
       {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5">
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5 pr-12"><ModuleHelp title="Departments" description="Organize employees into departments and manage department details." />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Departments</h1>
           <p className="text-gray-500 text-sm mt-0.5">

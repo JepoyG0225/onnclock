@@ -1,4 +1,5 @@
 'use client'
+import { ModuleHelp } from "@/components/ui/module-help";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
@@ -49,7 +50,7 @@ export function LearningClient({ portal=false }:{ portal?:boolean }) {
   const expired=(date:string|null)=>Boolean(date&&new Date(date).getTime()<renderedAt)
   const soon=(date:string|null)=>Boolean(date&&!expired(date)&&new Date(date).getTime()<=certificateWarningCutoff)
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5"><div><h1 className="text-2xl font-bold">{portal?'My Learning & Certifications':'Learning & Certifications'}</h1><p className="text-sm text-gray-500">Training assignments, completion records, credentials, and expiry tracking.</p></div>{canManage&&tab!=='reports'&&<div className="flex flex-wrap gap-2">{tab==='courses'&&<><Button variant="outline" onClick={()=>setMode('enroll')}><Plus className="mr-1 h-4 w-4"/>Assign course</Button></>}{tab==='certifications'&&<Button variant="outline" onClick={()=>setMode('cert')}><Award className="mr-1 h-4 w-4"/>Add certification</Button>}{tab==='courses'&&<Button onClick={()=>setMode('course')}><Plus className="mr-1 h-4 w-4"/>New course</Button>}</div>}</div>
+    <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5 pr-12"><ModuleHelp title="Learning & Certifications" description="Create courses, assign training, track employee progress, and manage certifications and expiry dates." /><div><h1 className="text-2xl font-bold">{portal?'My Learning & Certifications':'Learning & Certifications'}</h1><p className="text-sm text-gray-500">Training assignments, completion records, credentials, and expiry tracking.</p></div>{canManage&&tab!=='reports'&&<div className="flex flex-wrap gap-2">{tab==='courses'&&<><Button variant="outline" onClick={()=>setMode('enroll')}><Plus className="mr-1 h-4 w-4"/>Assign course</Button></>}{tab==='certifications'&&<Button variant="outline" onClick={()=>setMode('cert')}><Award className="mr-1 h-4 w-4"/>Add certification</Button>}{tab==='courses'&&<Button onClick={()=>setMode('course')}><Plus className="mr-1 h-4 w-4"/>New course</Button>}</div>}</div>
     <Tabs value={tab} onValueChange={value=>{setTab(value);setMode(null)}}>
       <TabsList aria-label="Learning sections" className="mb-4 max-w-full">
         <TabsTrigger value="courses"><BookOpen className="mr-2 h-4 w-4"/>Courses</TabsTrigger>

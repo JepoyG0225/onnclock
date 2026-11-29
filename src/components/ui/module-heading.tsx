@@ -1,3 +1,4 @@
+import { ModuleHelp } from "./module-help";
 import type { ReactNode } from "react";
 export function ModuleHeading({
   eyebrow,
@@ -11,7 +12,8 @@ export function ModuleHeading({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 border-l-4 border-l-[#ff5900] bg-white p-5 sm:p-6">
+    <header className="relative flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 border-l-4 border-l-[#ff5900] bg-white p-5 pr-12 sm:p-6 sm:pr-14">
+      <ModuleHelp title={title} description={description} />
       <div className="min-w-0">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
           {eyebrow}

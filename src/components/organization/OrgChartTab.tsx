@@ -1,4 +1,5 @@
 'use client'
+import { ModuleHelp } from "@/components/ui/module-help";
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { AppSpinner } from '@/components/ui/AppSpinner'
@@ -180,7 +181,7 @@ export function OrgChartTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5">
+      <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-l-4 border-l-[#ff5900] bg-white p-5 pr-12"><ModuleHelp title="Organization chart" description="Explore reporting relationships. Search for an employee, focus on their position, or zoom to view the team structure." />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Org Chart</h1>
           <p className="text-gray-500 text-sm mt-1">Visualize reporting lines using employee "Reports To"</p>
