@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ModuleHeading } from "@/components/ui/module-heading";
 import { Button } from "@/components/ui/button";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -45,6 +46,7 @@ export default function EmployeeFiles() {
     [preview, setPreview] = useState<Doc | null>(null),
     [busy, setBusy] = useState(false),
     [type, setType] = useState(""),
+    [customType, setCustomType] = useState(false),
     [expiry, setExpiry] = useState(""),
     [file, setFile] = useState<File | null>(null);
   async function load() {
@@ -363,20 +365,22 @@ export default function EmployeeFiles() {
             <p className="text-sm text-slate-500">No files uploaded yet.</p>
           )}
           {data.canUpload && (
-            <div className="space-y-3 rounded-xl bg-slate-50 p-4">
+            <div className="my-4 space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
               <h3 className="font-medium text-primary">Upload document</h3>
-              <Input
-                list="document-types"
-                aria-label="Document type"
-                placeholder="Document type"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-              />
-              <datalist id="document-types">
-                {data.requirements.map((t) => (
-                  <option key={t} value={t} />
-                ))}
-              </datalist>
+              <div className="space-y-2">
+                <label id="upload-document-type-label" className="block text-xs font-medium text-primary">Document type</label>
+                <Select value={customType ? "custom" : type ? `type-${data.requirements.indexOf(type)}` : ""}
+                  onValueChange={value => { setCustomType(value === "custom"); setType(value === "custom" ? "" : data.requirements[Number(value.slice(5))]); }}>
+                  <SelectTrigger aria-labelledby="upload-document-type-label" className="h-11 rounded-xl border-slate-200 bg-white px-4 shadow-none focus:ring-orange-200">
+                    <SelectValue placeholder="Select a document type" />
+                  </SelectTrigger>
+                  <SelectContent className="z-[70] rounded-xl border-slate-200 bg-white p-1 shadow-xl">
+                    {data.requirements.map((name, index) => <SelectItem className="rounded-lg py-3 focus:bg-orange-50 focus:text-[#162d54]" key={name} value={`type-${index}`}>{name}</SelectItem>)}
+                    <SelectItem className="rounded-lg py-3 text-[#0054d7] focus:bg-orange-50" value="custom">Other document type...</SelectItem>
+                  </SelectContent>
+                </Select>
+                {customType && <Input aria-label="Custom document type" placeholder="Enter document name" maxLength={100} value={type} onChange={e => setType(e.target.value)} className="h-11 rounded-xl bg-white" />}
+              </div>
               <label className="block text-xs text-slate-500">
                 Expiry date (optional)
                 <Input
@@ -391,10 +395,10 @@ export default function EmployeeFiles() {
                 accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
-              <Button disabled={busy || !file || !type.trim()} onClick={upload}>
+              <div className="flex justify-end border-t border-slate-200 pt-3"><Button disabled={busy || !file || !type.trim()} onClick={upload}>
                 <Upload size={16} />
-                Upload
-              </Button>
+                {busy ? "Uploading..." : "Upload document"}
+              </Button></div>
             </div>
           )}
           <Link
