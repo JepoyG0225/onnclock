@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { AppSpinner } from "@/components/ui/AppSpinner";
 import { KpiCard } from "@/components/ui/kpi-card";
-import { FileText, AlertCircle, CheckCircle, Upload } from "lucide-react";
+import { FileText, AlertCircle, CheckCircle, Upload, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 type Doc = {
   id: string;
@@ -40,7 +40,7 @@ export default function EmployeeFiles() {
     [q, setQ] = useState(""),
     [status, setStatus] = useState("all"),
     [config, setConfig] = useState(false),
-    [requirements, setRequirements] = useState(""),
+    [requirements, setRequirements] = useState<string[]>([]),
     [selected, setSelected] = useState<Employee | null>(null),
     [preview, setPreview] = useState<Doc | null>(null),
     [busy, setBusy] = useState(false),
@@ -101,7 +101,6 @@ export default function EmployeeFiles() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           types: requirements
-            .split("\n")
             .map((s) => s.trim())
             .filter(Boolean),
         }),
@@ -152,7 +151,7 @@ export default function EmployeeFiles() {
           data.canManage && (
             <Button
               onClick={() => {
-                setRequirements(data.requirements.join("\n"));
+                setRequirements([...data.requirements]);
                 setConfig(true);
               }}
             >
@@ -295,19 +294,32 @@ export default function EmployeeFiles() {
             </p>
           </DialogHeader>
           <div className="space-y-3">
-            <label htmlFor="required-document-types" className="block text-sm font-medium text-primary">Document types</label>
-            <textarea
-              id="required-document-types"
-              aria-label="Required document types"
-              aria-describedby="document-types-help"
-              rows={6}
-              placeholder={"e.g. Government ID\nEmployment contract\nMedical certificate"}
-              className="block min-h-44 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm leading-7 text-primary placeholder:text-slate-400 focus:border-[#0054d7] focus:outline-none focus:ring-2 focus:ring-blue-100"
-              value={requirements}
-              onChange={(e) => setRequirements(e.target.value)}
-            />
-            <p id="document-types-help" className="text-xs leading-5 text-slate-500">
-              Enter one type per line, matching the type used when uploading files.
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-medium text-primary">Document types</p>
+              <span className="text-xs text-slate-500">{requirements.length} / 50</span>
+            </div>
+            <div className="max-h-[40vh] space-y-2 overflow-y-auto pr-1">
+              {requirements.map((name, index) => (
+                <div key={index} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-xs font-semibold text-[#ff5900]">{index + 1}</span>
+                  <Input aria-label={`Document ${index + 1}`} placeholder="e.g. Government ID" maxLength={100} disabled={busy} value={name}
+                    className="min-w-0 flex-1 bg-white"
+                    onChange={e => setRequirements(items => items.map((item, i) => i === index ? e.target.value : item))} />
+                  <button type="button" aria-label={`Remove document ${index + 1}`} disabled={busy}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    onClick={() => setRequirements(items => items.filter((_, i) => i !== index))}>
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+              {!requirements.length && <p className="rounded-xl border border-dashed p-5 text-center text-sm text-slate-500">No required documents yet. Add a document to start your checklist.</p>}
+            </div>
+            <Button variant="outline" className="w-full border-dashed" disabled={busy || requirements.length >= 50}
+              onClick={() => setRequirements(items => [...items, ""])}>
+              <Plus size={16} className="mr-2" />Add document
+            </Button>
+            <p className="text-xs leading-5 text-slate-500">
+              Match each name to the document type used when uploading files.
               Expired documents are counted as missing requirements.
             </p>
           </div>
