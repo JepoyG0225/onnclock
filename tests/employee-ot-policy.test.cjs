@@ -115,3 +115,44 @@ test('auto-approval writes exclude fully disabled employees',async()=>{
  const page=fs.readFileSync('src/app/(dashboard)/payroll/[runId]/page.tsx','utf8')
  assert.match(page,/employee: OT_ELIGIBLE_EMPLOYEE, status: 'PENDING'/)
 })
+
+
+test('timesheet approval keeps OT pending for regular-only and approves only explicit OT selections', async()=>{
+ const calls=[]
+ const record={id:'d',employeeId:'e',date,timeIn:session.timeIn,timeOut:session.timeOut,employee:{trackTime:true},overtimeHours:2,approvedBy:'previous-admin'}
+ const api=loader({
+  '@/lib/auth/effective-permissions':{ctxHasPermission:async()=>true},
+  '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'c',userId:'admin'}}),resolveCompanyIdForRequest:()=> 'c'},
+  '@/lib/prisma':{prisma:{dTRRecord:{findFirst:async()=>record,update:async({data})=>({...record,...data})}}},
+  '@/lib/audit':{logAudit:async()=>{}},
+  '@/lib/overtime-requests':{isOvertimeEnabledForCompany:async()=>true,approveAutoOtByIds:async p=>{calls.push(p);return p.ids.length},approveAutoOtForDtr:async()=>{throw Error('must not implicitly approve all OT')}},
+ })('src/app/api/dtr/[id]/approve/route.ts')
+ const approve=async ids=>(await api.POST({json:async()=>({action:'APPROVED',overtimeRequestIds:ids})},{params:Promise.resolve({id:'d'})})).json()
+ assert.equal((await approve([])).otApproved,0)
+ assert.deepEqual(calls[0].ids,[])
+ assert.equal((await approve(['ot-1'])).otApproved,1)
+ assert.deepEqual(calls[1].ids,['ot-1'])
+ assert.equal(calls[1].employeeId,'e')
+ assert.equal(calls[1].dateFrom,date)
+ assert.equal(calls[1].dateTo,date)
+})
+
+
+test('readiness links pending OT to its actual month and respects disabled overtime',async()=>{
+ let enabled=true
+ const employee={id:'e',firstName:'Test',lastName:'Employee',employeeNo:'EMP-002',basicSalary:100,bankName:'Bank',bankAccountNo:'123',trackTime:true,workScheduleId:'s',disableEarlyInOt:false,disableBeyondScheduleOt:false}
+ const {payrollReadiness}=loader({
+  '@/lib/prisma':{prisma:{employee:{findMany:async()=>[employee]},dTRRecord:{findMany:async()=>[{employeeId:'e',timeIn:session.timeIn,timeOut:session.timeOut,approvedBy:'admin'}]},leaveRequest:{findMany:async()=>[]},employeeShiftAssignment:{findMany:async()=>[]},overtimeRequest:{findMany:async()=>[{employeeId:'e',date,hours:2}]}}},
+  '@/lib/overtime-requests':{isOvertimeEnabledForCompany:async()=>enabled},
+ })('src/lib/payroll/readiness.ts')
+ const run={companyId:'c',periodStart:new Date('2026-10-26'),periodEnd:new Date('2026-11-10')}
+ const issues=(await payrollReadiness(run)).issues
+ assert.equal(issues.length,1)
+ assert.equal(issues[0].code,'ot')
+ assert.match(issues[0].href,/month=2026-11/)
+ assert.match(issues[0].message,/Attendance approval does not approve OT/)
+ enabled=false
+ assert.equal((await payrollReadiness(run)).issues.length,0)
+ enabled=true;employee.disableEarlyInOt=true;employee.disableBeyondScheduleOt=true
+ assert.equal((await payrollReadiness(run)).issues.length,0)
+})

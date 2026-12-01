@@ -793,7 +793,7 @@ export function TimesheetsTab() {
     // opens for OT that still needs approving, which is the only case that
     // matters here.
     const otHours = Number(rec?.overtimeHours ?? 0) + Number(rec?.pendingOvertimeHours ?? 0)
-    if (overtimePayEnabled && otHours > 0 && rec) {
+    if (rec) {
       setPendingApproval({
         kind: 'single',
         id,
@@ -803,7 +803,7 @@ export function TimesheetsTab() {
         date: format(new Date(rec.date), 'yyyy-MM-dd'),
       })
     } else {
-      await executeApproveSingle(id, action, undefined)
+      await executeApproveSingle(id, action, [])
     }
   }
 
@@ -833,11 +833,7 @@ export function TimesheetsTab() {
 
   async function approveEmployeeWeek(group: WeeklyGroup, action: 'APPROVED' | 'REJECTED') {
     if (action !== 'APPROVED') return executeApproveEmployeeWeek(group, action, [])
-    if (overtimePayEnabled && group.totalOvertime + group.totalPendingOvertime > 0) {
-      setPendingApproval({ kind: 'employee-week', group })
-    } else {
-      await executeApproveEmployeeWeek(group, action, undefined)
-    }
+    setPendingApproval({ kind: 'employee-week', group })
   }
 
   async function executeApproveAll(overtimeRequestIds: string[] | undefined, recordIds?: string[]) {
@@ -978,6 +974,7 @@ export function TimesheetsTab() {
         if (!cancelled) {
           setPendingOt([])
           setSelectedOtIds(new Set())
+          toast.error("Could not load overtime requests. Retry to approve OT, or approve regular hours only.")
         }
       })
       .finally(() => { if (!cancelled) setPendingOtLoading(false) })
@@ -1516,7 +1513,7 @@ export function TimesheetsTab() {
             pa.kind === 'single' ? 'Approve timesheet'
             : pa.kind === 'employee-week' ? `Approve ${pa.group.employeeName}'s week`
             : `Approve ${pa.recordCount} pending record${pa.recordCount !== 1 ? 's' : ''}`
-          const showOtPicker = overtimePayEnabled && otHours > 0
+          const showOtPicker = overtimePayEnabled && (otHours > 0 || pendingOtLoading || (pendingOt?.length ?? 0) > 0)
           const selectedHours = (pendingOt ?? [])
             .filter(o => selectedOtIds.has(o.id))
             .reduce((s, o) => s + o.hours, 0)
@@ -1542,7 +1539,8 @@ export function TimesheetsTab() {
               <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setPendingApproval(null)} />
               <Card className="relative w-full max-w-2xl border-emerald-200 shadow-2xl max-h-[90vh] flex flex-col">
                 <CardHeader>
-                  <CardTitle className="text-base text-emerald-700">{title}</CardTitle>
+                  <CardTitle className="text-base text-[#162d54]">{title}</CardTitle>
+                  <p className="text-sm text-slate-500">Choose whether to approve overtime too. Regular-hours-only approval leaves OT pending for a later review.</p>
                 </CardHeader>
                 <CardContent className="space-y-4 overflow-y-auto">
                   <div className="rounded-lg border bg-slate-50 px-3 py-2.5 text-sm">
@@ -1675,8 +1673,8 @@ export function TimesheetsTab() {
                         title={noneSelected ? 'Tick at least one overtime row to approve it' : undefined}
                       >
                         {noneSelected
-                          ? 'Approve OT'
-                          : `Approve OT (${selectedHours.toFixed(2)}h · ${selectedOtIds.size} request${selectedOtIds.size !== 1 ? 's' : ''})`}
+                          ? 'Approve regular hours + OT'
+                          : `Approve regular hours + OT (${selectedHours.toFixed(2)}h · ${selectedOtIds.size} request${selectedOtIds.size !== 1 ? 's' : ''})`}
                       </Button></PermissionGate>
                     </>
                   ) : (
@@ -2080,11 +2078,12 @@ export function TimesheetsTab() {
                                             </td>
                                             <td className="py-2 px-2 text-center">
                                               <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${DAILY_STATUS_BADGE[st]}`}>{st.replaceAll('_',' ')}</span>
+                                              {overtimePayEnabled && Number(r.pendingOvertimeHours ?? 0) > 0 && <span className="block mt-1 text-[11px] font-medium text-amber-700">OT pending review</span>}
                                             </td>
                                             <td className="py-2 text-center">
                                               <div className="flex items-center justify-center gap-1">
-                                                {r.employee.trackTime && r.timeIn && r.timeOut && st !== 'APPROVED' && (
-                                                  <PermissionGate permission="dtr:approve"><Button size="sm" variant="outline" className="h-6 w-6 p-0 text-green-600 hover:bg-green-50 hover:text-green-600" disabled={isApproving} onClick={() => approveRecord(r.id, 'APPROVED')}>
+                                                {r.employee.trackTime && r.timeIn && r.timeOut && (st !== 'APPROVED' || (overtimePayEnabled && Number(r.pendingOvertimeHours ?? 0) > 0)) && (
+                                                  <PermissionGate permission="dtr:approve"><Button size="sm" variant="outline" className="h-6 w-6 p-0 text-green-600 hover:bg-green-50 hover:text-green-600" title={st === 'APPROVED' ? 'Review pending overtime' : 'Approve timesheet'} aria-label={st === 'APPROVED' ? 'Review pending overtime' : 'Approve timesheet'} disabled={isApproving} onClick={() => approveRecord(r.id, 'APPROVED')}>
                                                     <Check className="w-3 h-3" />
                                                   </Button></PermissionGate>
                                                 )}

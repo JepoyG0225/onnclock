@@ -105,7 +105,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "timesheets",
     "module": "Attendance",
     "title": "Review timesheets and approval flow",
-    "description": "Learn where to review completed sessions and approve attendance.",
+    "description": "Review completed sessions, choose regular-hours-only or regular hours plus OT approval, and review pending OT even after attendance is approved.",
     "href": "/timesheets",
     "permission": "dtr:read",
     "automatic": null,
