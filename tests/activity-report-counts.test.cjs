@@ -27,7 +27,7 @@ const record={id:'r',employeeId:'e',date:'2026-11-14',timeIn:'2026-11-14T01:00:0
 const data={employees:[employee],records:[record],companyName:'Example',month:'2026-11',generatedAt:'2026-11-14T10:00:00Z'}
 test('daily attendance table shows log counts including zero',()=>{
  const html=renderToStaticMarkup(React.createElement(ReportPages,{data:{...data,records:[record,{...record,id:'r2',activities:[]}]},type:'daily'}))
- assert.match(html,/Activity logs/);assert.match(html,/<td>2<\/td>/);assert.match(html,/<td>0<\/td>/)
+ assert.match(html,/Logs/);assert.match(html,/<td[^>]*>2<\/td>/);assert.match(html,/<td[^>]*>0<\/td>/)
 })
 test('daily activity report displays day and report-period totals',()=>{
  const html=renderToStaticMarkup(React.createElement(ReportPages,{data,type:'activities'}))

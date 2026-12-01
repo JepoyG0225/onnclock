@@ -8,6 +8,7 @@ const { Prisma } = require('@prisma/client')
 // Transpile the actual TypeScript modules and inject only infrastructure boundaries.
 // No test database, credentials, network, or changes to production data are needed.
 function loader(overrides = {}) {
+  overrides = { '@/lib/auth/effective-permissions': { ctxHasPermission: async () => true }, ...overrides }
   overrides = { '@/lib/hris-pro': { requireHrisProOrTrialApi: async () => null }, ...overrides }
   const cache = new Map()
   function load(file) {

@@ -1,3 +1,4 @@
+import { halfDayWorkedShift, workedHalfPeriod } from "@/lib/attendance/half-day-leave";
 import { prisma } from "@/lib/prisma";
 import { syncAutoOvertimeRequest } from "@/lib/overtime-requests";
 import {
@@ -5,6 +6,7 @@ import {
   computeLateAndUndertime,
   getCompanyNightDiffWindow,
   resolveShiftForDtr,
+  normalizeSingleShiftTimeOut,
 } from "@/lib/timesheet/compute";
 import { clearLateDeductionForApprovedCorrection } from "./clear-late-deduction";
 
@@ -79,19 +81,26 @@ export async function applyApprovedTimeCorrection(
     requestedDateTime(correction.date, correction.timeIn) ??
     target?.timeIn ??
     null;
-  const timeOut =
+  const requestedTimeOut =
     requestedDateTime(correction.date, correction.timeOut) ??
     target?.timeOut ??
     null;
-  const breakIn =
+  let breakIn =
     requestedDateTime(correction.date, correction.breakIn) ??
     target?.breakIn ??
     null;
-  const breakOut =
+  let breakOut =
     requestedDateTime(correction.date, correction.breakOut) ??
     target?.breakOut ??
     null;
 
+  const timeOut = timeIn && requestedTimeOut ? normalizeSingleShiftTimeOut(timeIn, requestedTimeOut) : requestedTimeOut;
+  if (timeIn && timeOut && timeOut > timeIn) {
+    if (correction.breakIn && breakIn && breakIn < timeIn) breakIn = new Date(breakIn.getTime() + 86400000);
+    if (correction.breakOut && breakOut && breakOut < timeIn) breakOut = new Date(breakOut.getTime() + 86400000);
+  }
+  const leave = await prisma.leaveRequest.findFirst({ where: { employeeId: correction.employeeId, status: 'APPROVED', isHalfDay: true, startDate: { lte: correction.date }, endDate: { gte: correction.date } } });
+  const worked = leave ? { isHalfDay: true, isLeave: false, isLeavePaid: false, leaveRequestId: null, halfDayPeriod: leave.halfDayWindow ? 'CUSTOM' : workedHalfPeriod([leave]), ...(leave.halfDayWindow ? { halfDayWindow: leave.halfDayWindow } : {}) } : {};
   let regularHours = 0;
   let overtimeHours = 0;
   let nightDiffHours = 0;
@@ -99,7 +108,7 @@ export async function applyApprovedTimeCorrection(
   let undertimeMinutes = 0;
 
   if (timeIn && timeOut) {
-    const shift = await resolveShiftForDtr({
+    const shift = halfDayWorkedShift(await resolveShiftForDtr({
       employeeId: correction.employeeId,
       date: correction.date,
       actualTimeIn: timeIn,
@@ -108,8 +117,9 @@ export async function applyApprovedTimeCorrection(
         workSchedule: employee.workSchedule,
       },
       defaultBreakMinutes: company?.defaultBreakMinutes ?? 60,
-    });
+    }), { ...(target ?? {}), ...worked, timeIn, timeOut });
     const hours = computeHours(timeIn, timeOut, breakIn, breakOut, {
+      excludedWindows: shift.excludedWindows,
       plannedRegularMinutes: shift.plannedRegularMinutes,
       allowedBreakMinutes: shift.allowedBreakMinutes,
       nightDiffStartMins: ndWindow.startMins,
@@ -131,6 +141,7 @@ export async function applyApprovedTimeCorrection(
   }
 
   const data = {
+    ...worked,
     timeIn,
     timeOut,
     breakIn,
@@ -142,9 +153,14 @@ export async function applyApprovedTimeCorrection(
     undertimeMinutes,
     isAbsent: false,
   };
-  const dtr = target
-    ? await prisma.dTRRecord.update({ where: { id: target.id }, data })
-    : await prisma.dTRRecord.create({
+  const dtr = await prisma.$transaction(async tx => {
+    if (leave && target?.isLeave) {
+      const separateLeave = await tx.dTRRecord.findFirst({ where: { employeeId: correction.employeeId, date: correction.date, leaveRequestId: leave.id, isLeave: true, id: { not: target.id } } });
+      if (!separateLeave) await tx.dTRRecord.create({ data: { employeeId: correction.employeeId, date: correction.date, isLeave: true, isLeavePaid: target.isLeavePaid, isHalfDay: true, halfDayPeriod: leave.halfDayPeriod, ...(leave.halfDayWindow ? { halfDayWindow: leave.halfDayWindow } : {}), leaveRequestId: leave.id, remarks: `Approved half-day leave (${leave.halfDayPeriod})` } });
+    }
+    const result = target
+    ? await tx.dTRRecord.update({ where: { id: target.id }, data })
+    : await tx.dTRRecord.create({
         data: {
           employeeId: correction.employeeId,
           date: correction.date,
@@ -153,6 +169,8 @@ export async function applyApprovedTimeCorrection(
           remarks: `Created from manual time correction request (${correction.id}). Employee reason: ${correction.reason}`,
         },
       });
+    return result;
+  });
 
   await syncAutoOvertimeRequest({
     companyId: correction.companyId,

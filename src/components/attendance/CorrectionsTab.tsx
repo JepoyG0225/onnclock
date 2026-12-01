@@ -103,7 +103,7 @@ export function CorrectionsTab() {
         toast.error(data?.error ?? 'Failed to approve')
         return
       }
-      toast.success(`Approved ${data.approved} time correction${data.approved === 1 ? '' : 's'}`)
+      toast.success(`Approved ${data.approved} time correction${data.approved === 1 ? '' : 's'}`, { description: 'Recompute affected editable payrolls to refresh attendance deductions.' })
       fetchCorrections()
     } catch {
       toast.error('Failed to approve — please try again')

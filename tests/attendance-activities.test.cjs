@@ -52,8 +52,8 @@ function postHarness({ closed = false, foreign = false, inactive = false } = {})
     attendanceActivity: { findUnique: async ({ where }) => rows.get(where.id) ?? null, create: async ({ data }) => { writes.push(data); const row = { ...data, loggedAt: new Date('2026-10-21T03:00:00Z') }; rows.set(data.id, row); return row } },
   }
   const prisma = { employee: { findFirst: async query => { assert.equal(query.where.companyId, 'company'); assert.equal(query.where.userId, 'user'); return inactive ? null : { id: 'employee' } } }, $transaction: async fn => fn(tx) }
-  const api = loader({ '@/lib/api-auth': { requireAuth: async () => ({ ctx: base, error: null }) }, '@/lib/prisma': { prisma }, '@/lib/auth/effective-permissions': { ctxHasPermission: async () => false } })('src/app/api/attendance/activities/route.ts')
-  const body = { id: '12345678-1234-4123-8123-123456789012', dtrRecordId: 'shift', description: 'Site visit', loggedAt: '2000-01-01T00:00:00Z', employeeId: 'other' }
+  const api = loader({ '@/lib/api-auth': { requireAuth: async () => ({ ctx: base, error: null }) }, '@/lib/prisma': { prisma }, '@/lib/attendance/activities':{...policies,normalizeActivityPhoto:async v=>v}, '@/lib/auth/effective-permissions': { ctxHasPermission: async () => false } })('src/app/api/attendance/activities/route.ts')
+  const body = { id: '12345678-1234-4123-8123-123456789012', dtrRecordId: 'shift', description: 'Site visit', photo:'test-photo',photoSource:'camera', loggedAt: '2000-01-01T00:00:00Z', employeeId: 'other' }
   const send = (changes = {}) => api.POST(new NextRequest('http://localhost/api/attendance/activities', { method: 'POST', body: JSON.stringify({ ...body, ...changes }), headers: { 'Content-Type': 'application/json' } }))
   return { send, writes }
 }
@@ -91,8 +91,8 @@ test('CSV escapes quotes, multiline descriptions and spreadsheet formulas', () =
   assert.equal(report.csvCell('hello\nworld'), '"hello\nworld"')
 })
 
-test('company upload policy rejects device and unclassified photos but preserves camera and text logs', async () => {
-  for (const [enabled, source, photo, expected] of [[false,'upload',true,403],[false,undefined,true,403],[false,'camera',true,201],[false,undefined,false,201],[true,'upload',true,201]]) {
+test('company upload policy rejects device and unclassified photos and requires camera photos', async () => {
+  for (const [enabled, source, photo, expected] of [[false,'upload',true,403],[false,undefined,true,403],[false,'camera',true,201],[false,undefined,false,400],[true,'upload',true,403]]) {
     let saved = 0;
     const db = {
       company: { findUnique: async ({where}) => { assert.equal(where.id, base.companyId); return {activityPhotoUploadEnabled:enabled} } },
@@ -114,25 +114,25 @@ test('single-day reports validate dates and include exactly one Philippine calen
 });
 test('daily activity reports filter log timestamps rather than excluding overnight shifts', async () => {
   let activityFilter;
-  const route=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:{...base,role:'COMPANY_ADMIN'},error:null})},'@/lib/attendance/activities':{...policies,activityScope:async()=>({companyId:'company'}),listActivities:async where=>{activityFilter=where;return []}},'@/lib/prisma':{prisma:{employee:{findMany:async()=>[]},company:{findUnique:async()=>({name:'Company'})},attendanceActivity:{count:async()=>0},dTRRecord:{count:async()=>0,findMany:async({where})=>{assert.equal(where.date,undefined);assert.ok(where.activities.some.loggedAt);return []}}}}})('src/app/api/attendance/reports/route.ts');
+  const route=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:{...base,role:'COMPANY_ADMIN'},error:null})},'@/lib/attendance/activities':{...policies,activityScope:async()=>({companyId:'company'}),numberActivities:async()=>[],listActivities:async where=>{activityFilter=where;return []}},'@/lib/prisma':{prisma:{employee:{findMany:async()=>[]},company:{findUnique:async()=>({name:'Company'})},attendanceActivity:{count:async()=>0},dTRRecord:{count:async()=>0,findMany:async({where})=>{assert.equal(where.date,undefined);assert.ok(where.activities.some.loggedAt);return []}}}}})('src/app/api/attendance/reports/route.ts');
   const response=await route.GET(new NextRequest('https://onclockph.com/api/attendance/reports?type=activities&date=2026-10-23'));
-  assert.equal(response.status,200);assert.equal((await response.json()).reportDate,'2026-10-23');
+  assert.equal(response.status,200,await response.clone().text());assert.equal((await response.json()).reportDate,'2026-10-23');
   assert.equal(activityFilter.loggedAt.gte.toISOString(),'2026-10-22T16:00:00.000Z');
   assert.deepEqual(activityFilter.dtrRecord.employee.AND,[{companyId:'company'}]);
 });
 test('activity location is validated and saved with the employee shift', async () => {
   for(const latitude of [14.6,91]){
     let saved;
-    const route=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:base,error:null})},'@/lib/attendance/activities':policies,'@/lib/prisma':{prisma:{employee:{findFirst:async()=>({id:'employee'})},$transaction:async fn=>fn({$queryRaw:async()=>[{id:'shift',timeIn:new Date(),timeOut:null}],attendanceActivity:{findUnique:async()=>null,create:async({data})=>{saved=data;return data}}})}}})('src/app/api/attendance/activities/route.ts');
-    const response=await route.POST(new NextRequest('https://onclockph.com/api/attendance/activities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'00000000-0000-4000-8000-000000000001',dtrRecordId:'shift',description:'Visit',location:{latitude,longitude:121,locationAccuracy:12,locationCapturedAt:'2026-10-21T07:00:00.000Z'}})}));
-    assert.equal(response.status,latitude===91?400:201);
+    const route=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:base,error:null})},'@/lib/attendance/activities':{...policies,normalizeActivityPhoto:async v=>v},'@/lib/prisma':{prisma:{employee:{findFirst:async()=>({id:'employee'})},$transaction:async fn=>fn({$queryRaw:async()=>[{id:'shift',timeIn:new Date(),timeOut:null}],attendanceActivity:{findUnique:async()=>null,create:async({data})=>{saved=data;return data}}})}}})('src/app/api/attendance/activities/route.ts');
+    const response=await route.POST(new NextRequest('https://onclockph.com/api/attendance/activities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'00000000-0000-4000-8000-000000000001',dtrRecordId:'shift',description:'Visit',photo:'test-photo',photoSource:'camera',location:{latitude,longitude:121,locationAccuracy:12,locationCapturedAt:'2026-10-21T07:00:00.000Z'}})}));
+    assert.equal(response.status,latitude===91?400:201,await response.clone().text());
     if(latitude!==91){assert.equal(saved.latitude,14.6);assert.equal(saved.longitude,121);assert.ok(saved.locationCapturedAt instanceof Date)}else assert.equal(saved,undefined);
   }
 });
 
-test('activity numbering uses full Philippine days across pagination and shifts', async () => {
- const selected=[{id:'a51',loggedAt:new Date('2026-10-21T15:00:00Z'),dtrRecord:{employeeId:'employee'}},{id:'b1',loggedAt:new Date('2026-10-21T16:00:00Z'),dtrRecord:{employeeId:'employee'}}];
- const api=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:base,error:null})},'@/lib/attendance/activities':{...policies,activityScope:async()=>({companyId:'company',userId:'user'}),listActivities:async()=>selected},'@/lib/prisma':{prisma:{company:{findUnique:async()=>({})},employee:{findFirst:async()=>({id:'employee'})},dTRRecord:{findFirst:async()=>null},attendanceActivity:{count:async()=>52,findMany:async args=>{assert.deepEqual(args.orderBy,[{loggedAt:'asc'},{id:'asc'}]);if(args.skip!==undefined){assert.equal(args.skip,50);return selected}assert.equal(args.where.dtrRecord.employeeId,'employee');assert.equal(args.where.dtrRecord.employee.companyId,'company');return args.where.loggedAt.gte.toISOString()==='2026-10-20T16:00:00.000Z'?Array.from({length:51},(_,i)=>({id:'a'+(i+1)})):[{id:'b1'}]}}}}})('src/app/api/attendance/activities/route.ts');
- const response=await api.GET(new NextRequest('https://onclockph.com/api/attendance/activities?month=2026-10&page=2'));
- assert.equal(response.status,200);assert.deepEqual((await response.json()).activities.map(a=>a.dailyNumber),[51,1]);
-});
+test('activity numbering uses full Philippine days across pagination and shifts', async()=>{
+ const selected=[{id:'a51',dtrRecordId:'shift',loggedAt:new Date('2026-10-21T15:00:00Z')},{id:'b1',dtrRecordId:'shift',loggedAt:new Date('2026-10-21T16:00:00Z')}]
+ const db={dTRRecord:{findMany:async()=>[{id:'shift',employeeId:'employee'}]},attendanceActivity:{findMany:async args=>{assert.deepEqual(args.orderBy,[{loggedAt:'asc'},{id:'asc'}]);assert.equal(args.where.dtrRecord.employeeId,'employee');assert.equal(args.where.dtrRecord.employee.companyId,'company');return args.where.loggedAt.gte.toISOString()==='2026-10-20T16:00:00.000Z'?Array.from({length:51},(_,i)=>({id:'a'+(i+1)})):[{id:'b1'}]}}}
+ const api=loader({'@/lib/prisma':{prisma:db}})('src/lib/attendance/activities.ts')
+ assert.deepEqual((await api.numberActivities(selected,{companyId:'company'})).map(a=>a.dailyNumber),[51,1])
+})

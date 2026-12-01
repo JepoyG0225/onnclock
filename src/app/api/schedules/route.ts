@@ -40,28 +40,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'companyId is required' }, { status: 400 })
     }
 
-    // One-time self-healing cleanup: remove auto-generated "Custom Day Offs" work schedules
-    // that were created by the old employee-update logic. These pollute the Work Hours list.
-    // First detach any employees still pointing to them, then delete the schedules.
-    try {
-      const staleSchedules = await prisma.workSchedule.findMany({
-        where: { companyId, name: { endsWith: ' - Custom Day Offs' } },
-        select: { id: true },
-      })
-      if (staleSchedules.length > 0) {
-        const staleIds = staleSchedules.map(s => s.id)
-        await prisma.employee.updateMany({
-          where: { companyId, workScheduleId: { in: staleIds } },
-          data: { workScheduleId: null },
-        })
-        await prisma.workSchedule.deleteMany({
-          where: { id: { in: staleIds } },
-        })
-      }
-    } catch {
-      // Non-fatal — proceed even if cleanup fails
-    }
-
+    // Listing schedules is read-only. Legacy templates may still be assigned
+    // to employees and must never be detached or deleted by a GET request.
     let schedules = await prisma.workSchedule.findMany({
       where: { companyId, isActive: true },
       include: {

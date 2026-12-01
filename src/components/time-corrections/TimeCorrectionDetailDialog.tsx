@@ -85,7 +85,7 @@ export function TimeCorrectionDetailDialog({
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'Review failed')
-      toast.success(action === 'approve' ? 'Time correction approved' : 'Time correction rejected')
+      toast.success(action === 'approve' ? 'Time correction approved' : 'Time correction rejected', action === 'approve' ? { description: 'Recompute affected editable payrolls to refresh attendance deductions.' } : undefined)
       onActionDone()
       closeDialog()
     } catch (error) {
