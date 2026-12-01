@@ -716,7 +716,7 @@ export function TimesheetsTab() {
     })
   }, [records, search, viewMode])
 
-  const matchesStatus = (group: WeeklyGroup, status: string) => status === 'ALL' || group.records.some(record => dailyStatus(record) === status)
+  const matchesStatus = (group: WeeklyGroup, status: string) => status === 'ALL' || (status === 'PENDING' && overtimePayEnabled && group.totalPendingOvertime > 0) || group.records.some(record => dailyStatus(record) === status)
   const visibleGroups = groups.filter(group => matchesStatus(group, statusFilter))
   const eligibleSelected = records.filter(record => selectedRecords.has(record.id) && dailyStatus(record) === 'PENDING')
   function toggleRecords(ids: string[]) {
@@ -1928,6 +1928,8 @@ export function TimesheetsTab() {
                                     Reject
                                   </Button></PermissionGate>
                                 </>
+                              ) : overtimePayEnabled && group.totalPendingOvertime > 0 ? (
+                                <PermissionGate permission="dtr:approve"><Button size="sm" variant="outline" className="h-7 text-amber-700" onClick={() => approveEmployeeWeek(group, 'APPROVED')}>Review OT</Button></PermissionGate>
                               ) : (
                                 <span className="text-xs text-gray-400">—</span>
                               )}
