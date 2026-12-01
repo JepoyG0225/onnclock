@@ -1558,7 +1558,7 @@ export function TimesheetsTab() {
                         <AppSpinner size="md" message="Loading overtime requests…" className="py-8" />
                       ) : pendingOt && pendingOt.length === 0 ? (
                         <div className="text-xs text-slate-400 py-3">
-                          No pending overtime requests found for this scope — DTR records will be approved without OT.
+                          No pending overtime requests remain. Previously approved OT stays unchanged; you can approve the regular hours below.
                         </div>
                       ) : (
                         <ul className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
