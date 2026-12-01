@@ -24,7 +24,9 @@ export default function SavedReports({
   year,
   onApply,
   onAllowed,
+  visibleReports,
 }: {
+  visibleReports?: string[];
   report: string;
   month: number;
   year: number;
@@ -44,7 +46,7 @@ export default function SavedReports({
       const r = await fetch("/api/report-presets"),
         d = await r.json();
       if (!r.ok) throw Error(d.error);
-      setRecords(d.records);
+      setRecords(d.records.filter((r: Item) => !visibleReports || visibleReports.includes(r.data.report)));
       onAllowed(d.allowed);
       setError("");
     } catch (e) {

@@ -1,7 +1,7 @@
 "use client";
 import SavedReports from "@/components/reports/SavedReports";
 import { ReportPeriod } from "@/components/reports/ReportPeriod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { FileText, ArrowUpRight } from "lucide-react";
@@ -35,6 +35,7 @@ const Attendance = dynamic(
     ),
   },
 );
+const Analytics = dynamic(() => import("@/components/reports/HRAnalytics"), { loading: () => <AppSpinner className="py-12" message="Loading HR analytics..." /> });
 const reports = [
   {
     id: "analytics",
@@ -78,34 +79,26 @@ const reports = [
     description: "Timesheets, daily activities and attendance summaries.",
     href: "/attendance/reports",
   },
-  {
-    id: "payroll",
-    name: "Payroll register",
-    group: "Payroll",
-    description: "Select a payroll run to review and export its register.",
-    href: "/payroll",
-  },
-  {
-    id: "thirteenth",
-    name: "13th-month pay",
-    group: "Payroll",
-    description: "Annual computations and payroll review.",
-    href: "/thirteenth-month",
-  },
+
 ];
 export default function ReportsPage() {
   const [selected, setSelected] = useState("sss");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("report");
+    if (reports.some(r => r.id === requested)) setSelected(requested!);
+  }, []);
   const [allowed, setAllowed] = useState<string[] | null>(null),
     [month, setMonth] = useState(new Date().getMonth() + 1),
     [year, setYear] = useState(new Date().getFullYear());
   const available = reports.filter((r) => allowed?.includes(r.id));
   function allow(ids: string[]) {
+    ids = ids.filter(id => reports.some(report => report.id === id));
     setAllowed(ids);
     setSelected((s) => (ids.includes(s) ? s : (ids[0] ?? "sss")));
   }
 
-  const report = reports.find((r) => r.id === selected)!;
-  const hasPreview = report.group === "Government" || selected === "attendance";
+  const report = reports.find((r) => r.id === selected) ?? reports[1];
+  const hasPreview = report.group === "Government" || selected === "attendance" || selected === "analytics";
   return (
     <div className="min-w-0 space-y-5">
       <ModuleHeading
@@ -128,7 +121,7 @@ export default function ReportsPage() {
               onChange={(e) => setSelected(e.target.value)}
               className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-orange-200"
             >
-              {["Government", "Attendance", "Payroll", "People"].map(
+              {["Government", "Attendance", "People"].map(
                 (group) => (
                   <optgroup key={group} label={group}>
                     {available
@@ -143,19 +136,19 @@ export default function ReportsPage() {
               )}
             </select>
           </div>
-          <Link
+          {selected !== "analytics" && <Link
             href={report.href}
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ff5900] px-4 text-sm font-medium text-white hover:bg-orange-600"
           >
             Open {hasPreview ? "full report" : "reports"}
             <ArrowUpRight size={16} />
-          </Link>
+          </Link>}
         </div>
         <p className="mt-3 text-xs leading-5 text-slate-500">
           {report.description}
         </p>
       </div>
-      <div className="flex flex-wrap gap-3">
+      {selected !== "analytics" && <div className="flex flex-wrap gap-3">
         <label className="text-xs">
           Month
           <select
@@ -181,13 +174,15 @@ export default function ReportsPage() {
             onChange={(e) => setYear(Number(e.target.value))}
           />
         </label>
-      </div>
+      </div>}
       <SavedReports
+        visibleReports={reports.map(r => r.id)}
         report={selected}
         month={month}
         year={year}
         onAllowed={allow}
         onApply={(p) => {
+          if (!available.some(r => r.id === p.report)) return;
           setSelected(p.report);
           setMonth(p.month);
           setYear(p.year);
@@ -214,7 +209,9 @@ export default function ReportsPage() {
               className="min-w-0 rounded-2xl border bg-slate-50 p-3 sm:p-5"
               aria-label="Report preview"
             >
-              {selected === "sss" ? (
+              {selected === "analytics" ? (
+                <Analytics />
+              ) : selected === "sss" ? (
                 <SSS />
               ) : selected === "philhealth" ? (
                 <PH />

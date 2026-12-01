@@ -15,7 +15,7 @@ import { requireAuth, resolveCompanyIdForRequest } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { requireHrisProOrTrialApi } from '@/lib/hris-pro'
 
-const HR_ROLES = ['COMPANY_ADMIN', 'HR_MANAGER', 'SUPER_ADMIN', 'PAYROLL_OFFICER']
+import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 
 function monthKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
@@ -24,11 +24,10 @@ function monthKey(d: Date) {
 export async function GET(req: NextRequest) {
   const { ctx, error } = await requireAuth()
   if (error) return error
-  if (!HR_ROLES.includes(ctx.role)) {
-    return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
-  }
   const companyId = resolveCompanyIdForRequest(ctx, req)
   if (!companyId) return NextResponse.json({ error: 'companyId is required' }, { status: 400 })
+
+  if (!await ctxHasPermission({ ...ctx, companyId }, 'analytics:read')) return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
 
   const gate = await requireHrisProOrTrialApi(companyId)
   if (gate) return gate

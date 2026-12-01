@@ -405,7 +405,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "reports",
     "module": "Reports Center",
     "title": "Explore Reports Center",
-    "description": "Choose government, payroll and attendance reports from the report selector.",
+    "description": "Choose government and attendance reports, or view HR Analytics directly in Reports Center.",
     "href": "/reports",
     "permission": "reports:generate",
     "automatic": null,
@@ -416,7 +416,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "module": "Reports",
     "title": "Explore HR analytics",
     "description": "Review headcount, attendance and payroll insights as records accumulate.",
-    "href": "/analytics",
+    "href": "/reports?report=analytics",
     "permission": "analytics:read",
     "automatic": null,
     "pro": true

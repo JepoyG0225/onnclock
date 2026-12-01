@@ -417,7 +417,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'pagibig_reports', label: 'Pag-IBIG MCRF Reports', permission: 'reports:generate', paths: ['/reports/pagibig'] },
       { key: 'bir_reports', label: 'BIR Reports', permission: 'reports:generate', paths: ['/reports/bir'] },
       { key: 'reports',            label: 'Reports Center, presets & scheduled exports',       permission: 'reports:generate', paths: ["/reports"] },
-      { key: 'analytics_access', label: 'Analytics Access', permission: 'analytics:read' },
+      { key: 'analytics_access', label: 'HR Analytics in Reports Center', permission: 'analytics:read' },
     ],
   },
   {
