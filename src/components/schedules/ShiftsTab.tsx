@@ -334,10 +334,8 @@ function ShiftTemplateModal({
     if (!form.timeIn || !form.timeOut) { toast.error('Time in and time out are required'); return }
     setSaving(true)
     try {
-      // Workdays are no longer chosen at template creation. They're chosen when
-      // the schedule is applied to a day in the grid. We default to all 7 days
-      // so the template can be applied to any day of the week.
-      const effectiveWorkDays = [0, 1, 2, 3, 4, 5, 6]
+      const effectiveWorkDays = [...form.workDays].sort((a, b) => a - b)
+      if (!effectiveWorkDays.length) { toast.error('Select at least one working day'); return }
       const payload = {
         name: form.name.trim(),
         attendanceLocation: form.attendanceLocation,
@@ -349,7 +347,7 @@ function ShiftTemplateModal({
         breakMinutes: form.breakEnabled ? form.breakMinutes : 0,
         workDays: effectiveWorkDays,
         workHoursPerDay: Number(form.workHoursPerDay),
-        workDaysPerWeek: 5,
+        workDaysPerWeek: effectiveWorkDays.length,
       }
       const res = initial
         ? await fetch(withCompanyId(`/api/schedules/${initial.id}`, companyId), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -528,6 +526,15 @@ function ShiftTemplateModal({
           </div>
 
           {/* Live preview */}
+          <fieldset className="rounded-xl border border-slate-200 p-3">
+            <legend className="px-1 text-sm font-medium text-primary">Working days</legend>
+            <div className="flex flex-wrap gap-2">
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((label, day) => (
+                <button key={day} type="button" aria-pressed={form.workDays.includes(day)} onClick={() => setForm(p => ({ ...p, workDays: p.workDays.includes(day) ? p.workDays.filter(d => d !== day) : [...p.workDays, day] }))} className={`rounded-lg border px-3 py-2 text-sm ${form.workDays.includes(day) ? 'border-orange-500 bg-orange-500 text-white' : 'border-slate-200 bg-white text-slate-600'}`}>{label}</button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-slate-500">Repeats weekly for employees using this default schedule. Dated assignments take precedence.</p>
+          </fieldset>
           <LocationPolicyFields value={form.attendanceLocation} onChange={attendanceLocation => setForm(p => ({ ...p, attendanceLocation }))} />
           {form.timeIn && form.timeOut && (
             <div className="rounded-xl border-2 px-4 py-2.5 text-sm" style={{ background: '#eff6ff', borderColor: 'var(--brand-primary)', color: '#0044ad' }}>

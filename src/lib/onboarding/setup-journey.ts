@@ -75,7 +75,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "schedule",
     "module": "Attendance",
     "title": "Create a work schedule",
-    "description": "Set work hours, timezone, break duration and working days.",
+    "description": "Set work hours, timezone, break duration and recurring working days in the work-hours editor. Dated assignments override the default for individual dates.",
     "href": "/schedules",
     "permission": "settings:read",
     "automatic": "schedule",
