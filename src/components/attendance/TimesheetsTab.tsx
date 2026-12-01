@@ -53,6 +53,7 @@ interface DTRRecord {
   breakOut: string | null
   regularHours: number | null
   overtimeHours: number | null
+  overtimePayEnabled?: boolean
   pendingOvertimeHours?: number
   unreportedOvertimeHours?: number
   nightDiffHours: number | null
@@ -254,7 +255,6 @@ export function TimesheetsTab() {
   // OT pay toggle from payroll settings — controls whether the merged-approval
   // popup asks "approve OT too?". Defaults to true to match payroll compute.
   const [overtimePayEnabled, setOvertimePayEnabled] = useState(true)
-  const [convertingEmployeeId, setConvertingEmployeeId] = useState<string | null>(null)
   // Pending approval awaiting confirmation. When set, the OT-confirmation
   // modal is rendered. The handler then re-dispatches with the selected
   // OT request ids — admins can pick which specific timesheets' OT to
@@ -956,7 +956,7 @@ export function TimesheetsTab() {
           reason: string
           employee: { firstName: string; lastName: string }
         }
-        const items: PendingOt[] = (data.requests ?? []).filter((r: IncomingOt) => pendingApproval.kind !== 'all' || !pendingApproval.recordIds || records.some(record => pendingApproval.recordIds!.includes(record.id) && record.employeeId === r.employeeId && record.date.slice(0, 10) === r.date.slice(0, 10))).map((r: IncomingOt) => ({
+        const items: PendingOt[] = (data.requests ?? []).filter((r: IncomingOt) => records.some(record => record.employeeId === r.employeeId && record.overtimePayEnabled !== false)).filter((r: IncomingOt) => pendingApproval.kind !== 'all' || !pendingApproval.recordIds || records.some(record => pendingApproval.recordIds!.includes(record.id) && record.employeeId === r.employeeId && record.date.slice(0, 10) === r.date.slice(0, 10))).map((r: IncomingOt) => ({
           id: r.id,
           date: r.date.slice(0, 10),
           startTime: r.startTime,
@@ -1064,28 +1064,6 @@ export function TimesheetsTab() {
 
   function toggleExpand(key: string) {
     setExpanded(prev => prev[key] ? {} : { [key]: true })
-  }
-
-  async function convertEmployeeOvertime(group: WeeklyGroup) {
-    setConvertingEmployeeId(group.employeeId)
-    try {
-      const res = await fetch(withCompanyQuery(`/api/employees/${group.employeeId}/overtime-override`), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: format(group.weekStart, 'yyyy-MM-dd'),
-          to: format(group.weekEnd, 'yyyy-MM-dd'),
-        }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Failed to convert overtime')
-      toast.success(`Overtime pay enabled for ${group.employeeName}`)
-      await load()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to convert overtime')
-    } finally {
-      setConvertingEmployeeId(null)
-    }
   }
 
   function runExport() {
@@ -1436,12 +1414,12 @@ export function TimesheetsTab() {
                         onChange={e => setEditForm(f => ({ ...f, regularHours: Number(e.target.value) }))}
                         className="w-full border rounded px-2 py-1 text-sm" />
                     </div>
-                    <div>
+                    {editRecord.overtimePayEnabled !== false && <div>
                       <label className="text-[11px] font-semibold text-gray-600 block mb-0.5">Overtime hours</label>
                       <input type="number" min={0} max={24} step={0.01} value={editForm.overtimeHours}
                         onChange={e => setEditForm(f => ({ ...f, overtimeHours: Number(e.target.value) }))}
                         className="w-full border rounded px-2 py-1 text-sm" />
-                    </div>
+                    </div>}
                     <div>
                       <label className="text-[11px] font-semibold text-gray-600 block mb-0.5">Late (minutes)</label>
                       <input type="number" min={0} max={1440} step={1} value={editForm.lateMinutes}
@@ -1513,7 +1491,9 @@ export function TimesheetsTab() {
             pa.kind === 'single' ? 'Approve timesheet'
             : pa.kind === 'employee-week' ? `Approve ${pa.group.employeeName}'s week`
             : `Approve ${pa.recordCount} pending record${pa.recordCount !== 1 ? 's' : ''}`
-          const showOtPicker = overtimePayEnabled && (otHours > 0 || pendingOtLoading || (pendingOt?.length ?? 0) > 0)
+          const scopeRecords = pa.kind === 'single' ? records.filter(r => r.id === pa.id) : pa.kind === 'employee-week' ? pa.group.records : records.filter(r => !pa.recordIds || pa.recordIds.includes(r.id))
+          const scopeOtEnabled = overtimePayEnabled && scopeRecords.some(r => r.overtimePayEnabled !== false)
+          const showOtPicker = scopeOtEnabled && (otHours > 0 || pendingOtLoading || (pendingOt?.length ?? 0) > 0)
           const selectedHours = (pendingOt ?? [])
             .filter(o => selectedOtIds.has(o.id))
             .reduce((s, o) => s + o.hours, 0)
@@ -1551,7 +1531,7 @@ export function TimesheetsTab() {
                       </div>
                     )}
                     <div className="flex justify-between"><span className="text-slate-600">Regular hours</span><span className="font-semibold text-slate-800">{regularHours.toFixed(2)}h</span></div>
-                    <div className="flex justify-between mt-1"><span className="text-slate-600">Overtime hours (total)</span><span className={`font-semibold ${otHours > 0 ? 'text-amber-700' : 'text-slate-400'}`}>{otHours.toFixed(2)}h</span></div>
+                    {scopeOtEnabled && <div className="flex justify-between mt-1"><span className="text-slate-600">Overtime hours (total)</span><span className={`font-semibold ${otHours > 0 ? 'text-amber-700' : 'text-slate-400'}`}>{otHours.toFixed(2)}h</span></div>}
                   </div>
 
                   {/* ── Per-timesheet OT checkboxes ──────────────────────── */}
@@ -1936,26 +1916,6 @@ export function TimesheetsTab() {
                             </div>
                           </td>
                         </tr>
-                        {!overtimePayEnabled && group.totalUnreportedOvertime > 0 && (
-                          <tr className="border-b border-black bg-black">
-                            <td colSpan={10} className="px-4 py-2.5">
-                              <div className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
-                                <span className="font-medium text-[var(--brand-highlight)]">
-                                  Unreported Overtime: {group.totalUnreportedOvertime.toFixed(2)} hrs
-                                </span>
-                                <Button
-                                  size="sm"
-                                  variant="link"
-                                  className="h-auto justify-start p-0 font-bold uppercase text-[var(--brand-highlight)] underline hover:text-white sm:justify-end"
-                                  disabled={convertingEmployeeId === group.employeeId}
-                                  onClick={() => void convertEmployeeOvertime(group)}
-                                >
-                                  {convertingEmployeeId === group.employeeId ? 'Converting…' : 'Convert to Overtime'}
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
                         {isOpen && portalTarget && createPortal(
                           <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={`Timesheet details for ${group.employeeName}`} onKeyDown={e => { if (e.key === 'Escape') setExpanded({}) }}>
                             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setExpanded({})} />

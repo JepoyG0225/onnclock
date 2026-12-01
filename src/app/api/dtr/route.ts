@@ -115,7 +115,7 @@ export async function GET(req: NextRequest) {
   }
 
   const normalized = await Promise.all(records.map(async ({ _count, clockInPhoto, breakInPhoto, breakOutPhoto, clockOutPhoto, ...record }) => {
-    const otEnabled = companyOvertimeEnabled || record.employee.overtimePayOverride
+    const otEnabled = (companyOvertimeEnabled || record.employee.overtimePayOverride) && !(record.employee.disableEarlyInOt && record.employee.disableBeyondScheduleOt)
     const approvedOt = approvedOtMap.get(buildOtMapKey(record.employeeId, record.date)) ?? 0
     let rawOt = rawOvertimeHours(record)
     const policy = record.employee
@@ -138,7 +138,8 @@ export async function GET(req: NextRequest) {
       // `overtimeHours` stays APPROVED-only — payroll pays approved OT, and
       // the employee portal reads this field, so it must not promise hours
       // nobody has signed off on.
-      overtimeHours: approvedOt,
+      overtimePayEnabled: Boolean(otEnabled),
+      overtimeHours: otEnabled ? approvedOt : 0,
       // OT that's on the clock data but not yet approved. Surfaced separately
       // so the timesheet column can show hours as they're worked instead of
       // sitting blank until an approver acts — without inflating the paid
@@ -147,7 +148,7 @@ export async function GET(req: NextRequest) {
       pendingOvertimeHours: otEnabled
         ? Math.round(Math.max(0, rawOt - approvedOt) * 100) / 100
         : 0,
-      unreportedOvertimeHours: !otEnabled ? rawOt : 0,
+      unreportedOvertimeHours: 0,
       screenCaptureCount: _count.screenCaptures,
     }
   }))

@@ -158,3 +158,26 @@ test('readiness links pending OT to its actual month and respects disabled overt
  enabled=true;employee.disableEarlyInOt=true;employee.disableBeyondScheduleOt=true
  assert.equal((await payrollReadiness(run)).issues.length,0)
 })
+
+
+test('disabled OT hides saved approvals, pending and unreported hours without changing records',async()=>{
+ let companyEnabled=false
+ const employee={disableEarlyInOt:false,disableBeyondScheduleOt:false,overtimePayOverride:false}
+ const record={...session,employeeId:'e',employee,regularHours:8,overtimeHours:3,_count:{screenCaptures:0}}
+ const api=loader({
+  '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'c'}}),resolveCompanyIdForRequest:()=> 'c'},
+  '@/lib/prisma':{prisma:{dTRRecord:{findMany:async()=>[record],count:async()=>1},employeeShiftAssignment:{findMany:async()=>[]}}},
+  '@/lib/overtime-requests':{buildOtMapKey:()=> 'e',getApprovedOtHoursMap:async()=>new Map([['e',2]]),isOvertimeEnabledForCompany:async()=>companyEnabled},
+  '@/lib/timesheet/dtr-upsert':{},
+ })('src/app/api/dtr/route.ts')
+ const read=async()=> (await (await api.GET({url:'https://example.com/api/dtr?from=2026-11-09&to=2026-11-09'})).json()).records[0]
+ let row=await read()
+ assert.deepEqual([row.overtimeHours,row.pendingOvertimeHours,row.unreportedOvertimeHours],[0,0,0])
+ companyEnabled=true;employee.disableEarlyInOt=true;employee.disableBeyondScheduleOt=true
+ row=await read()
+ assert.deepEqual([row.overtimeHours,row.pendingOvertimeHours,row.unreportedOvertimeHours],[0,0,0])
+ assert.equal(record.overtimeHours,3)
+ employee.disableEarlyInOt=false;employee.disableBeyondScheduleOt=false
+ row=await read()
+ assert.deepEqual([row.overtimeHours,row.pendingOvertimeHours],[2,1])
+})
