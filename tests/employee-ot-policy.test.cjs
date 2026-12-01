@@ -111,7 +111,7 @@ test('both exclusions disable automatic OT even when company OT and employee ove
 })
 test('auto-approval writes exclude fully disabled employees',async()=>{
  let where
- const api=loader({'@/lib/prisma':{prisma:{overtimeRequest:{updateMany:async p=>{where=p.where;return {count:0}}}}}})('src/lib/overtime-requests.ts')
+ const api=loader({'@/lib/prisma':{prisma:{overtimeRequest:{findMany:async p=>{where=p.where;return []}}}}})('src/lib/overtime-requests.ts')
  await api.approveAutoOtForDtr({companyId:'c',employeeId:'e',date,approvedById:'u'})
  assert.deepEqual(where.employee,{NOT:{disableEarlyInOt:true,disableBeyondScheduleOt:true}})
  const page=fs.readFileSync('src/app/(dashboard)/payroll/[runId]/page.tsx','utf8')
@@ -180,4 +180,21 @@ test('disabled OT hides saved approvals, pending and unreported hours without ch
  employee.disableEarlyInOt=false;employee.disableBeyondScheduleOt=false
  row=await read()
  assert.deepEqual([row.overtimeHours,row.pendingOvertimeHours],[2,1])
+})
+
+
+test('request and approval use policy-adjusted hours: exclude early arrival and almost skipped break',async()=>{
+ const employee={id:'e',trackTime:true,disableEarlyInOt:true,disableBeyondScheduleOt:false,workSchedule:null}
+ const dtr={date,employeeId:'e',timeIn:at('07:58'),timeOut:at('18:01'),breakIn:at('14:50'),breakOut:at('14:50'),overtimeHours:2.02}
+ let saved
+ const api=loader({
+  '@/lib/prisma':{prisma:{employee:{findFirst:async()=>employee},dTRRecord:{findMany:async()=>[dtr]},overtimeRequest:{findMany:async()=>[{id:'ot',employeeId:'e',date,hours:2.02}],updateMany:async p=>{saved=p;return {count:1}}}}},
+  '@/lib/timesheet/compute':{resolveShiftForDtr:async()=>shift,normalizeSingleShiftTimeOut:(a,b)=>b},
+ })('src/lib/overtime-requests.ts')
+ assert.equal(await api.eligibleAutoOtRequestHours('c','e',date,2.02),1.02)
+ assert.equal(await api.approveAutoOtByIds({companyId:'c',ids:['ot'],approvedById:'u'}),1)
+ assert.equal(saved.data.hours,1.02)
+ assert.equal(saved.where.status,'PENDING')
+ dtr.timeOut=at('17:00')
+ assert.equal(await api.eligibleAutoOtRequestHours('c','e',date,2.02),0)
 })

@@ -956,7 +956,7 @@ export function TimesheetsTab() {
           reason: string
           employee: { firstName: string; lastName: string }
         }
-        const items: PendingOt[] = (data.requests ?? []).filter((r: IncomingOt) => records.some(record => record.employeeId === r.employeeId && record.overtimePayEnabled !== false)).filter((r: IncomingOt) => pendingApproval.kind !== 'all' || !pendingApproval.recordIds || records.some(record => pendingApproval.recordIds!.includes(record.id) && record.employeeId === r.employeeId && record.date.slice(0, 10) === r.date.slice(0, 10))).map((r: IncomingOt) => ({
+        const items: PendingOt[] = (data.requests ?? []).filter((r: IncomingOt) => Number(r.hours) > 0).filter((r: IncomingOt) => records.some(record => record.employeeId === r.employeeId && record.overtimePayEnabled !== false)).filter((r: IncomingOt) => pendingApproval.kind !== 'all' || !pendingApproval.recordIds || records.some(record => pendingApproval.recordIds!.includes(record.id) && record.employeeId === r.employeeId && record.date.slice(0, 10) === r.date.slice(0, 10))).map((r: IncomingOt) => ({
           id: r.id,
           date: r.date.slice(0, 10),
           startTime: r.startTime,

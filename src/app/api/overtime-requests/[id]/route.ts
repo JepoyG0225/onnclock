@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { logAudit } from '@/lib/audit'
-import { isOvertimeEnabledForCompany } from '@/lib/overtime-requests'
+import { isOvertimeEnabledForCompany, eligibleAutoOtRequestHours } from '@/lib/overtime-requests'
 import { Prisma } from '@prisma/client'
 import { evaluateApprovalAction, type RequestFacts } from '@/lib/approvals/engine'
 import { notifyAfterApprove } from '@/lib/approvals/notify'
@@ -140,6 +140,10 @@ export async function PATCH(
 
   const action = status === 'APPROVED' ? 'approve' : 'reject'
   const requesterDepartmentId = existing.employee?.departmentId ?? null
+  if (action === 'approve' && existing.reason.startsWith('[AUTO_OT]')) {
+    existing.hours = await eligibleAutoOtRequestHours(ctx.companyId, existing.employeeId, existing.date, Number(existing.hours))
+    if (existing.hours <= 0) return NextResponse.json({ error: "No eligible overtime remains under this employee's current policy." }, { status: 422 })
+  }
   const facts: RequestFacts = { hours: existing.hours, departmentId: requesterDepartmentId ?? '' }
 
   const decision = await evaluateApprovalAction({
@@ -200,6 +204,10 @@ export async function PATCH(
     approvalTrail: newTrail,
   }
   if (action === 'approve') {
+    if (existing.reason.startsWith('[AUTO_OT]')) {
+      updateData.hours = existing.hours
+      updateData.reason = `[AUTO_OT] Approved from attendance (${existing.hours.toFixed(2)}h).`
+    }
     updateData.approvedById = ctx.userId
     updateData.approvedAt = new Date()
   }

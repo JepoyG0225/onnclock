@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { logAudit } from '@/lib/audit'
-import { syncAutoOvertimeRequestsForCompany, OT_ELIGIBLE_EMPLOYEE } from '@/lib/overtime-requests'
+import { syncAutoOvertimeRequestsForCompany, OT_ELIGIBLE_EMPLOYEE, eligibleAutoOtRequestHours, autoOtRequestReason } from '@/lib/overtime-requests'
 import { authorizeAdvance, buildPlan, resolveWorkflow } from '@/lib/approvals/engine'
 import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 import { z } from 'zod'
@@ -90,6 +90,10 @@ export async function GET(req: NextRequest) {
       return { ...request, canAct: false, actionDisabledReason: undefined }
     }
 
+    if (request.reason.startsWith('[AUTO_OT]')) {
+      request.hours = await eligibleAutoOtRequestHours(ctx.companyId, request.employeeId, request.date, Number(request.hours))
+      request.reason = autoOtRequestReason(request.hours)
+    }
     const departmentId = request.employee?.departmentId ?? null
     const workflowKey = departmentId ?? ''
     let workflowPromise = workflowByDepartment.get(workflowKey)

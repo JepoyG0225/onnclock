@@ -52,6 +52,23 @@ export async function isTimeTrackedEmployee(employeeId: string): Promise<boolean
   }
 }
 
+/** Cap request hours using the same employee exclusions as Timesheets. */
+export async function eligibleAutoOtRequestHours(companyId: string, employeeId: string, date: Date, hours: number): Promise<number> {
+  const employee = await prisma.employee.findFirst({ where: { id: employeeId, companyId }, include: { workSchedule: true } })
+  if (!employee || !employee.trackTime || (employee.disableEarlyInOt && employee.disableBeyondScheduleOt)) return 0
+  const stored = Math.max(0, Number(hours) || 0)
+  if (!employee.disableEarlyInOt && !employee.disableBeyondScheduleOt) return stored
+  const sessions = await prisma.dTRRecord.findMany({ where: { employeeId, date, timeIn: { not: null }, timeOut: { not: null } } })
+  let cap = 0
+  for (const session of sessions) {
+    const shift = await resolveShiftForDtr({ employeeId, date: session.date, actualTimeIn: session.timeIn, employee: { ...employee, workSchedule: employee.workSchedule ? { ...employee.workSchedule, breakMinutes: employee.workSchedule.breakEnabled === false ? 0 : employee.workSchedule.breakMinutes } : null } })
+    cap += Math.min(Number(session.overtimeHours ?? 0), eligibleOtHours(session, shift, employee))
+  }
+  return Math.round(Math.min(stored, Math.max(0, cap)) * 100) / 100
+}
+
+export function autoOtRequestReason(hours: number): string { return buildAutoReason(hours) }
+
 export async function syncAutoOvertimeRequest(params: {
   companyId: string
   employeeId: string
@@ -62,7 +79,7 @@ export async function syncAutoOvertimeRequest(params: {
 }) {
   const { companyId, employeeId, date, timeIn, timeOut } = params
   const overtimeHours = Number(params.overtimeHours || 0)
-  const normalizedHours = Math.round(Math.max(0, overtimeHours) * 100) / 100
+  const normalizedHours = await eligibleAutoOtRequestHours(companyId, employeeId, date, overtimeHours)
 
   // Two independent reasons to suppress auto-OT, sharing one cleanup path:
   //
@@ -291,26 +308,8 @@ export async function approveAutoOtForDtr(params: {
   date: Date
   approvedById: string
 }): Promise<number> {
-  const dayStart = new Date(params.date)
-  dayStart.setHours(0, 0, 0, 0)
-  const dayEnd = new Date(dayStart)
-  dayEnd.setDate(dayEnd.getDate() + 1)
-  const result = await prisma.overtimeRequest.updateMany({
-    where: {
-      companyId: params.companyId,
-      employeeId: params.employeeId,
-      date: { gte: dayStart, lt: dayEnd },
-      status: 'PENDING',
-      reason: { startsWith: AUTO_OT_REASON_PREFIX },
-      employee: OT_ELIGIBLE_EMPLOYEE,
-    },
-    data: {
-      status: 'APPROVED',
-      approvedById: params.approvedById,
-      approvedAt: new Date(),
-    },
-  })
-  return result.count
+  const requests = await prisma.overtimeRequest.findMany({ where: { companyId: params.companyId, employeeId: params.employeeId, date: params.date, status: 'PENDING', reason: { startsWith: AUTO_OT_REASON_PREFIX }, employee: OT_ELIGIBLE_EMPLOYEE }, select: { id: true } })
+  return approveAutoOtByIds({ ...params, ids: requests.map(r => r.id), dateFrom: params.date, dateTo: params.date })
 }
 
 /**
@@ -331,26 +330,22 @@ export async function approveAutoOtByIds(params: {
   approvedById: string
 }): Promise<number> {
   if (params.ids.length === 0) return 0
-  const candidates=await prisma.overtimeRequest.findMany({where:{id:{in:params.ids},companyId:params.companyId,status:'PENDING',reason:{startsWith:AUTO_OT_REASON_PREFIX},...(params.employeeId?{employeeId:params.employeeId}:{}),...(params.dateFrom&&params.dateTo?{date:{gte:params.dateFrom,lte:params.dateTo}}:{})},select:{id:true,employeeId:true,date:true}})
+  const candidates=await prisma.overtimeRequest.findMany({where:{id:{in:params.ids},companyId:params.companyId,status:'PENDING',reason:{startsWith:AUTO_OT_REASON_PREFIX},...(params.employeeId?{employeeId:params.employeeId}:{}),...(params.dateFrom&&params.dateTo?{date:{gte:params.dateFrom,lte:params.dateTo}}:{})},select:{id:true,employeeId:true,date:true,hours:true}})
   if(!candidates.length)return 0
   const sessions=await prisma.dTRRecord.findMany({where:{employee:{companyId:params.companyId,trackTime:true},timeIn:{not:null},timeOut:{not:null},approvedBy:params.approvedById,OR:candidates.map(c=>({employeeId:c.employeeId,date:c.date}))},select:{employeeId:true,date:true}})
   const ids=candidates.filter(c=>sessions.some(s=>s.employeeId===c.employeeId&&s.date.getTime()===c.date.getTime())).map(c=>c.id)
   if(!ids.length)return 0
-  const result = await prisma.overtimeRequest.updateMany({
-    where: {
-      id: { in: ids },
-      companyId: params.companyId,
-      status: 'PENDING',
-      reason: { startsWith: AUTO_OT_REASON_PREFIX },
-      employee: OT_ELIGIBLE_EMPLOYEE,
-    },
-    data: {
-      status: 'APPROVED',
-      approvedById: params.approvedById,
-      approvedAt: new Date(),
-    },
-  })
-  return result.count
+  let approved = 0
+  for (const candidate of candidates.filter(c => ids.includes(c.id))) {
+    const hours = await eligibleAutoOtRequestHours(params.companyId, candidate.employeeId, candidate.date, Number(candidate.hours))
+    if (hours <= 0) continue
+    const result = await prisma.overtimeRequest.updateMany({
+      where: { id: candidate.id, companyId: params.companyId, status: 'PENDING', reason: { startsWith: AUTO_OT_REASON_PREFIX }, employee: OT_ELIGIBLE_EMPLOYEE },
+      data: { hours, reason: `${AUTO_OT_REASON_PREFIX} Approved from attendance (${hours.toFixed(2)}h).`, status: 'APPROVED', approvedById: params.approvedById, approvedAt: new Date() },
+    })
+    approved += result.count
+  }
+  return approved
 }
 
 /**
