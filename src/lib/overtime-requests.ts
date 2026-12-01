@@ -221,6 +221,15 @@ export async function applyManualOtOverride(params: {
   })
 }
 
+/** Resolved auto requests must not become pending again from raw clock hours. */
+export async function getResolvedAutoOtDays(params: { companyId: string; dateFrom: Date; dateTo: Date }): Promise<Set<string>> {
+  const requests = await prisma.overtimeRequest.findMany({
+    where: { companyId: params.companyId, date: { gte: params.dateFrom, lte: params.dateTo }, reason: { startsWith: AUTO_OT_REASON_PREFIX }, status: { not: 'PENDING' } },
+    select: { employeeId: true, date: true },
+  })
+  return new Set(requests.map(r => buildOtMapKey(r.employeeId, r.date)))
+}
+
 export async function getApprovedOtHoursMap(params: {
   companyId: string
   dateFrom: Date

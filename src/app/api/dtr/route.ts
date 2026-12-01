@@ -4,7 +4,7 @@ import { activityScope } from '@/lib/attendance/activities'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth, resolveCompanyIdForRequest } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
-import { buildOtMapKey, getApprovedOtHoursMap, isOvertimeEnabledForCompany } from '@/lib/overtime-requests'
+import { buildOtMapKey, getResolvedAutoOtDays, getApprovedOtHoursMap, isOvertimeEnabledForCompany } from '@/lib/overtime-requests'
 import { dtrSchema, upsertDtrRecord } from '@/lib/timesheet/dtr-upsert'
 
 function rawOvertimeHours(record: { overtimeHours: unknown; regularHours: unknown; timeIn: Date | null; timeOut: Date | null; breakIn: Date | null; breakOut: Date | null }) {
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
     where.timeOut = { not: null }
   }
 
-  const [records, total, approvedOtMap, companyOvertimeEnabled] = await Promise.all([
+  const [records, total, approvedOtMap, companyOvertimeEnabled, resolvedOtDays] = await Promise.all([
     prisma.dTRRecord.findMany({
       where,
       include: {
@@ -88,6 +88,7 @@ export async function GET(req: NextRequest) {
         })
       : Promise.resolve(new Map<string, number>()),
     isOvertimeEnabledForCompany(companyId),
+    periodStart && periodEnd ? getResolvedAutoOtDays({ companyId, dateFrom: new Date(periodStart), dateTo: new Date(periodEnd) }) : Promise.resolve(new Set<string>()),
   ])
 
   // Resolve per-day schedules in one query, not one concurrent query per timesheet.
@@ -145,7 +146,7 @@ export async function GET(req: NextRequest) {
       // sitting blank until an approver acts — without inflating the paid
       // figure above. Approved hours are subtracted so a partially-approved
       // day doesn't double-count.
-      pendingOvertimeHours: otEnabled
+      pendingOvertimeHours: otEnabled && !resolvedOtDays.has(buildOtMapKey(record.employeeId, record.date))
         ? Math.round(Math.max(0, rawOt - approvedOt) * 100) / 100
         : 0,
       unreportedOvertimeHours: 0,

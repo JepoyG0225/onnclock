@@ -66,7 +66,7 @@ test('timesheet pending OT respects employee exclusions, including old stored ho
   '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'c'}}),resolveCompanyIdForRequest:()=> 'c'},
   '@/lib/attendance/activities':{activityScope:async()=>({companyId:'c'})},
   '@/lib/prisma':{prisma:{dTRRecord:{findMany:async()=>[record],count:async()=>1},employeeShiftAssignment:{findMany:async()=>[]}}},
-  '@/lib/overtime-requests':{buildOtMapKey:()=> 'e',getApprovedOtHoursMap:async()=>new Map(),isOvertimeEnabledForCompany:async()=>true},
+  '@/lib/overtime-requests':{getResolvedAutoOtDays:async()=>new Set(),buildOtMapKey:()=> 'e',getApprovedOtHoursMap:async()=>new Map(),isOvertimeEnabledForCompany:async()=>true},
   '@/lib/timesheet/dtr-upsert':{},
   '@/lib/timesheet/compute':{resolveShiftForDtr:async()=>shift,normalizeSingleShiftTimeOut:(a,b)=>b},
  })('src/app/api/dtr/route.ts')
@@ -91,7 +91,7 @@ test('large timesheet pages batch schedule lookups and keep per-employee assignm
   '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'c'}}),resolveCompanyIdForRequest:()=> 'c'},
   '@/lib/attendance/activities':{activityScope:async()=>({companyId:'c'})},
   '@/lib/prisma':{prisma:{dTRRecord:{findMany:async()=>records,count:async()=>200},employeeShiftAssignment:{findMany:async()=>{lookups++;return records.map(r=>({employeeId:r.employeeId,date,timeIn:'08:00',timeOut:'17:00',schedule:null}))}}}},
-  '@/lib/overtime-requests':{buildOtMapKey:(id,d)=>`${id}:${d.toISOString()}`,getApprovedOtHoursMap:async()=>new Map(),isOvertimeEnabledForCompany:async()=>true},
+  '@/lib/overtime-requests':{getResolvedAutoOtDays:async()=>new Set(),buildOtMapKey:(id,d)=>`${id}:${d.toISOString()}`,getApprovedOtHoursMap:async()=>new Map(),isOvertimeEnabledForCompany:async()=>true},
   '@/lib/timesheet/dtr-upsert':{},
   '@/lib/timesheet/compute':{resolveShiftForDtr:async p=>{assert.equal(p.assignments.length,1);assert.equal(p.assignments[0].employeeId,p.employeeId);return shift},normalizeSingleShiftTimeOut:(a,b)=>b},
  })('src/app/api/dtr/route.ts')
@@ -167,7 +167,7 @@ test('disabled OT hides saved approvals, pending and unreported hours without ch
  const api=loader({
   '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'c'}}),resolveCompanyIdForRequest:()=> 'c'},
   '@/lib/prisma':{prisma:{dTRRecord:{findMany:async()=>[record],count:async()=>1},employeeShiftAssignment:{findMany:async()=>[]}}},
-  '@/lib/overtime-requests':{buildOtMapKey:()=> 'e',getApprovedOtHoursMap:async()=>new Map([['e',2]]),isOvertimeEnabledForCompany:async()=>companyEnabled},
+  '@/lib/overtime-requests':{getResolvedAutoOtDays:async()=>new Set(),buildOtMapKey:()=> 'e',getApprovedOtHoursMap:async()=>new Map([['e',2]]),isOvertimeEnabledForCompany:async()=>companyEnabled},
   '@/lib/timesheet/dtr-upsert':{},
  })('src/app/api/dtr/route.ts')
  const read=async()=> (await (await api.GET({url:'https://example.com/api/dtr?from=2026-11-09&to=2026-11-09'})).json()).records[0]
@@ -197,4 +197,18 @@ test('request and approval use policy-adjusted hours: exclude early arrival and 
  assert.equal(saved.where.status,'PENDING')
  dtr.timeOut=at('17:00')
  assert.equal(await api.eligibleAutoOtRequestHours('c','e',date,2.02),0)
+})
+
+
+test('resolved manual OT does not leave phantom pending hours on timesheets',async()=>{
+ const record={...session,employeeId:'e',employee:{disableEarlyInOt:false,disableBeyondScheduleOt:false},regularHours:8,overtimeHours:7.48,_count:{screenCaptures:0}}
+ const api=loader({
+  '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'c'}}),resolveCompanyIdForRequest:()=> 'c'},
+  '@/lib/prisma':{prisma:{dTRRecord:{findMany:async()=>[record],count:async()=>1},employeeShiftAssignment:{findMany:async()=>[]}}},
+  '@/lib/overtime-requests':{buildOtMapKey:()=> 'e',getResolvedAutoOtDays:async()=>new Set(['e']),getApprovedOtHoursMap:async()=>new Map([['e',4.29]]),isOvertimeEnabledForCompany:async()=>true},
+  '@/lib/timesheet/dtr-upsert':{},
+ })('src/app/api/dtr/route.ts')
+ const row=(await (await api.GET({url:'https://example.com/api/dtr?from=2026-11-09&to=2026-11-09'})).json()).records[0]
+ assert.equal(row.overtimeHours,4.29)
+ assert.equal(row.pendingOvertimeHours,0)
 })
