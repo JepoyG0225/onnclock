@@ -80,6 +80,8 @@ test('timesheet pending OT respects employee exclusions, including old stored ho
  assert.equal((await read()).pendingOvertimeHours,1.5)
  employee.disableBeyondScheduleOt=false
  assert.equal((await read()).pendingOvertimeHours,3)
+ record.overtimeHours=0
+ assert.equal((await read()).pendingOvertimeHours,0, 'saved zero OT must not be reconstructed using an assumed break')
 })
 
 test('large timesheet pages batch schedule lookups and keep per-employee assignments', async()=>{

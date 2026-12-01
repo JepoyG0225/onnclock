@@ -8,14 +8,9 @@ import { buildOtMapKey, getApprovedOtHoursMap, isOvertimeEnabledForCompany } fro
 import { dtrSchema, upsertDtrRecord } from '@/lib/timesheet/dtr-upsert'
 
 function rawOvertimeHours(record: { overtimeHours: unknown; regularHours: unknown; timeIn: Date | null; timeOut: Date | null; breakIn: Date | null; breakOut: Date | null }) {
-  const stored = Number(record.overtimeHours ?? 0)
-  if (stored > 0 || !record.timeIn || !record.timeOut) return stored
-  let elapsed = (record.timeOut.getTime() - record.timeIn.getTime()) / 3_600_000
-  if (elapsed < 0) elapsed += 24
-  const breakHours = record.breakIn && record.breakOut
-    ? Math.max(0, (record.breakOut.getTime() - record.breakIn.getTime()) / 3_600_000)
-    : 1
-  return Math.round(Math.max(0, elapsed - breakHours - Number(record.regularHours ?? 0)) * 100) / 100
+  // Zero is a valid computed/imported result. Reconstructing OT here with
+  // an assumed break invents pending hours that have no matching request.
+  return Math.max(0, Number(record.overtimeHours ?? 0))
 }
 
 export async function GET(req: NextRequest) {
