@@ -1,3 +1,4 @@
+import { mandatoryPeriodContext } from '@/lib/payroll/mandatory-period'
 import { payrollEmployeeEligibility } from '@/lib/payroll/employee-eligibility'
 import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 import { employeePeriodDivisor } from '@/lib/payroll/cutoff-frequency'
@@ -334,7 +335,8 @@ export async function POST(
   const variableIncomeEntriesInput = preview ? (await prisma.payrollRunIncomeEntry.findMany({where:{payrollRunId:runId}})).map(e=>({employeeId:e.employeeId,incomeTypeId:e.incomeTypeId,amount:Number(e.amount)})) : parsedPayload.data.variableIncomeEntries
 
   const rawWorkingDays = getWorkingDays(run.periodStart, run.periodEnd)
-  const firstCutoff = run.payDate.getUTCDate() <= 15
+  const contributionPeriod = mandatoryPeriodContext(run.periodEnd)
+  const firstCutoff = contributionPeriod.firstCutoff
   let payrollConfig: {
     enableOvertime: boolean
     enableNightDifferential: boolean
@@ -988,15 +990,15 @@ export async function POST(
       .reduce((sum, item) => sum + item.amount, 0)
     const totalOtherIncome = additionalTaxableIncome + additionalNonTaxableIncome
 
-    // Match statutory remittance reports: reconcile by pay-date month, never
-    // include this run, future runs, drafts or cancelled payrolls.
+    // Reconcile earned-period cutoffs together even when payday falls next month.
+    // Exclude this run, later periods, drafts and cancelled payrolls.
     const mandatoryPrior = await prisma.payslip.aggregate({
       where: { employeeId: emp.id, payrollRunId: { not: runId }, payrollRun: {
         companyId: scopedCompanyId, runType: 'REGULAR',
         status: { in: ['COMPUTED', 'FOR_APPROVAL', 'APPROVED', 'LOCKED', 'DISBURSED'] },
-        payDate: { gte: new Date(Date.UTC(run.payDate.getUTCFullYear(), run.payDate.getUTCMonth(), 1)) },
-        OR: [{ payDate: { lt: run.payDate } }, { payDate: run.payDate, periodEnd: { lt: run.periodEnd } },
-          { payDate: run.payDate, periodEnd: run.periodEnd, createdAt: { lt: run.createdAt } }],
+        periodEnd: { gte: contributionPeriod.monthStart, lt: contributionPeriod.nextMonthStart },
+        OR: [{ periodEnd: { lt: run.periodEnd } },
+          { periodEnd: run.periodEnd, createdAt: { lt: run.createdAt } }],
       } },
       _count: { id: true },
       _sum: { grossPay: true, lateDeduction: true, undertimeDeduction: true, absenceDeduction: true,
