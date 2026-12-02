@@ -277,6 +277,7 @@ export function computePayroll(input: PayrollInput): PayrollResult {
     ? employee.basicSalary : effectiveDailyRate * rateBasis.workingDaysPerMonth
   const mandatory = mandatoryContributions({
     earned: actualEarned, monthlyBasic,
+    monthlyRated: employee.rateType === 'MONTHLY',
     frequency: period.payFrequency,
     monthlyOnly: period.mandatoryDeductionFrequency === 'MONTHLY' && (period.payFrequency === 'SEMI_MONTHLY' || period.payFrequency === 'MONTHLY'),
     firstCutoff: period.isFirstCutoff,

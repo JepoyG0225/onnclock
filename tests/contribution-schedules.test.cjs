@@ -62,3 +62,14 @@ test('settings reject read-only writers before database access',async()=>{
  const response=await api.PATCH({json:async()=>{throw Error('must not read body')}})
  assert.equal(response.status,403)
 })
+
+test('monthly salary supplies missing first-cutoff SSS basis only for monthly-rated staff',()=>{
+ const args={...base,earned:6957.68,monthlyBasic:13000,firstCutoff:false,monthlyRated:true}
+ assert.equal(calc(args).sssEmployee,650)
+ assert.equal(calc({...args,monthlyRated:false}).sssEmployee,350)
+ assert.equal(calc({...args,earned:40000}).sssEmployee,1750)
+ assert.equal(calc({...args,earned:0}).sssEmployee,0)
+ const prior={compensation:3000,periods:1,sssEmployee:0,sssEmployer:0,sssEc:0,philhealthEmployee:0,philhealthEmployer:0,pagibigEmployee:0,pagibigEmployer:0}
+ assert.equal(calc({...args,prior}).sssEmployee,500)
+ assert.equal(calc(args).pagibigEmployee,calc({...args,monthlyRated:false}).pagibigEmployee)
+})

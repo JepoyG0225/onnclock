@@ -281,7 +281,7 @@ export default function PayrollCycleSettingsCard({
                   {[
                     [
                       "SSS",
-                      "Uses actual monthly compensation, including overtime and earnings, less attendance deductions. Earlier contributions are credited; EC is employer-only.",
+                      "Uses actual monthly compensation, including overtime and earnings, less attendance deductions. If the first cutoff is missing for a monthly-rated employee, configured monthly salary is used as a provisional minimum basis. Recompute when the complete month is recorded. Earlier contributions are credited; EC is employer-only.",
                     ],
                     [
                       "PhilHealth",

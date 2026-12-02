@@ -21,6 +21,7 @@ const remaining = (target: number, paid = 0) => Math.max(0, round(target - paid)
 /** Reconcile the current pay month's liability against earlier saved cutoffs. */
 export function mandatoryContributions(args: {
   earned: number; monthlyBasic: number
+  monthlyRated?: boolean
   frequency: 'MONTHLY' | 'SEMI_MONTHLY' | 'WEEKLY' | 'DAILY'
   monthlyOnly: boolean; firstCutoff: boolean
   schedules?: ContributionSchedules
@@ -31,7 +32,12 @@ export function mandatoryContributions(args: {
   const monthlyEarned = round(earned + (prior?.compensation ?? 0))
   const provisional = frequency === 'SEMI_MONTHLY' && args.firstCutoff && !(prior?.periods)
   const basis = provisional ? earned * 2 : monthlyEarned
-  const ss = basis > 0 ? computeSSS(basis) : { employeeShare: 0, employerShare: 0, ec: 0 }
+  // A second cutoff without its earlier payroll is incomplete month data.
+  // For monthly-rated staff only, use the salary floor as a provisional SSS
+  // basis; do not silently treat half a month as the entire month.
+  const estimatedSss = !!args.monthlyRated && frequency === 'SEMI_MONTHLY' && !args.firstCutoff && !(prior?.periods)
+  const sssBasis = estimatedSss ? Math.max(basis, args.monthlyBasic) : basis
+  const ss = sssBasis > 0 ? computeSSS(sssBasis) : { employeeShare: 0, employerShare: 0, ec: 0 }
   const pi = computePagIBIG(basis)
   const ph = computePhilHealth(Math.max(0, args.monthlyBasic))
   const fallback: ContributionSchedule = args.monthlyOnly ? 'SECOND_CUTOFF' : 'SPLIT'

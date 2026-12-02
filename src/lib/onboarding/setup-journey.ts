@@ -175,7 +175,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "payroll-settings",
     "module": "Payroll & finance",
     "title": "Review payroll settings",
-    "description": "Review payroll cutoffs, pay rules, and separate SSS, PhilHealth and Pag-IBIG deduction schedules.",
+    "description": "Review payroll cutoffs, contribution schedules, and provisional SSS estimates when monthly payroll history is incomplete.",
     "href": "/payroll/settings",
     "permission": "payroll:write",
     "automatic": null,

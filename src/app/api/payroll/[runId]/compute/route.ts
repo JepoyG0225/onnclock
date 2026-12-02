@@ -1144,7 +1144,7 @@ export async function POST(
         payrollRunId:               runId,
         employeeId:                 emp.id,
         basicSalary:                result.basicPay,
-        calculationBasis: { corrections, monthlyPay: monthlyDays ? { version: 1, frequency: run.payFrequency, divisor: workingDaysPerMonth, days: salarySnapshot?.monthlyDays ?? monthlyDays, ...monthlyPayAmounts(salarySnapshot?.monthlyDays ?? monthlyDays, workingDaysPerMonth) } : null, restDayBreakdown, dailyBreakdown: datedBreakdown, salarySnapshot, retroItems, ...(hourlySchedule&&!ratesChanged ? hourlyCalculationBasis(hourlyRate, hourlySchedule.days) : {}), incomingOther: incoming?.otherDeferred ?? 0 } as unknown as import('@prisma/client').Prisma.InputJsonValue,
+        calculationBasis: { sssEstimate: emp.rateType === 'MONTHLY' && run.payFrequency === 'SEMI_MONTHLY' && !firstCutoff && !mandatoryMonthToDate.periods ? { reason: 'First-cutoff payroll missing; configured monthly salary used as provisional SSS minimum basis.', monthlySalary: endRate } : null, corrections, monthlyPay: monthlyDays ? { version: 1, frequency: run.payFrequency, divisor: workingDaysPerMonth, days: salarySnapshot?.monthlyDays ?? monthlyDays, ...monthlyPayAmounts(salarySnapshot?.monthlyDays ?? monthlyDays, workingDaysPerMonth) } : null, restDayBreakdown, dailyBreakdown: datedBreakdown, salarySnapshot, retroItems, ...(hourlySchedule&&!ratesChanged ? hourlyCalculationBasis(hourlyRate, hourlySchedule.days) : {}), incomingOther: incoming?.otherDeferred ?? 0 } as unknown as import('@prisma/client').Prisma.InputJsonValue,
         dailyRate: payrollInput.employee.dailyRate,
         daysWorked,
         hoursWorked:                regularHoursTotal,
