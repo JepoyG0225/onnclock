@@ -42,9 +42,21 @@ test('media metadata uses tenant and department scope without returning image by
  for(const q of queries){assert.ok(JSON.stringify(q.where).includes('departmentId'));assert.ok(!JSON.stringify(q.select).includes('imageDataUrl'));assert.ok(!JSON.stringify(q.select).includes('Photo'))}
  assert.ok(rows.every(r=>r.url.startsWith('/api/attendance/reports/media?')))
 })
-test('large image reports fail clearly rather than truncate',async()=>{
- const {reportMedia}=loader({'@/lib/prisma':{prisma:{attendanceScreenshot:{count:async()=>501,findMany:async()=>{throw Error('should not fetch')}}}}})('src/lib/attendance/report-media.ts')
- await assert.rejects(reportMedia(['r'],{companyId:'c'},'c','captures'),/More than 500/)
+test('monthly reports read every capture beyond 500 in stable batches',async()=>{
+ const queries=[]
+ const rows=Array.from({length:1203},(_,i)=>({id:String(i),dtrRecordId:'r',capturedAt:new Date('2026-12-01')}))
+ const {reportMedia}=loader({'@/lib/prisma':{prisma:{attendanceScreenshot:{findMany:async q=>{queries.push(q);const start=q.cursor?Number(q.cursor.id)+1:0;return rows.slice(start,start+q.take)}}}}})('src/lib/attendance/report-media.ts')
+ const result=await reportMedia(['r'],{companyId:'c'},'c','captures')
+ assert.equal(result.length,1203);assert.equal(new Set(result.map(r=>r.id)).size,1203);assert.equal(queries.length,3)
+ assert.ok(queries.every(q=>q.take===500&&q.where.companyId==='c'))
+})
+test('preview limits rendered images while full print includes every page',()=>{
+ const media=Array.from({length:521},(_,i)=>({id:String(i),kind:'capture',label:'Screen capture',capturedAt:record.timeIn,url:'/image/'+i}))
+ const report={...data,records:[{...record,activities:[],media}]}
+ const preview=renderToStaticMarkup(React.createElement(ReportPages,{data:report,type:'captures'}))
+ assert.equal((preview.match(/<img /g)||[]).length,40);assert.ok(preview.includes('of 261'))
+ const full=renderToStaticMarkup(React.createElement(ReportPages,{data:report,type:'captures',printAll:true}))
+ assert.equal((full.match(/<img /g)||[]).length,521);assert.ok(full.includes('Page 261 of 261'))
 })
 test('image endpoint enforces report access and scoped lookup',async()=>{
  const auth={'@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'c'}})}}

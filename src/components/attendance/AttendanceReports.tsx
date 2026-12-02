@@ -1,6 +1,7 @@
 'use client'
 import { useReportPeriod } from '@/components/reports/ReportPeriod'
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { FileText, RefreshCw, Download, Printer, SlidersHorizontal, Eye } from 'lucide-react'
 import { AppSpinner } from '@/components/ui/AppSpinner'
 import { ActivityLocation } from './ActivityLocation'
@@ -19,6 +20,7 @@ export default function AttendanceReports({ standalone = false }: { standalone?:
   const [type, setType] = useState<ReportType>('summary'), [employees, setEmployees] = useState<ReportEmployee[]>([]), [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
   const [data, setData] = useState<AttendanceReport | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const [printAll, setPrintAll] = useState(false)
   const [refresh, setRefresh] = useState(0)
   const [generatedQuery, setGeneratedQuery] = useState('')
   const [generatedType, setGeneratedType] = useState<ReportType>('summary')
@@ -61,10 +63,11 @@ export default function AttendanceReports({ standalone = false }: { standalone?:
   }, [standalone, queryKey, valid, type, refresh])
   async function print() {
     setPrinting(true); setError('')
+    flushSync(() => setPrintAll(true))
     try {
       await Promise.all(Array.from(document.querySelectorAll<HTMLImageElement>('#attendance-report img')).map(image => image.decode()))
       window.print()
-    } catch { setError('A photo could not be loaded. Refresh the report before printing.') } finally { setPrinting(false) }
+    } catch { setError('A photo could not be loaded. Refresh the report before printing.') } finally { setPrinting(false); setPrintAll(false) }
   }
   function csv() {
     if (!data || !reportReady || busy) return
@@ -92,7 +95,7 @@ export default function AttendanceReports({ standalone = false }: { standalone?:
     </div>
     <div className="min-w-0 max-w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-5 print:border-0 print:bg-white print:p-0">
       {!standalone && <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-sm font-semibold text-[#162d54]"><Eye className="h-4 w-4 text-[#ff5900]" />Report preview <span className="ml-1 text-[10px] font-normal text-slate-400">Letter / 8.5 x 11 in</span></h2><span className="text-xs text-slate-500">{reportTypes[type]}{reportReady && data ? ` / ${periodLabel(data)}` : ''}</span></div>}
-      {busy ? <div className="no-print flex min-h-64 items-center justify-center"><AppSpinner size="md" message="Preparing report preview..." /></div> : reportReady && data ? <ReportPages data={data} type={generatedType} /> : <div className="no-print flex min-h-56 flex-col items-center justify-center gap-3 p-4 text-center"><FileText className="h-8 w-8 text-slate-300" /><p className="text-sm text-slate-500">{error ? 'Unable to load the preview. Refresh to try again.' : !valid ? 'Complete the report filters above to see your preview.' : 'Preparing your report preview...'}</p></div>}
+      {busy ? <div className="no-print flex min-h-64 items-center justify-center"><AppSpinner size="md" message="Preparing report preview..." /></div> : reportReady && data ? <ReportPages key={data.generatedAt} data={data} type={generatedType} printAll={printAll} /> : <div className="no-print flex min-h-56 flex-col items-center justify-center gap-3 p-4 text-center"><FileText className="h-8 w-8 text-slate-300" /><p className="text-sm text-slate-500">{error ? 'Unable to load the preview. Refresh to try again.' : !valid ? 'Complete the report filters above to see your preview.' : 'Preparing your report preview...'}</p></div>}
     </div>
     <style>{`.letter-report { width:8.5in; min-height:11in; padding:0.5in; margin:0 auto; background:white; color:#162d54; box-sizing:border-box; box-shadow:0 2px 12px #162d5412; } .report-scroll { overflow-x:auto; } @media print { .report-scroll { overflow:visible !important; } } @media print { @page { size: Letter; margin: 0.5in; } .no-print { display:none !important; } .report-page { width:100% !important; min-height:0 !important; margin:0 !important; break-before:page; border:0 !important; padding:0 !important; box-shadow:none !important; } .report-page:first-child { break-before:auto; } .activity-entry { break-inside:avoid; } thead { display:table-header-group; } tr { break-inside:avoid; } }`}</style>
   </div>
@@ -100,8 +103,8 @@ export default function AttendanceReports({ standalone = false }: { standalone?:
 function filtered(records: AttendanceReport['records'], type: ReportType) {
   return records.filter(r => type === 'exceptions' ? r.lateMinutes > 0 || r.undertimeMinutes > 0 : type === 'absence' ? r.isAbsent || r.isLeave : type === 'overtime' ? r.overtimeHours > 0 : true)
 }
-export function ReportPages({ data, type }: { data: AttendanceReport; type: ReportType }) {
-  if (isEvidenceReport(type)) return <EvidenceReport data={data} type={type} />
+export function ReportPages({ data, type, printAll = false }: { data: AttendanceReport; type: ReportType; printAll?: boolean }) {
+  if (isEvidenceReport(type)) return <EvidenceReport data={data} type={type} printAll={printAll} />
   if (type !== 'activities') return <ConsolidatedReport data={data} type={type} />
   return <div id="attendance-report" className="report-scroll space-y-5">{data.employees.length === 0 && <p>No employees match these filters.</p>}{data.employees.map(employee => {
     const records = data.records.filter(r => r.employeeId === employee.id), summary = summarize(records)
@@ -174,28 +177,49 @@ function ConsolidatedReport({ data, type }: { data: AttendanceReport; type: Repo
 
 function periodLabel(data:AttendanceReport) { return data.rangeStart && data.rangeEnd ? `${data.rangeStart} to ${data.rangeEnd}` : data.reportDate ?? data.month }
 
-export function EvidenceReport({ data, type }: { data: AttendanceReport; type: ReportType }) {
+export function EvidenceReport({ data, type, printAll = false }: { data: AttendanceReport; type: ReportType; printAll?: boolean }) {
+  const [page, setPage] = useState(0)
+  const pageSize = 20
   const entries = data.employees.flatMap(employee => data.records.filter(r => r.employeeId === employee.id).flatMap(record => evidenceItems(record, type).map(item => ({ employee, record, item }))))
-  const pages = entries.flatMap(entry => Array.from({ length: Math.max(1, Math.ceil(entry.item.photos.length / 2)) }, (_, part) => ({ ...entry, part, photos: entry.item.photos.slice(part * 2, part * 2 + 2) })))
+  const parts = entries.flatMap(entry => Array.from({ length: Math.max(1, Math.ceil(entry.item.photos.length / 2)) }, (_, part) => ({ ...entry, part, photos: entry.item.photos.slice(part * 2, part * 2 + 2) })))
+  const pages: (typeof parts)[] = []
+  for (const part of parts) {
+    const previous = pages[pages.length - 1]
+    // Keep two chronological screen captures together, without mixing employees.
+    if (part.item.label === 'Screen capture' && previous?.length === 1 && previous[0].item.label === 'Screen capture' && previous[0].employee.id === part.employee.id) previous.push(part)
+    else pages.push([part])
+  }
+  const pageCount = Math.max(1, Math.ceil(pages.length / pageSize))
+  const currentPage = Math.min(page, pageCount - 1)
+  const offset = printAll ? 0 : currentPage * pageSize
+  const visiblePages = printAll ? pages : pages.slice(offset, offset + pageSize)
   return <div id="attendance-report" className="report-scroll space-y-5">
+    {!printAll && pages.length > 0 && <div className="no-print sticky left-0 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3 text-sm">
+      <span>Report pages {offset + 1}-{Math.min(offset + pageSize, pages.length)} of {pages.length} / {entries.length} entries</span>
+      <div className="flex items-center gap-2"><Button variant="outline" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</Button>
+        <label className="flex items-center gap-2">Page<input aria-label="Evidence preview page" type="number" min={1} max={pageCount} className="h-9 w-20 rounded-lg border px-2" value={currentPage + 1} onChange={e => setPage(Math.max(0, Math.min(pageCount - 1, Number(e.target.value || 1) - 1)))} />of {pageCount}</label>
+        <Button variant="outline" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Next</Button></div>
+      <p className="w-full text-xs text-slate-500">Preview loads 20 report pages at a time. Print / Save PDF and Download CSV include the full selected period.</p>
+    </div>}
     {!pages.length && <section className="report-page letter-report"><h2 className="text-xl font-semibold">{reportTypes[type]}</h2><p className="mt-4 text-sm">No matching activity logs or images for this period.</p></section>}
-    {pages.map(({employee, record, item, photos, part}, index) => <section key={item.id + ':' + part} className="report-page letter-report flex flex-col">
+    {visiblePages.map((group, index) => <section key={group[0].item.id + ':' + group[0].part} className="report-page letter-report flex flex-col">
       <header className="border-b-2 border-[#162d54] pb-3 mb-4">
         <p className="text-xs text-slate-500">{data.companyName}</p><h2 className="text-xl font-semibold mt-1">{reportTypes[type]}</h2>
-        <p className="text-sm mt-2">{employee.lastName}, {employee.firstName} / {employee.employeeNo}</p>
+        <p className="text-sm mt-2">{group[0].employee.lastName}, {group[0].employee.firstName} / {group[0].employee.employeeNo}</p>
         <p className="text-xs text-slate-500 mt-1">Period: {periodLabel(data)} / {entries.length} entries</p>
       </header>
-      <div className="border-l-4 border-[#ff5900] pl-3 mb-4"><h3 className="font-semibold">{item.label}{part > 0 ? ' (continued)' : ''}</h3>
+      {group.map(({record, item, photos, part}) => <div key={item.id + ':' + part} className="mb-3"><div className="border-l-4 border-[#ff5900] pl-3 mb-2"><h3 className="font-semibold">{item.label}{part > 0 ? ' (continued)' : ''}</h3>
         <p className="text-xs mt-1">Shift date: {record.date.slice(0,10)} / {phTime(record.timeIn)} - {phTime(record.timeOut)}</p>
         <p className="text-xs text-slate-500 mt-1">{item.at ? new Date(item.at).toLocaleString('en-PH', {timeZone:'Asia/Manila'}) + ' / Philippine time' : 'Capture time unavailable'}</p>
       </div>
       {part === 0 && <>{item.description && <p className="whitespace-pre-wrap break-words text-sm mb-3">{item.description}</p>}{item.notes && <p className="whitespace-pre-wrap break-words text-sm mb-3"><strong>Notes: </strong>{item.notes}</p>}{item.activity && <ActivityLocation activity={item.activity} />}</>}
       <div className="space-y-3 my-3">{photos.map((url, i) => <figure key={url} className="activity-entry rounded-lg border border-slate-200 p-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={item.label + ' photo ' + (part * 2 + i + 1)} className="w-full object-contain" style={{height:'2.7in'}} />
+        <img src={url} alt={item.label + ' photo ' + (part * 2 + i + 1)} className="w-full object-contain" style={{height:group.length === 2 ? '2.6in' : '2.7in'}} />
         <figcaption className="text-[10px] text-slate-500 mt-1">{item.label} / Image {part * 2 + i + 1} of {item.photos.length}</figcaption>
       </figure>)}</div>
-      <footer className="mt-auto border-t pt-3 text-[10px] text-slate-500 flex justify-between"><span>{entries.length} entries in report / {periodLabel(data)}</span><span>Page {index + 1} of {pages.length}</span></footer>
+      </div>)}
+      <footer className="mt-auto border-t pt-3 text-[10px] text-slate-500 flex justify-between"><span>{entries.length} entries in report / {periodLabel(data)}</span><span>Page {offset + index + 1} of {pages.length}</span></footer>
     </section>)}
   </div>
 }

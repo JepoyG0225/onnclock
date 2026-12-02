@@ -14,10 +14,15 @@ export async function reportMedia(ids: string[], scope: Prisma.EmployeeWhereInpu
   }
   if (type !== 'selfies') {
     const where = { companyId, dtrRecordId: { in: ids }, dtrRecord: { employee: scope } }
-    if (await prisma.attendanceScreenshot.count({ where }) + result.length > 500) throw new Error('More than 500 images match this report. Select a shorter period or one employee.')
-    const rows = await prisma.attendanceScreenshot.findMany({ where, orderBy: [{ capturedAt: 'asc' }, { id: 'asc' }], take: 501, select: { id: true, dtrRecordId: true, capturedAt: true } })
-    for (const r of rows) result.push({ ...r, kind: 'capture', label: 'Screen capture', url: '/api/attendance/reports/media?id=' + encodeURIComponent(r.id) + '&kind=capture' })
+    // Read lightweight metadata in batches. Images are fetched only for the
+    // preview page being displayed, or when the user requests the full PDF.
+    let cursor: string | undefined
+    while (true) {
+      const rows = await prisma.attendanceScreenshot.findMany({ where, orderBy: [{ capturedAt: 'asc' }, { id: 'asc' }], take: 500, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}), select: { id: true, dtrRecordId: true, capturedAt: true } })
+      for (const r of rows) result.push({ ...r, kind: 'capture', label: 'Screen capture', url: '/api/attendance/reports/media?id=' + encodeURIComponent(r.id) + '&kind=capture' })
+      if (rows.length < 500) break
+      cursor = rows[rows.length - 1].id
+    }
   }
-  if (result.length > 500) throw new Error('More than 500 images match this report. Select a shorter period or one employee.')
   return result
 }

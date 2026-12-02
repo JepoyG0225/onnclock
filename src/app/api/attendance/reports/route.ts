@@ -36,7 +36,6 @@ export async function GET(req: NextRequest) {
     ])
     const reportType = req.nextUrl.searchParams.get('type') ?? 'summary'
     const media = isEvidenceReport(reportType) ? await reportMedia(records.map(r => r.id), employeeWhere, ctx.companyId, reportType) : []
-    if (reportType === 'evidence' && media.length + activities.reduce((n, a) => n + (a.photoUrls?.length ?? 0), 0) > 500) throw new Error('More than 500 images match this report. Select a shorter period or one employee.')
     const numbered = await numberActivities(activities, scope)
     const grouped = new Map<string, typeof numbered>()
     for (const activity of numbered) { const list = grouped.get(activity.dtrRecordId) ?? []; list.push(activity); grouped.set(activity.dtrRecordId, list) }
