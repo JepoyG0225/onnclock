@@ -1,3 +1,5 @@
+import { ctxHasPermission } from '@/lib/auth/effective-permissions'
+import type { ContributionSchedules } from '@/lib/payroll/mandatory-contributions'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/api-auth'
@@ -10,6 +12,9 @@ const HHMM_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/
 
 const payrollSettingsSchema = z.object({
   payFrequency: z.enum(['SEMI_MONTHLY', 'MONTHLY', 'WEEKLY', 'DAILY']),
+  sssSchedule: z.enum(['SPLIT', 'FIRST_CUTOFF', 'SECOND_CUTOFF']).optional(),
+  philhealthSchedule: z.enum(['SPLIT', 'FIRST_CUTOFF', 'SECOND_CUTOFF']).optional(),
+  pagibigSchedule: z.enum(['SPLIT', 'FIRST_CUTOFF', 'SECOND_CUTOFF']).optional(),
   mandatoryDeductionFrequency: z.enum(['SEMI_MONTHLY', 'MONTHLY']).optional(),
   firstCutoffStartDay: z.coerce.number().int().min(1).max(31),
   firstCutoffEndDay: z.coerce.number().int().min(1).max(31),
@@ -40,7 +45,7 @@ function addDays(date: Date, days: number) {
   return next
 }
 
-type PayrollCycleConfigRow = {
+type PayrollCycleConfigRow = ContributionSchedules & {
   payFrequency: 'SEMI_MONTHLY' | 'MONTHLY' | 'WEEKLY' | 'DAILY'
   mandatoryDeductionFrequency?: 'SEMI_MONTHLY' | 'MONTHLY'
   firstCutoffStartDay: number
@@ -297,6 +302,9 @@ export async function GET() {
     const resolved = {
       payFrequency: config?.payFrequency ?? 'SEMI_MONTHLY',
       mandatoryDeductionFrequency: config?.mandatoryDeductionFrequency ?? 'SEMI_MONTHLY',
+      ...Object.fromEntries(['sssSchedule', 'philhealthSchedule', 'pagibigSchedule'].map(key => [
+        key, config?.[key as keyof ContributionSchedules] ?? (config?.mandatoryDeductionFrequency === 'MONTHLY' ? 'SECOND_CUTOFF' : 'SPLIT'),
+      ])),
       firstCutoffStartDay: config?.firstCutoffStartDay ?? 1,
       firstCutoffEndDay: config?.firstCutoffEndDay ?? 15,
       secondCutoffStartDay: config?.secondCutoffStartDay ?? 16,
@@ -348,7 +356,7 @@ export async function PATCH(req: NextRequest) {
   const { ctx, error } = await requireAuth()
   if (error) return error
 
-  if (!['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR_MANAGER', 'PAYROLL_OFFICER'].includes(ctx.role)) {
+  if (!await ctxHasPermission(ctx, 'settings:write')) {
     return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
   }
 
@@ -386,6 +394,9 @@ export async function PATCH(req: NextRequest) {
   // databases keep working.
   const baseFields = {
     payFrequency: data.payFrequency,
+    ...(data.sssSchedule ? { sssSchedule: data.sssSchedule } : {}),
+    ...(data.philhealthSchedule ? { philhealthSchedule: data.philhealthSchedule } : {}),
+    ...(data.pagibigSchedule ? { pagibigSchedule: data.pagibigSchedule } : {}),
     mandatoryDeductionFrequency: data.mandatoryDeductionFrequency ?? 'SEMI_MONTHLY',
     firstCutoffStartDay: data.firstCutoffStartDay,
     firstCutoffEndDay: data.firstCutoffEndDay,

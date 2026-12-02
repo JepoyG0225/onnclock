@@ -495,11 +495,20 @@ model Company {
   @@map("companies")
 }
 
+enum ContributionSchedule {
+  SPLIT
+  FIRST_CUTOFF
+  SECOND_CUTOFF
+}
+
 model PayrollCycleConfig {
   id                             String                      @id @default(cuid())
   companyId                      String                      @unique
   payFrequency                   PayFrequency                @default(SEMI_MONTHLY)
   mandatoryDeductionFrequency    MandatoryDeductionFrequency @default(SEMI_MONTHLY)
+  sssSchedule                    ContributionSchedule?
+  philhealthSchedule             ContributionSchedule?
+  pagibigSchedule                ContributionSchedule?
   firstCutoffStartDay            Int                         @default(1)
   firstCutoffEndDay              Int                         @default(15)
   secondCutoffStartDay           Int                         @default(16)

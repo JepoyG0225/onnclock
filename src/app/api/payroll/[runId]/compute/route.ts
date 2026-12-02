@@ -1,3 +1,4 @@
+import type { ContributionSchedules } from '@/lib/payroll/mandatory-contributions'
 import { mandatoryPeriodContext } from '@/lib/payroll/mandatory-period'
 import { payrollEmployeeEligibility } from '@/lib/payroll/employee-eligibility'
 import { ctxHasPermission } from '@/lib/auth/effective-permissions'
@@ -348,7 +349,7 @@ export async function POST(
     disableUndertimeDeductions?: boolean
     workingDaysPerMonth?: { toNumber(): number } | number
     mandatoryDeductionFrequency?: 'SEMI_MONTHLY' | 'MONTHLY'
-  } | null = null
+  } & ContributionSchedules | null = null
   try {
     payrollConfig = await prisma.payrollCycleConfig.findUnique({
       where: { companyId: scopedCompanyId },
@@ -363,6 +364,7 @@ export async function POST(
         disableUndertimeDeductions: true,
         workingDaysPerMonth: true,
         mandatoryDeductionFrequency: true,
+        sssSchedule: true, philhealthSchedule: true, pagibigSchedule: true,
       },
     })
   } catch {
@@ -1039,6 +1041,7 @@ export async function POST(
         payFrequency: run.payFrequency,
         isFirstCutoff: firstCutoff,
         mandatoryDeductionFrequency,
+        contributionSchedules: payrollConfig ?? undefined,
         nightDifferentialRate: nightDiffRate,
         regularOtRate: differentialRules.regularOtRate,
         restDayOtRate: differentialRules.restDayOtRate,

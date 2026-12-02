@@ -281,6 +281,7 @@ export function computePayroll(input: PayrollInput): PayrollResult {
     monthlyOnly: period.mandatoryDeductionFrequency === 'MONTHLY' && (period.payFrequency === 'SEMI_MONTHLY' || period.payFrequency === 'MONTHLY'),
     firstCutoff: period.isFirstCutoff,
     prior: input.mandatoryMonthToDate,
+    schedules: period.contributionSchedules,
   })
   const sssRaw = { employee: mandatory.sssEmployee, employer: mandatory.sssEmployer, ec: mandatory.sssEc }
   const phRaw = { employee: mandatory.philhealthEmployee, employer: mandatory.philhealthEmployer }

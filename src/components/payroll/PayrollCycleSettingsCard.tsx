@@ -18,7 +18,11 @@ import { Switch } from "@/components/ui/switch";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+type Schedule = 'SPLIT' | 'FIRST_CUTOFF' | 'SECOND_CUTOFF';
 type PayrollSettings = {
+  sssSchedule: Schedule;
+  philhealthSchedule: Schedule;
+  pagibigSchedule: Schedule;
   payFrequency: "SEMI_MONTHLY" | "MONTHLY" | "WEEKLY" | "DAILY";
   mandatoryDeductionFrequency: "SEMI_MONTHLY" | "MONTHLY";
   firstCutoffStartDay: number;
@@ -39,6 +43,9 @@ type PayrollSettings = {
 };
 
 const DEFAULT_SETTINGS: PayrollSettings = {
+  sssSchedule: 'SPLIT',
+  philhealthSchedule: 'SPLIT',
+  pagibigSchedule: 'SPLIT',
   payFrequency: "SEMI_MONTHLY",
   mandatoryDeductionFrequency: "SEMI_MONTHLY",
   firstCutoffStartDay: 1,
@@ -250,33 +257,25 @@ export default function PayrollCycleSettingsCard({
             )}
             {section === "mandatory" && (
               <div className="space-y-5">
-                <div className="max-w-2xl space-y-2 rounded-xl border bg-white p-4">
-                  <Label>Deduction Schedule</Label>
-                  <Select
-                    value={settings.mandatoryDeductionFrequency}
-                    onValueChange={(v) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        mandatoryDeductionFrequency:
-                          v as PayrollSettings["mandatoryDeductionFrequency"],
-                      }))
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="SEMI_MONTHLY">
-                        Semi-monthly — split across both cutoffs
-                      </SelectItem>
-                      <SelectItem value="MONTHLY">
-                        Monthly — full amount on second cutoff
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-gray-500">
-                    Contributions reconcile against earlier payrolls in the same pay-date month. Compute cutoffs in date order; recompute later cutoffs after changing an earlier run.
-                  </p>
+                <div className="rounded-xl border bg-white p-4 space-y-4">
+                  <div>
+                    <Label>Deduction schedules</Label>
+                    <p className="mt-1 text-xs text-gray-500">Choose when each contribution is collected for semi-monthly employees. Monthly, weekly and daily payrolls keep their existing calculation.</p>
+                  </div>
+                  {([['sssSchedule', 'SSS'], ['philhealthSchedule', 'PhilHealth'], ['pagibigSchedule', 'Pag-IBIG']] as const).map(([key, label]) => (
+                    <div key={key} className="grid gap-2 sm:grid-cols-[1fr_280px] sm:items-center">
+                      <Label htmlFor={key}>{label}</Label>
+                      <Select value={settings[key]} onValueChange={v => setSettings(prev => ({ ...prev, [key]: v as Schedule }))}>
+                        <SelectTrigger id={key}><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="SPLIT">Split</SelectItem>
+                          <SelectItem value="FIRST_CUTOFF">Full on 1st cutoff</SelectItem>
+                          <SelectItem value="SECOND_CUTOFF">Full on 2nd cutoff</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ))}
+                  <p className="text-xs text-gray-500">First-cutoff amounts are provisional. The second cutoff reconciles actual monthly earnings against contributions already collected. Cutoffs follow the earnings period, not payday. Recompute editable payrolls after changing these settings, earliest cutoff first.</p>
                 </div>
                 <div className="grid gap-3 md:grid-cols-3">
                   {[

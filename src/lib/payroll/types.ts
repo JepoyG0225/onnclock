@@ -1,4 +1,4 @@
-import type { MandatoryMonthToDate } from './mandatory-contributions'
+import type { MandatoryMonthToDate, ContributionSchedules } from './mandatory-contributions'
 export type RateAmounts = Pick<PayrollResult,'basicPay'|'regularOtAmount'|'restDayOtAmount'|'holidayOtAmount'|'nightDiffAmount'|'holidayPayAmount'|'lateDeduction'|'undertimeDeduction'|'absenceDeduction'>
 export interface PayrollInput {
   monthlyPay?: { basicPay: number; absenceDeduction: number }
@@ -45,6 +45,7 @@ export interface PayrollInput {
     workingDays: number
     payFrequency: 'SEMI_MONTHLY' | 'MONTHLY' | 'WEEKLY' | 'DAILY'
     isFirstCutoff: boolean  // true = 1st–15th, false = 16th–end
+    contributionSchedules?: ContributionSchedules
     mandatoryDeductionFrequency?: 'SEMI_MONTHLY' | 'MONTHLY'
     nightDifferentialRate: number
     regularOtRate?: number
