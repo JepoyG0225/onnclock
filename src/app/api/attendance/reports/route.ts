@@ -1,3 +1,5 @@
+import { reportMedia } from '@/lib/attendance/report-media'
+import { isEvidenceReport } from '@/lib/attendance/report-data'
 import { missingAttendanceDays } from '@/lib/attendance/report-absence'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
@@ -32,11 +34,14 @@ export async function GET(req: NextRequest) {
       prisma.dTRRecord.findMany({ where, orderBy: [{ date: 'asc' }, { timeIn: 'asc' }, { id: 'asc' }], select: { id: true, employeeId: true, date: true, timeIn: true, timeOut: true, regularHours: true, overtimeHours: true, nightDiffHours: true, lateMinutes: true, undertimeMinutes: true, isAbsent: true, isLeave: true, isRestDay: true, isHoliday: true, approvedBy: true } }),
       listActivities(activityWhere, 10001), prisma.company.findUnique({ where: { id: ctx.companyId }, select: { name: true } }),
     ])
+    const reportType = req.nextUrl.searchParams.get('type') ?? 'summary'
+    const media = isEvidenceReport(reportType) ? await reportMedia(records.map(r => r.id), employeeWhere, ctx.companyId, reportType) : []
+    if (reportType === 'evidence' && media.length + activities.reduce((n, a) => n + (a.photoUrls?.length ?? 0), 0) > 500) throw new Error('More than 500 images match this report. Select a shorter period or one employee.')
     const numbered = await numberActivities(activities, scope)
     const grouped = new Map<string, typeof numbered>()
     for (const activity of numbered) { const list = grouped.get(activity.dtrRecordId) ?? []; list.push(activity); grouped.set(activity.dtrRecordId, list) }
     let inferred: ReturnType<typeof missingAttendanceDays> = []
-    if (req.nextUrl.searchParams.get('type') !== 'activities') {
+    if (req.nextUrl.searchParams.get('type') !== 'activities' && !isEvidenceReport(reportType)) {
       if (employees.length * ((date.lt.getTime()-date.gte.getTime())/86400000) > 100000) throw new Error('Select a shorter range or a department.')
       const ids = employees.map(e=>e.id)
       const [profiles, shifts, leaves, holidays] = await Promise.all([
@@ -48,6 +53,6 @@ export async function GET(req: NextRequest) {
       inferred = missingAttendanceDays(profiles,records,shifts,leaves,holidays.map(h=>h.date),date)
     }
     return NextResponse.json({ companyName: company?.name, month, reportDate, rangeStart: from, rangeEnd: to, generatedAt: new Date(), employees,
-      records: [...records.map(r => ({ ...r, regularHours: Number(r.regularHours ?? 0), overtimeHours: Number(r.overtimeHours ?? 0), nightDiffHours: Number(r.nightDiffHours ?? 0), lateMinutes: r.lateMinutes ?? 0, undertimeMinutes: r.undertimeMinutes ?? 0, activities: grouped.get(r.id) ?? [] })), ...inferred].sort((a,b)=>a.date.getTime()-b.date.getTime()) }, { headers: { 'Cache-Control': 'private, no-store' } })
+      records: [...records.map(r => ({ ...r, media: media.filter(m => m.dtrRecordId === r.id), regularHours: Number(r.regularHours ?? 0), overtimeHours: Number(r.overtimeHours ?? 0), nightDiffHours: Number(r.nightDiffHours ?? 0), lateMinutes: r.lateMinutes ?? 0, undertimeMinutes: r.undertimeMinutes ?? 0, activities: grouped.get(r.id) ?? [] })), ...inferred].sort((a,b)=>a.date.getTime()-b.date.getTime()) }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not generate attendance report.' }, { status: 400 }) }
 }

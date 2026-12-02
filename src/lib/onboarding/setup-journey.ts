@@ -115,7 +115,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "attendance-reports",
     "module": "Reports Center",
     "title": "Explore attendance reports",
-    "description": "Open Reports Center and select Attendance reports to preview timesheets and daily activity logs.",
+    "description": "Preview attendance, activity logs, selfies and screen captures in Reports Center; export CSV or print a PDF.",
     "href": "/reports",
     "permission": "dtr:read",
     "automatic": null,

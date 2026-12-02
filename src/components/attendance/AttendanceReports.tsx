@@ -5,7 +5,7 @@ import { FileText, RefreshCw, Download, Printer, SlidersHorizontal, Eye } from '
 import { AppSpinner } from '@/components/ui/AppSpinner'
 import { ActivityLocation } from './ActivityLocation'
 import { Button } from '@/components/ui/button'
-import { type AttendanceReport, type ReportEmployee, type ReportType, reportTypes, summarize, csvCell } from '@/lib/attendance/report-data'
+import { type AttendanceReport, type ReportEmployee, type ReportType, reportTypes, summarize, csvCell, isEvidenceReport, evidenceItems } from '@/lib/attendance/report-data'
 
 const phTime = (value: string | null) => value ? new Date(value).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' }) : '—'
 export default function AttendanceReports({ standalone = false }: { standalone?: boolean }) {
@@ -68,10 +68,12 @@ export default function AttendanceReports({ standalone = false }: { standalone?:
   }
   function csv() {
     if (!data || !reportReady || busy) return
-    const rows: unknown[][] = generatedType === 'summary'
+    const rows: unknown[][] = isEvidenceReport(generatedType)
+      ? [['Employee number', 'Employee', 'Shift date', 'Evidence', 'Recorded at (Philippine time)', 'Activity', 'Notes', 'Photo count', 'Image links'], ...data.employees.flatMap(e => data.records.filter(r => r.employeeId === e.id).flatMap(r => evidenceItems(r, generatedType).map(item => [e.employeeNo, `${e.lastName}, ${e.firstName}`, r.date.slice(0,10), item.label, item.at ? new Date(item.at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : '', item.description, item.notes ?? '', item.photos.length, item.photos.map(url => new URL(url, window.location.origin).href).join(' | ')])))]
+      : generatedType === 'summary'
       ? [['Employee number', 'Employee', 'Present days', 'Absent days', 'Leave days', 'Regular hours', 'Recorded OT hours', 'Late minutes', 'Undertime minutes', 'Activity logs'], ...data.employees.map(e => { const s = summarize(data.records.filter(r => r.employeeId === e.id)); return [e.employeeNo, `${e.lastName}, ${e.firstName}`, s.present, s.absent, s.leave, s.regular.toFixed(2), s.overtime.toFixed(2), s.late, s.undertime, s.activities] })]
       : generatedType === 'activities'
-        ? [['Employee number', 'Employee', 'Shift date', 'Logged at (Philippine time)', 'Activity number', 'Activity', 'Notes', 'Photo attached', 'Latitude', 'Longitude', 'GPS accuracy (m)', 'Location captured at'], ...data.employees.flatMap(e => data.records.filter(r => r.employeeId === e.id).flatMap(r => r.activities.map(a => [e.employeeNo, `${e.lastName}, ${e.firstName}`, r.date.slice(0, 10), new Date(a.loggedAt).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }), a.dailyNumber, a.description, a.notes ?? '', a.photoUrl ? 'Yes' : 'No', a.latitude, a.longitude, a.locationAccuracy, a.locationCapturedAt ? new Date(a.locationCapturedAt).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : ''])))]
+        ? [['Employee number', 'Employee', 'Shift date', 'Logged at (Philippine time)', 'Activity number', 'Activity', 'Notes', 'Photo attached', 'Latitude', 'Longitude', 'GPS accuracy (m)', 'Location captured at'], ...data.employees.flatMap(e => data.records.filter(r => r.employeeId === e.id).flatMap(r => r.activities.map(a => [e.employeeNo, `${e.lastName}, ${e.firstName}`, r.date.slice(0, 10), new Date(a.loggedAt).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }), a.dailyNumber, a.description, a.notes ?? '', (a.photoUrls?.length || a.photoUrl) ? 'Yes' : 'No', a.latitude, a.longitude, a.locationAccuracy, a.locationCapturedAt ? new Date(a.locationCapturedAt).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : ''])))]
         : [['Employee number', 'Employee', 'Shift date', 'Time in (PH)', 'Time out (PH)', 'Regular hours', 'Recorded OT hours', 'Late minutes', 'Undertime minutes', 'Absent', 'Leave', 'Activity logs'], ...data.employees.flatMap(e => filtered(data.records.filter(r => r.employeeId === e.id), generatedType).map(r => [e.employeeNo, `${e.lastName}, ${e.firstName}`, r.date.slice(0, 10), phTime(r.timeIn), phTime(r.timeOut), r.regularHours, r.overtimeHours, r.lateMinutes, r.undertimeMinutes, r.isAbsent ? 'Yes' : 'No', r.isLeave ? 'Yes' : 'No', r.activities.length]))]
     const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a'); a.href = url; a.download = `attendance-${generatedType}-${periodLabel(data)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
@@ -99,6 +101,7 @@ function filtered(records: AttendanceReport['records'], type: ReportType) {
   return records.filter(r => type === 'exceptions' ? r.lateMinutes > 0 || r.undertimeMinutes > 0 : type === 'absence' ? r.isAbsent || r.isLeave : type === 'overtime' ? r.overtimeHours > 0 : true)
 }
 export function ReportPages({ data, type }: { data: AttendanceReport; type: ReportType }) {
+  if (isEvidenceReport(type)) return <EvidenceReport data={data} type={type} />
   if (type !== 'activities') return <ConsolidatedReport data={data} type={type} />
   return <div id="attendance-report" className="report-scroll space-y-5">{data.employees.length === 0 && <p>No employees match these filters.</p>}{data.employees.map(employee => {
     const records = data.records.filter(r => r.employeeId === employee.id), summary = summarize(records)
@@ -170,3 +173,29 @@ function ConsolidatedReport({ data, type }: { data: AttendanceReport; type: Repo
 }
 
 function periodLabel(data:AttendanceReport) { return data.rangeStart && data.rangeEnd ? `${data.rangeStart} to ${data.rangeEnd}` : data.reportDate ?? data.month }
+
+export function EvidenceReport({ data, type }: { data: AttendanceReport; type: ReportType }) {
+  const entries = data.employees.flatMap(employee => data.records.filter(r => r.employeeId === employee.id).flatMap(record => evidenceItems(record, type).map(item => ({ employee, record, item }))))
+  const pages = entries.flatMap(entry => Array.from({ length: Math.max(1, Math.ceil(entry.item.photos.length / 2)) }, (_, part) => ({ ...entry, part, photos: entry.item.photos.slice(part * 2, part * 2 + 2) })))
+  return <div id="attendance-report" className="report-scroll space-y-5">
+    {!pages.length && <section className="report-page letter-report"><h2 className="text-xl font-semibold">{reportTypes[type]}</h2><p className="mt-4 text-sm">No matching activity logs or images for this period.</p></section>}
+    {pages.map(({employee, record, item, photos, part}, index) => <section key={item.id + ':' + part} className="report-page letter-report flex flex-col">
+      <header className="border-b-2 border-[#162d54] pb-3 mb-4">
+        <p className="text-xs text-slate-500">{data.companyName}</p><h2 className="text-xl font-semibold mt-1">{reportTypes[type]}</h2>
+        <p className="text-sm mt-2">{employee.lastName}, {employee.firstName} / {employee.employeeNo}</p>
+        <p className="text-xs text-slate-500 mt-1">Period: {periodLabel(data)} / {entries.length} entries</p>
+      </header>
+      <div className="border-l-4 border-[#ff5900] pl-3 mb-4"><h3 className="font-semibold">{item.label}{part > 0 ? ' (continued)' : ''}</h3>
+        <p className="text-xs mt-1">Shift date: {record.date.slice(0,10)} / {phTime(record.timeIn)} - {phTime(record.timeOut)}</p>
+        <p className="text-xs text-slate-500 mt-1">{item.at ? new Date(item.at).toLocaleString('en-PH', {timeZone:'Asia/Manila'}) + ' / Philippine time' : 'Capture time unavailable'}</p>
+      </div>
+      {part === 0 && <>{item.description && <p className="whitespace-pre-wrap break-words text-sm mb-3">{item.description}</p>}{item.notes && <p className="whitespace-pre-wrap break-words text-sm mb-3"><strong>Notes: </strong>{item.notes}</p>}{item.activity && <ActivityLocation activity={item.activity} />}</>}
+      <div className="space-y-3 my-3">{photos.map((url, i) => <figure key={url} className="activity-entry rounded-lg border border-slate-200 p-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt={item.label + ' photo ' + (part * 2 + i + 1)} className="w-full object-contain" style={{height:'2.7in'}} />
+        <figcaption className="text-[10px] text-slate-500 mt-1">{item.label} / Image {part * 2 + i + 1} of {item.photos.length}</figcaption>
+      </figure>)}</div>
+      <footer className="mt-auto border-t pt-3 text-[10px] text-slate-500 flex justify-between"><span>{entries.length} entries in report / {periodLabel(data)}</span><span>Page {index + 1} of {pages.length}</span></footer>
+    </section>)}
+  </div>
+}
