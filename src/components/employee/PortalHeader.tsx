@@ -74,7 +74,7 @@ export function PortalHeader({ companyName, companyLogoUrl, employeeName, employ
           aria-label="Notifications"
           aria-expanded={showNotif}
           onClick={() => setShowNotif(v => !v)}
-          className="w-8 h-8 rounded-xl flex items-center justify-center text-white hover:text-white hover:bg-white/15 transition-colors relative"
+          className="w-11 h-11 rounded-xl flex items-center justify-center text-white hover:text-white hover:bg-white/15 transition-colors relative"
         >
           <Bell className="w-4 h-4" />
           {items.length > 0 && (
@@ -87,17 +87,17 @@ export function PortalHeader({ companyName, companyLogoUrl, employeeName, employ
           <>
             <div className="fixed inset-0 z-10" onClick={() => setShowNotif(false)} />
             <div
-              className="absolute right-4 top-12 z-20 rounded-2xl shadow-2xl overflow-hidden w-80 max-w-[calc(100vw-2rem)] bg-white border border-gray-200"
+              className="absolute left-3 right-3 top-16 z-20 rounded-2xl shadow-2xl overflow-hidden sm:left-auto sm:right-4 sm:w-96 bg-white border border-gray-200"
             >
-              <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2">
-                <p className="text-gray-900 text-sm font-semibold">Notifications</p><NotificationSoundControl/>
-                {items.length > 0 && <button type="button" onClick={markAllAsRead} disabled={busy} className="min-h-9 text-xs font-semibold text-blue-700 disabled:opacity-50">{busy ? 'Marking...' : 'Mark all as read'}</button>}
+              <div className="px-3 py-2 border-b border-gray-100 flex flex-wrap items-center justify-between gap-x-2">
+                <p className="text-gray-900 text-sm font-semibold">Notifications</p><NotificationSoundControl compact/>
+                {items.length > 0 && <button type="button" onClick={markAllAsRead} disabled={busy} className="w-full border-t border-gray-100 text-right min-h-11 text-xs font-semibold text-blue-700 disabled:opacity-50">{busy ? 'Marking...' : 'Mark all as read'}</button>}
               </div>
               {error && <p role="alert" className="px-4 py-2 text-xs text-red-600">{error}</p>}
               {items.length === 0 ? (
                 <div className="px-4 py-3 text-xs text-gray-400">No updates yet</div>
               ) : (
-                <div className="max-h-72 overflow-auto">
+                <div className="max-h-[min(60dvh,28rem)] overflow-y-auto overscroll-contain">
                   {items.map(item => (
                     <a
                       key={item.id}
@@ -105,7 +105,7 @@ export function PortalHeader({ companyName, companyLogoUrl, employeeName, employ
                       onClick={() => markAsRead(item.id)}
                       className="block px-4 py-3 border-b border-gray-100 last:border-b-0"
                     >
-                      <p className="text-sm text-gray-900 font-medium">{item.title}</p>
+                      <p className="break-words text-sm text-gray-900 font-medium">{item.title}</p>
                       <p
                         className="text-xs mt-0.5"
                         style={{ color: item.status === 'APPROVED' ? '#000000' : '#ef4444' }}

@@ -164,13 +164,13 @@ export function PortalSidebar({
               <div
                 className="absolute bottom-full left-0 mb-2 z-20 w-72 rounded-2xl shadow-2xl overflow-hidden bg-white border border-gray-100 animate-in fade-in slide-in-from-bottom-2 duration-150"
               >
-                <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                  <p className="text-gray-900 text-sm font-semibold">Notifications</p><NotificationSoundControl/>
+                <div className="px-3 py-2 border-b border-gray-100 flex flex-wrap items-center justify-between">
+                  <p className="text-gray-900 text-sm font-semibold">Notifications</p><NotificationSoundControl compact/>
                   {notifs.length > 0 && (
                     <button
                       onClick={handleClearAll}
                       disabled={busy}
-                      className="text-[11px] font-semibold text-gray-400 hover:text-gray-600 flex items-center gap-1 transition-colors"
+                      className="w-full min-h-11 justify-end text-[11px] font-semibold text-gray-500 hover:text-gray-700 flex items-center gap-1 transition-colors"
                     >
                       <X className="w-3 h-3" />
                       {busy ? 'Marking...' : 'Mark all as read'}
