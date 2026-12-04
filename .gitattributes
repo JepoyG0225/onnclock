@@ -1,0 +1,3 @@
+
+# macOS codesign requires LF-normalized entitlement XML.
+**/entitlements.mac.plist text eol=lf
