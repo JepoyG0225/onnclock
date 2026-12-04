@@ -25,7 +25,7 @@ export default async function EmployeePortalLayout({
   // execution to the Vercel default timeout. Without this, a single
   // slow query made /portal/clock take 15+ seconds to render or 500
   // entirely. Each call now degrades to its empty-state fallback in
-  // under 5 seconds — affected widgets render their own empty UI but
+  // under 5 seconds â€” affected widgets render their own empty UI but
   // the portal stays responsive.
   function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
     return Promise.race([
@@ -96,7 +96,7 @@ export default async function EmployeePortalLayout({
     )
   }
 
-  // Pro/Trial-only features — also available during trial so companies can evaluate them.
+  // Pro/Trial-only features â€” also available during trial so companies can evaluate them.
   const isProOrTrial = hasHrisProFeature(sub.pricePerSeat) || sub.isTrial
   const isProPlan = hasHrisProFeature(sub.pricePerSeat)
   const showDisciplinary = isProOrTrial
@@ -128,20 +128,20 @@ export default async function EmployeePortalLayout({
   return (
     <div className="min-h-screen bg-[var(--background)]">
       {session.user.role !== 'SUPER_ADMIN' && <ProductUpdatesPopup userId={session.user.id} />}
-      {/* Desktop sidebar — hidden on mobile */}
+      {/* Desktop sidebar â€” hidden on mobile */}
       <PortalSidebar {...sharedProps} />
 
-      {/* Mobile top header — hidden on desktop */}
+      {/* Mobile top header â€” hidden on desktop */}
       <PortalHeader {...sharedProps} />
 
       {/* Page content
           Mobile:  pt-14 (header height) + pb for bottom dock
           Desktop: pl-60 (sidebar width), no top/bottom offset needed */}
       <main className="lg:pl-60 pt-14 lg:pt-0 min-h-screen pb-[calc(100px+env(safe-area-inset-bottom))] lg:pb-0">
-        {children}
+        <div className="portal-page-content min-w-0">{children}</div>
       </main>
 
-      {/* Mobile bottom navigation dock — hidden on desktop */}
+      {/* Mobile bottom navigation dock â€” hidden on desktop */}
       <PortalBottomNav showDisciplinary={showDisciplinary} showBudgetReq={showBudgetReq} showTasks={showTasks} />
       {session.user.companyId && (
         <PortalAnnouncementPopup userId={session.user.id} companyId={session.user.companyId} />

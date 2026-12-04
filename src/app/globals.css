@@ -284,7 +284,7 @@
   --destructive: var(--brand-danger);
   --destructive-foreground: #ffffff;
   /* Semantic status colours. These existed only as hardcoded Tailwind
-   * classes (bg-green-600, bg-amber-500, …) scattered through the app, so
+   * classes (bg-green-600, bg-amber-500, â€¦) scattered through the app, so
    * "approved" was a slightly different green on every screen. Naming them
    * here makes status colour a theme decision rather than a per-component
    * guess, and keeps them distinct from the brand ramp above: navy and
@@ -297,14 +297,14 @@
   --input: #dfe7f1;
   --ring: var(--brand-primary);
 
-  /* Charts — navy lead, then chromatic for differentiation */
+  /* Charts â€” navy lead, then chromatic for differentiation */
   --chart-1: var(--brand-primary);
   --chart-2: var(--brand-secondary);
   --chart-3: var(--brand-highlight);
   --chart-4: #476891;
   --chart-5: #9bafce;
 
-  /* Sidebar — stays black */
+  /* Sidebar â€” stays black */
   --sidebar: var(--brand-primary);
   --sidebar-foreground: #ffffff;
   --sidebar-primary: var(--brand-highlight);
@@ -422,7 +422,7 @@ html {
 /* next/font exposes --font-montserrat on the class it puts on <body>, i.e. only
    at runtime. Tailwind's `@theme inline` resolves --font-sans at BUILD time,
    when that variable is not in scope yet, so the generated .font-sans fell back
-   to the default UI stack — Montserrat was downloaded on every page and never
+   to the default UI stack â€” Montserrat was downloaded on every page and never
    actually used. Binding it here (body.font-sans outranks the bare .font-sans
    utility) is what makes the font apply. */
 body.font-sans {
@@ -430,8 +430,8 @@ body.font-sans {
 }
 
 /* Horizontal tab strips scroll on narrow screens; the scrollbar itself is
-   noise under a tab underline. Not a built-in Tailwind utility — it ships in a
-   plugin this project doesn't use — so it's defined here. */
+   noise under a tab underline. Not a built-in Tailwind utility â€” it ships in a
+   plugin this project doesn't use â€” so it's defined here. */
 .scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -574,4 +574,22 @@ body.font-sans {
 
 @media (prefers-reduced-motion: reduce) {
   .app-spinner-dot { animation: none !important; opacity: 0.6; }
+}
+
+/* One mobile gutter for every employee page, including shared module roots.
+   Only the page root is normalized; cards, dialogs and scrollable tables retain
+   their own spacing. Desktop widths remain controlled by each module. */
+@media (max-width: 1023px) {
+  .portal-page-content > :is(div, section, article) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-top: 20px;
+    padding-bottom: 24px;
+    overflow-wrap: anywhere;
+  }
 }
