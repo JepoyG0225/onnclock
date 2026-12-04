@@ -30,7 +30,7 @@ export async function GET(
       { status: 404 },
     );
   const enrollment = await prisma.learningEnrollment.findFirst({
-    where: { courseId: id, employeeId: employee.id },
+    where: { courseId: id, employeeId: employee.id, course: { companyId: ctx.companyId, isActive: true } },
     include: {
       progress: true,
       attempts: { orderBy: { attemptedAt: "desc" } },
@@ -87,7 +87,7 @@ export async function POST(
   });
   const enrollment = employee
     ? await prisma.learningEnrollment.findFirst({
-        where: { courseId: id, employeeId: employee.id },
+        where: { courseId: id, employeeId: employee.id, course: { companyId: ctx.companyId, isActive: true } },
         include: { course: true },
       })
     : null;

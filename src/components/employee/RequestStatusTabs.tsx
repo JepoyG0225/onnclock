@@ -1,0 +1,4 @@
+"use client"
+export function RequestStatusTabs({value,onChange,statuses=['PENDING','APPROVED','REJECTED'],counts}:{value:string;onChange:(value:string)=>void;statuses?:readonly string[];counts?:Record<string,number>}) {
+ return <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-1.5">{['',...statuses].map(status=><button type="button" key={status} aria-pressed={value===status} onClick={()=>onChange(status)} className={'min-h-10 rounded-xl border px-3 py-2 text-xs font-medium '+(value===status?'border-orange-500 bg-[#ff5900] text-white':'border-slate-200 bg-white text-[#162d54]')}>{!status?'All':status==='PAID'?'Settled':status.charAt(0)+status.slice(1).toLowerCase()}{counts?.[status]!==undefined&&<span className="ml-1.5">({counts[status]})</span>}</button>)}</div>
+}

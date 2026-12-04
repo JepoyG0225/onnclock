@@ -44,6 +44,7 @@ type Enrollment = {
 };
 export function CoursePlayerClient({ courseId }: { courseId: string }) {
   const router = useRouter();
+  const [loadError,setLoadError] = useState('');
   const [data, setData] = useState<Enrollment | null>(null),
     [active, setActive] = useState<Lesson | null>(null),
     [answers, setAnswers] = useState<Record<string, number>>({}),
@@ -64,8 +65,8 @@ export function CoursePlayerClient({ courseId }: { courseId: string }) {
   }
   useEffect(() => {
     let live = true;
-    fetch(`/api/learning/courses/${courseId}/player`)
-      .then((r) => r.json())
+    fetch(`/api/learning/courses/${courseId}/join`,{method:"POST"}).then(async r=>{if(!r.ok){const d=await r.json();throw Error(d.error||"Course is not available")};return fetch(`/api/learning/courses/${courseId}/player`)})
+      .then(async (r) => { const d = await r.json(); if (!r.ok || !d.enrollment) throw Error(d.error || "Unable to load course"); return d; })
       .then((d) => {
         if (live && d.enrollment) {
           setData(d.enrollment);
@@ -74,11 +75,12 @@ export function CoursePlayerClient({ courseId }: { courseId: string }) {
               null,
           );
         }
-      });
+      }).catch(e=>{if(live)setLoadError(e.message || 'Unable to load course')});
     return () => {
       live = false;
     };
   }, [courseId]);
+  if (loadError) return <div className="mx-auto max-w-3xl p-4"><p role="alert" className="rounded-xl border bg-white p-4 text-sm text-red-700">{loadError}</p><Button className="mt-4" variant="outline" onClick={()=>router.push('/portal/learning')}>Back to courses</Button></div>;
   if (!data) return <AppSpinner size="md" message="Loading course…" className="py-8" />;
   const lessons = data.course.modules.flatMap((m) => m.lessons),
     done = new Set(

@@ -61,6 +61,7 @@ const updateSchema = z.object({
   thumbnailUrl: z.string().optional(),
   passingScore: z.coerce.number().int().min(0).max(100).optional(),
   sequential: z.boolean().optional(),
+  isPublic: z.boolean().optional(),
 });
 async function access(id: string, companyId: string) {
   return prisma.learningCourse.findFirst({ where: { id, companyId } });

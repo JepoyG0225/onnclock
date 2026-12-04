@@ -15,14 +15,14 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('certification'), templateId: z.string().min(1).optional(), employeeId: z.string().min(1), name: z.string().min(1), issuingBody: z.string().optional(), credentialId: z.string().optional(), issuedDate: z.string().optional(), expiryDate: z.string().optional(), certificateUrl: z.string().url().optional().or(z.literal('')), notes: z.string().optional() }),
 ])
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const { ctx, error } = await requireAuth()
   if (error) return error
-  const canManage = (await ctxHasPermission(ctx, 'learning:manage'))
+  const canManage = req.nextUrl.searchParams.get('portal') !== 'true' && (await ctxHasPermission(ctx, 'learning:manage'))
   const own = await prisma.employee.findFirst({ where: { companyId: ctx.companyId, userId: ctx.userId }, select: { id: true } })
   const employeeFilter = canManage ? {} : { employeeId: own?.id ?? '__none__' }
   const [courses, certifications, employees, templates] = await Promise.all([
-    prisma.learningCourse.findMany({ where: { companyId: ctx.companyId, ...(canManage ? {} : { status: 'PUBLISHED' }) }, include: { modules: { select: { lessons: { select: { id: true } } } }, enrollments: { where: { ...employeeFilter, employee: { companyId: ctx.companyId } }, include: { progress: { select: { lessonId: true, status: true, updatedAt: true } }, attempts: { orderBy: { attemptedAt: 'desc' }, take: 1, select: { attemptedAt: true } }, employee: { select: { id: true, firstName: true, lastName: true, employeeNo: true } } }, orderBy: { assignedAt: 'desc' } } }, orderBy: { title: 'asc' } }),
+    prisma.learningCourse.findMany({ where: { companyId: ctx.companyId, ...(canManage ? {} : { status: 'PUBLISHED', isActive: true, OR: [{ isPublic: true }, { enrollments: { some: { employeeId: own?.id ?? '__none__' } } }] }) }, include: { modules: { select: { lessons: { select: { id: true } } } }, enrollments: { where: { ...employeeFilter, employee: { companyId: ctx.companyId } }, include: { progress: { select: { lessonId: true, status: true, updatedAt: true } }, attempts: { orderBy: { attemptedAt: 'desc' }, take: 1, select: { attemptedAt: true } }, employee: { select: { id: true, firstName: true, lastName: true, employeeNo: true } } }, orderBy: { assignedAt: 'desc' } } }, orderBy: { title: 'asc' } }),
     prisma.employeeCertification.findMany({ where: { employee: { companyId: ctx.companyId }, ...employeeFilter }, include: { employee: { select: { id: true, firstName: true, lastName: true, employeeNo: true } } }, orderBy: [{ expiryDate: 'asc' }, { createdAt: 'desc' }] }),
     canManage ? prisma.employee.findMany({ where: { companyId: ctx.companyId, isActive: true }, select: { id: true, firstName: true, lastName: true, employeeNo: true }, orderBy: { lastName: 'asc' } }) : Promise.resolve([]),
     canManage ? prisma.certificateTemplate.findMany({ where: { companyId: ctx.companyId }, select: { id: true, name: true }, orderBy: { name: 'asc' } }) : Promise.resolve([]),

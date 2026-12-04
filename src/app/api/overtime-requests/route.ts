@@ -23,6 +23,10 @@ export async function GET(req: NextRequest) {
   if (error) return error
 
   const { searchParams } = new URL(req.url)
+  const own = searchParams.get('own') === 'true' || ctx.role === 'EMPLOYEE'
+  const employee = own ? await prisma.employee.findFirst({where:{companyId:ctx.companyId,userId:ctx.userId,isActive:true},select:{id:true}}) : null
+  if (own && !employee) return NextResponse.json({requests:[],total:0,page:1,limit:20})
+  if (!own && !(await ctxHasPermission(ctx,'overtime:approve')) && !(await ctxHasPermission(ctx,'dtr:read'))) return NextResponse.json({error:'Not authorized'}, {status:403})
   const status = searchParams.get('status') || undefined
   const employeeId = searchParams.get('employeeId') || undefined
   const dateFrom = searchParams.get('dateFrom') || undefined
@@ -35,7 +39,7 @@ export async function GET(req: NextRequest) {
   // shouldn't block the response. It runs at most once per page load.
   const syncFrom = dateFrom ? new Date(dateFrom) : new Date(Date.now() - 45 * 24 * 60 * 60 * 1000)
   const syncTo = dateTo ? new Date(dateTo) : new Date()
-  syncAutoOvertimeRequestsForCompany({
+  if (!own) syncAutoOvertimeRequestsForCompany({
     companyId: ctx.companyId,
     dateFrom: syncFrom,
     dateTo: syncTo,
@@ -43,7 +47,8 @@ export async function GET(req: NextRequest) {
 
   const where: Record<string, unknown> = { companyId: ctx.companyId }
   if (status) where.status = status
-  if (employeeId) where.employeeId = employeeId
+  if (own) where.employeeId = employee!.id
+  else if (employeeId) where.employeeId = employeeId
 
   // Auto-generated overtime only counts for employees on DTR-based pay — see
   // the matching rule in the payroll compute route. Existing rows for
@@ -94,6 +99,7 @@ export async function GET(req: NextRequest) {
       request.hours = await eligibleAutoOtRequestHours(ctx.companyId, request.employeeId, request.date, Number(request.hours))
       request.reason = autoOtRequestReason(request.hours)
     }
+    if (own) return {...request,canAct:false}
     const departmentId = request.employee?.departmentId ?? null
     const workflowKey = departmentId ?? ''
     let workflowPromise = workflowByDepartment.get(workflowKey)

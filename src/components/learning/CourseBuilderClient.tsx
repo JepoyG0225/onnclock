@@ -48,6 +48,7 @@ type Course = {
   status: string;
   passingScore: number;
   sequential: boolean;
+  isPublic: boolean;
   modules: Module[];
 };
 export function CourseBuilderClient({ courseId }: { courseId: string }) {
@@ -192,6 +193,7 @@ export function CourseBuilderClient({ courseId }: { courseId: string }) {
             defaultValue={course.passingScore}
             onBlur={(e) => send({ passingScore: +e.target.value }, "PATCH")}
           />
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={course.isPublic} onChange={e=>send({isPublic:e.target.checked},"PATCH")}/>Public to all employees in this company</label>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"

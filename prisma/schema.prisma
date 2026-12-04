@@ -3165,6 +3165,7 @@ model LearningCourse {
   durationHours         Decimal?             @db.Decimal(8, 2)
   validityMonths        Int?
   isActive              Boolean              @default(true)
+  isPublic              Boolean              @default(false)
   status                String               @default("DRAFT")
   thumbnailUrl          String?              @db.Text
   passingScore          Int                  @default(70)

@@ -1,0 +1,1 @@
+ALTER TABLE "learning_courses" ADD COLUMN IF NOT EXISTS "isPublic" BOOLEAN NOT NULL DEFAULT false;

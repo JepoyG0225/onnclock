@@ -64,11 +64,11 @@ for (const role of ['EMPLOYEE', 'HR_MANAGER']) test(`learning summary retains co
       learningCourse: { findMany: async args => { query = args; return [{ id: 'course', modules: [{ lessons: [{ id: 'a' }] }], enrollments: [{ id: 'enrollment', status: 'ASSIGNED', progress: [{ lessonId: 'a', status: 'COMPLETED', updatedAt: time }], attempts: [] }] }] } },
     } },
   })
-  const response = await load('src/app/api/learning/route.ts').GET()
+  const response = await load('src/app/api/learning/route.ts').GET(new (require('next/server').NextRequest)('https://example.com/api/learning'))
   const data = await response.json()
   assert.equal(query.where.companyId, 'company')
   assert.equal(query.include.enrollments.where.employee.companyId, 'company')
-  if (role === 'EMPLOYEE') assert.equal(query.include.enrollments.where.employeeId, 'employee')
+  if (role === 'EMPLOYEE') { assert.equal(query.include.enrollments.where.employeeId, 'employee'); assert.equal(query.where.isActive, true); assert.equal(query.where.status, 'PUBLISHED'); assert.deepEqual(query.where.OR, [{isPublic:true},{enrollments:{some:{employeeId:'employee'}}}]); }
   assert.equal(data.courses[0].enrollments[0].learningProgress.percent, 100)
   assert.equal(data.courses[0].enrollments[0].progress, undefined)
   assert.equal(data.courses[0].modules, undefined)
@@ -84,3 +84,30 @@ for (const [price, trial, allowed] of [[50,false,false],[70,false,false],[100,fa
     assert.equal(result.error?.status??200,allowed?200:403)
   })
 }
+
+for (const available of [true, false]) test(`course join enforces employee and company visibility: ${available}`, async () => {
+ let query, saved;
+ const load=loader({
+  '@/lib/learning/access':{requireLearningAuth:async()=>({ctx:{companyId:'company',userId:'user'}})},
+  '@/lib/prisma':{prisma:{employee:{findFirst:async()=>({id:'employee'})},learningCourse:{findFirst:async args=>{query=args.where;return available?{id:'course'}:null}},learningEnrollment:{upsert:async args=>{saved=args}}}}
+ });
+ const response=await load('src/app/api/learning/courses/[id]/join/route.ts').POST(null,{params:Promise.resolve({id:'course'})});
+ assert.equal(query.companyId,'company');assert.equal(query.status,'PUBLISHED');assert.equal(query.isActive,true);
+ assert.deepEqual(query.OR,[{isPublic:true},{enrollments:{some:{employeeId:'employee'}}}]);
+ assert.equal(response.status,available?200:404);
+ if(available){assert.deepEqual(saved.where,{courseId_employeeId:{courseId:'course',employeeId:'employee'}});assert.deepEqual(saved.update,{})}else assert.equal(saved,undefined);
+});
+
+test('employee OT listing cannot override ownership or trigger company sync',async()=>{
+ let query,synced=false;
+ const load=loader({
+ '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'company',userId:'user',role:'EMPLOYEE'}})},
+ '@/lib/auth/effective-permissions':{ctxHasPermission:async()=>false},
+ '@/lib/audit':{logAudit:async()=>{}},
+ '@/lib/approvals/engine':{},
+ '@/lib/overtime-requests':{OT_ELIGIBLE_EMPLOYEE:{},syncAutoOvertimeRequestsForCompany:async()=>{synced=true}},
+ '@/lib/prisma':{prisma:{employee:{findFirst:async()=>({id:'mine'})},overtimeRequest:{findMany:async args=>{query=args.where;return []},count:async()=>0}}}
+ });
+ const result=await load('src/app/api/overtime-requests/route.ts').GET(new Request('https://example.com/api/overtime-requests?employeeId=someone-else'));
+ assert.equal(result.status,200);assert.equal(query.employeeId,'mine');assert.equal(query.companyId,'company');assert.equal(synced,false);
+});
