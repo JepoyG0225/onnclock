@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import DocumentWorkflow from "@/components/documents/DocumentWorkflow";
-import type { Checklist } from "@/lib/documents/policy";
+import { type Checklist, checklistSchema, prepareChecklistInput, checklistValidationMessage } from "@/lib/documents/policy";
 import Link from "next/link";
 import { ModuleHeading } from "@/components/ui/module-heading";
 import { Button } from "@/components/ui/button";
@@ -128,16 +128,14 @@ export default function EmployeeFiles() {
         (status === "soon" && e.documents.some(soon))),
   );
   async function saveRequirements() {
+    const parsed = checklistSchema.safeParse(prepareChecklistInput({ rules, reminders, types: requirements }));
+    if (!parsed.success) { toast.error(checklistValidationMessage(parsed.error)); return; }
     setBusy(true);
     try {
       const r = await fetch("/api/employee-files", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          rules,
-          reminders,
-          types: requirements.map((s) => s.trim()).filter(Boolean),
-        }),
+        body: JSON.stringify(parsed.data),
       });
       const d = await r.json();
       if (!r.ok) throw Error(d.error);

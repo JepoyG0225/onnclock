@@ -1,5 +1,7 @@
 import {
   checklistSchema,
+  prepareChecklistInput,
+  checklistValidationMessage,
   readChecklist,
   requiredTypes,
   currentDocuments,
@@ -93,10 +95,10 @@ const schema = checklistSchema;
 export async function POST(req: NextRequest) {
   const { ctx, error } = await access("documents:manage");
   if (error || !ctx) return error!;
-  const parsed = schema.safeParse(await req.json().catch(() => null));
+  const parsed = schema.safeParse(prepareChecklistInput(await req.json().catch(() => null)));
   if (!parsed.success)
     return NextResponse.json(
-      { error: "Enter up to 50 document types, each 1-100 characters." },
+      { error: checklistValidationMessage(parsed.error) },
       { status: 422 },
     );
   const types = [
