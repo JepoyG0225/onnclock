@@ -1,3 +1,5 @@
+import { macSiliconRelease } from '@/lib/desktop-download'
+import { MacDesktopUpdateNotice } from '@/components/layout/MacDesktopUpdateNotice'
 import type { Metadata } from "next"
 import { Montserrat } from "next/font/google"
 import "./globals.css"
@@ -38,6 +40,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${montserrat.variable} font-sans antialiased`}>
         <PortalPwaRegister />
+        <MacDesktopUpdateNotice releases={(['admin', 'employee'] as const).flatMap(role => { const release = macSiliconRelease(role); return release ? [{ role, version: release.version }] : [] })} />
         {children}
         <Toaster richColors position="top-right" />
       </body>

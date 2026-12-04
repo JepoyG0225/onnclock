@@ -328,7 +328,7 @@ function compareSemver(a, b) {
 async function checkForAppUpdates(source = 'manual') {
   if (automaticUpdates) return automaticUpdates.check()
   try {
-    const res = await apiRequest('GET', `/api/desktop-app/version?platform=${process.platform === 'darwin' ? 'mac' : 'windows'}`, null)
+    const res = await apiRequest('GET', `/api/desktop-app/version?platform=${process.platform === 'darwin' ? 'mac' : 'windows'}&arch=${process.arch}`, null)
     const currentVersion = app.getVersion()
     const latestVersion = String(res.data?.latestVersion ?? '').trim()
     const hasUpdate = Boolean(res.ok && latestVersion && compareSemver(latestVersion, currentVersion) > 0)

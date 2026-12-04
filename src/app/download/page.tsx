@@ -1,3 +1,4 @@
+import { macSiliconRelease } from '@/lib/desktop-download'
 import { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -26,7 +27,8 @@ const sections = [
 
 const platforms = [
   { key: 'windows', label: 'Windows', icon: '/platform-icons/windows.svg' },
-  { key: 'mac', label: 'macOS', icon: '/platform-icons/mac-21.png' },
+  { key: 'mac-arm64', label: 'macOS - Apple Silicon (M-series)', icon: '/platform-icons/mac-21.png' },
+  { key: 'mac', label: 'macOS - Previous release', icon: '/platform-icons/mac-21.png' },
 ] as const
 
 export default function DownloadPage() {
@@ -54,10 +56,8 @@ export default function DownloadPage() {
                 <p className="mt-1 text-sm text-slate-500">{section.subtitle}</p>
                 <div className="mt-5 space-y-3">
                   {platforms.map((platform) => {
-                    // macOS for the employee build hasn't been notarized yet —
-                    // hide that one until it ships. Admin macOS DMG is signed
-                    // and notarized as of 2026-05-28.
-                    const isUnavailable = platform.key === 'mac' && section.role === 'employee'
+                    const silicon = macSiliconRelease(section.role)
+                    const isUnavailable = platform.key === 'mac-arm64' && !silicon
                     if (isUnavailable) {
                       return (
                         <div
@@ -69,21 +69,21 @@ export default function DownloadPage() {
                             <Image src={platform.icon} alt={platform.label} width={18} height={18} />
                             {platform.label}
                           </span>
-                          <span className="text-xs text-amber-600 font-bold">Coming soon</span>
+                          <span className="text-xs text-amber-600 font-bold">Release pending</span>
                         </div>
                       )
                     }
                     return (
                       <a
                         key={platform.key}
-                        href={`/api/desktop-app/download/${section.role}/${platform.key}`}
+                        href={`/api/desktop-app/download/${section.role}/${platform.key === 'mac-arm64' ? 'mac?arch=arm64' : platform.key}`}
                         className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 hover:border-[var(--brand-primary)] hover:bg-white transition-all"
                       >
                         <span className="inline-flex items-center gap-2">
                           <Image src={platform.icon} alt={platform.label} width={18} height={18} />
                           {platform.label}
                         </span>
-                        <span className="text-xs text-slate-500">Download</span>
+                        <span className="text-xs text-slate-500">{platform.key === 'mac-arm64' && silicon ? `v${silicon.version}` : 'Download'}</span>
                       </a>
                     )
                   })}
