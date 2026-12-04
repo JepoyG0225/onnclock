@@ -95,7 +95,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "attendance",
     "module": "Attendance",
     "title": "Review attendance rules",
-    "description": "Choose your location, selfie and clocking rules before employees start. Review compatible Windows or Apple Silicon apps on the download page.",
+    "description": "Choose your location, selfie and clocking rules before employees start. Review compatible Windows or Apple Silicon apps on the download page. Desktop employees can open the full employee portal from More while native time tracking continues.",
     "href": "/attendance/settings",
     "permission": "settings:read",
     "automatic": null,

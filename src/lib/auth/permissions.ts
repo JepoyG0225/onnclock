@@ -334,7 +334,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'biometrics_manage', label: 'Manage Biometric Devices', permission: 'biometrics:manage' },
       { key: 'time_corrections',   label: 'Time Entry Corrections',   permission: 'dtr:read', paths: ["/time-corrections"] },
       { key: 'biometric_devices',  label: 'Biometric Terminals',      permission: 'settings:read', paths: ["/biometric-devices"] },
-      { key: 'attendance_settings',label: 'View Attendance Settings', permission: 'settings:read', paths: ["/attendance/settings", "/settings/attendance"] },
+      { key: 'attendance_settings',label: 'View Attendance Settings & Desktop App Options', permission: 'settings:read', paths: ["/attendance/settings", "/settings/attendance"] },
       { key: 'schedules',          label: 'Work Schedules',           permission: 'settings:read', paths: ["/schedules"] },
       { key: 'holidays',           label: 'Holiday Calendar',         permission: 'settings:read', paths: ["/holidays"] },
     ],

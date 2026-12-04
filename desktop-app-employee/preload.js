@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('onclock', {
   openMessages:   () => ipcRenderer.invoke('app:openMessages'),
   openProfile:    () => ipcRenderer.invoke('app:openProfile'),
   openPayslips:   () => ipcRenderer.invoke('app:openPayslips'),
+  openPortal: () => ipcRenderer.invoke('app:openPortal'),
   openBudgetReq:  () => ipcRenderer.invoke('app:openBudgetReq'),
   openTimeFix:    () => ipcRenderer.invoke('app:openTimeCorrections'),
   getAnnouncements: () => ipcRenderer.invoke('announcements:get'),

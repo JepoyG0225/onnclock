@@ -1045,6 +1045,7 @@ async function handleLogout() {
   stopCaptureLoop()
   stopLocationPingLoop()
   stopClockStateSyncLoop()
+  await session.fromPartition('persist:onclock-employee-portal-' + store.get('userId', '')).clearStorageData({ storages: ['cookies'] })
   store.set('token', null)
   store.set('userEmail', '')
   store.set('userId', '')
@@ -1333,6 +1334,40 @@ ipcMain.handle('timeCorrections:cancel', async (_e, id) => {
   const safeId = encodeURIComponent(String(id || '').trim())
   if (!safeId) return { ok: false, status: 400, data: { error: 'Missing correction id' } }
   return apiRequest('DELETE', `/api/time-corrections/${safeId}`, null)
+})
+
+// The live portal has no native preload or Node privileges.
+async function openEmployeePortal() {
+  if (subWins.portal && !subWins.portal.isDestroyed()) { subWins.portal.show(); subWins.portal.focus(); return { ok: true } }
+  const res = await apiRequest('POST', '/api/desktop-app/portal-session', {})
+  if (!res.ok) return { ok: false, error: res.data?.error || 'Could not open employee portal.' }
+  const base = new URL(getServerUrl())
+  if (base.protocol !== 'https:' && base.hostname !== 'localhost') return { ok: false, error: 'A secure server connection is required.' }
+  const portalSession = session.fromPartition('persist:onclock-employee-portal-' + store.get('userId', ''))
+  await portalSession.clearStorageData({ storages: ['cookies'] })
+  const cookie = res.data
+  if (!['__Secure-next-auth.session-token', '__Secure-authjs.session-token', 'authjs.session-token'].includes(cookie.name)) return { ok: false, error: 'Invalid portal session.' }
+  await portalSession.cookies.set({ url: base.origin, name: cookie.name, value: cookie.value, httpOnly: true, secure: base.protocol === 'https:', sameSite: 'lax', path: '/', expirationDate: Date.now() / 1000 + cookie.maxAge })
+  await portalSession.cookies.set({ url: base.origin, name: 'portal_session', value: '1', path: '/', sameSite: 'lax', secure: base.protocol === 'https:' })
+  const sameOrigin = value => { try { return new URL(value).origin === base.origin } catch { return false } }
+  portalSession.setPermissionRequestHandler((wc, permission, callback, details) => callback(sameOrigin(details.requestingUrl || wc.getURL()) && ['media', 'geolocation', 'notifications'].includes(permission)))
+  portalSession.setPermissionCheckHandler((wc, permission, origin) => sameOrigin(origin) && ['media', 'geolocation', 'notifications'].includes(permission))
+  const win = new BrowserWindow({ width: 1180, height: 820, minWidth: 400, minHeight: 600, title: 'Employee Portal ? OnClock', webPreferences: { partition: 'persist:onclock-employee-portal-' + store.get('userId', ''), sandbox: true, contextIsolation: true, nodeIntegration: false } })
+  subWins.portal = win
+  win.setMenuBarVisibility(false)
+  const external = url => { try { if (['https:', 'http:'].includes(new URL(url).protocol)) shell.openExternal(url) } catch {} }
+  win.webContents.setWindowOpenHandler(({ url }) => { if (sameOrigin(url)) win.loadURL(url); else external(url); return { action: 'deny' } })
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!sameOrigin(url)) { event.preventDefault(); external(url) }
+    else if (new URL(url).pathname === '/portal/login') { event.preventDefault(); handleLogout() }
+  })
+  win.on('closed', () => { delete subWins.portal; syncClockStateFromServer('portal-closed').catch(() => {}) })
+  await win.loadURL(base.origin + '/portal')
+  return { ok: true }
+}
+ipcMain.handle('app:openPortal', async event => {
+  if (!mainWindow || event.sender !== mainWindow.webContents) return { ok: false, error: 'Unauthorized' }
+  try { return await openEmployeePortal() } catch { return { ok: false, error: 'Unable to connect. Please try again.' } }
 })
 
 // ---- Sub-windows ----

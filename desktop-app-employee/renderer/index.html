@@ -856,6 +856,9 @@
 <div id="more-overlay"></div>
 <div id="more-panel" aria-hidden="true">
   <div class="more-grid">
+    <button class="more-btn" id="more-portal" style="grid-column:1/-1;background:#ff5900;color:white">Full employee portal</button>
+    <p style="grid-column:1/-1;font-size:12px;margin:0">Daily logs, schedules, loans, expenses, tasks, courses and HR requests.</p>
+    <p id="portal-error" role="alert" style="grid-column:1/-1;color:#b91c1c;font-size:12px"></p>
     <button class="more-btn" id="more-budget">Budget</button>
     <button class="more-btn" id="more-timefix">Time Fix</button>
     <button class="more-btn" id="more-profile">Profile</button>
@@ -1538,6 +1541,10 @@ navHome.addEventListener('click',     () => { /* already on home */ })
 navLeaves.addEventListener('click',   () => api.openLeaves())
 navMessages.addEventListener('click', () => api.openMessages())
 navPayslips.addEventListener('click',  () => api.openPayslips())
+document.getElementById('more-portal').addEventListener('click', async function () {
+  this.disabled = true; document.getElementById('portal-error').textContent = '';
+  try { const result = await api.openPortal(); if (result.ok) closeMorePanel(); else document.getElementById('portal-error').textContent = result.error; } finally { this.disabled = false; }
+});
 navMore.addEventListener('click',      () => toggleMorePanel())
 moreOverlay.addEventListener('click',  () => closeMorePanel())
 moreBudget.addEventListener('click',   () => { closeMorePanel(); api.openBudgetReq() })

@@ -18,7 +18,7 @@ for (const [role, directory, product] of [['admin', 'desktop-app', 'OnClock Admi
     run('npm', ['ci'])
     run('npm', ['version', version, '--no-git-tag-version', '--allow-same-version'])
     const dest = path.join(output, role)
-    const args = ['electron-builder', '--mac', 'dmg', 'zip', '--arm64', '--publish=never', '--config.directories.output=' + dest, '--config.artifactName=OnClock-' + role + '-${version}-mac-${arch}.${ext}']
+    const args = ['electron-builder', '--mac', 'dmg', 'zip', '--arm64', '--publish=never', '--config.mac.notarize=false', '--config.directories.output=' + dest, '--config.artifactName=OnClock-' + role + '-${version}-mac-${arch}.${ext}']
     if (role === 'admin') args.push('--config', 'builder.admin.json')
     run('npx', args)
     const app = path.join(dest, 'mac-arm64', product + '.app')
@@ -26,12 +26,13 @@ for (const [role, directory, product] of [['admin', 'desktop-app', 'OnClock Admi
     const architecture = execFileSync('lipo', ['-archs', executable], { encoding: 'utf8' }).trim()
     if (architecture !== 'arm64') throw new Error('Unexpected architecture: ' + architecture)
     run('codesign', ['--verify', '--deep', '--strict', app])
-    run('spctl', ['--assess', '--type', 'execute', '--verbose', app])
     const dmg = fs.readdirSync(dest).find(name => name.endsWith('.dmg'))
     if (!dmg) throw new Error('DMG missing')
     run('xcrun', ['notarytool', 'submit', path.join(dest, dmg), '--keychain-profile', notaryProfile, '--wait'])
     run('xcrun', ['stapler', 'staple', path.join(dest, dmg)])
     run('xcrun', ['stapler', 'validate', path.join(dest, dmg)])
+    run('xcrun', ['stapler', 'staple', app])
+    run('spctl', ['--assess', '--type', 'execute', '--verbose', app])
     const artifact = path.join(dest, dmg)
     manifest.push({ role, version, architecture, artifact, sha256: require('crypto').createHash('sha256').update(fs.readFileSync(artifact)).digest('hex'), size: fs.statSync(artifact).size })
   } finally {
