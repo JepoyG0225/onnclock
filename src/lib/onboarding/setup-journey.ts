@@ -425,7 +425,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "document-center",
     "module": "Document Center",
     "title": "Review employee document collection",
-    "description": "Review required files, employee submissions, HR decisions, replacements and version history.",
+    "description": "Review required files, employee submissions, HR decisions, replacements and version history. Employees use My files, Issued by HR and My data tabs, with an upload popup.",
     "href": "/employee-files",
     "permission": "employees:read",
     "automatic": null,

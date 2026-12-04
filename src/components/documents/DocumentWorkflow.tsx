@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { Upload, LoaderCircle } from "lucide-react";
 type Doc = {
   id: string;
   documentType: string;
@@ -71,7 +72,8 @@ export default function DocumentWorkflow({
       null,
     ),
     [history, setHistory] = useState(false),
-    [uploadKey, setUploadKey] = useState(0);
+    [uploadKey, setUploadKey] = useState(0),
+    [uploadOpen, setUploadOpen] = useState(false);
   const endpoint =
     "/api/document-workflow?" +
     (portal
@@ -110,6 +112,7 @@ export default function DocumentWorkflow({
       setReplacement("");
       setExpiry("");
       setUploadKey((v) => v + 1);
+      setUploadOpen(false);
       await load();
       onChange?.();
       toast.success("Submitted for HR review");
@@ -182,17 +185,114 @@ export default function DocumentWorkflow({
           (!d.expiresAt || d.expiresAt.slice(0, 10) >= today),
       ),
   );
+  const uploadForm = (
+<div className="space-y-3 rounded-xl bg-slate-50 p-4">
+          {!portal && <h3 className="font-medium">{replacement ? "Upload replacement" : "Submit a document"}</h3>}
+          <label className="block text-xs">Document type</label>
+          <Select
+            disabled={!!replacement}
+            value={
+              replacement
+                ? "replacement"
+                : custom
+                  ? "custom"
+                  : type
+                    ? "type-" + data.requirements.indexOf(type)
+                    : ""
+            }
+            onValueChange={(v) => {
+              setCustom(v === "custom");
+              setType(
+                v === "custom" ? "" : data.requirements[Number(v.slice(5))],
+              );
+            }}
+          >
+            <SelectTrigger
+              aria-label="Document type"
+              className="h-11 rounded-xl bg-white"
+            >
+              <SelectValue placeholder="Select a document type" />
+            </SelectTrigger>
+            <SelectContent className="z-[70] rounded-xl bg-white">
+              {replacement && (
+                <SelectItem value="replacement">{type}</SelectItem>
+              )}
+              {data.requirements.map((t, i) => (
+                <SelectItem
+                  className="rounded-lg py-3 focus:bg-orange-50 focus:text-[#162d54]"
+                  key={t}
+                  value={"type-" + i}
+                >
+                  {t}
+                </SelectItem>
+              ))}
+              <SelectItem value="custom">Other document type...</SelectItem>
+            </SelectContent>
+          </Select>
+          {custom && !replacement && (
+            <Input
+              aria-label="Custom document type"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              placeholder="Document name"
+              maxLength={100}
+            />
+          )}
+          <label className="block text-xs">
+            Expiry date (optional)
+            <Input
+              type="date"
+              value={expiry}
+              onChange={(e) => setExpiry(e.target.value)}
+            />
+          </label>
+          <label className="block text-xs">
+            PDF or image, up to 4 MB
+            <Input
+              key={uploadKey}
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.webp"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            {replacement && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setReplacement("");
+                  setType("");
+                }}
+              >
+                Cancel replacement
+              </Button>
+            )}
+            <Button
+              disabled={busy || !file || !type.trim()}
+              onClick={upload}
+              size={portal ? "icon" : "default"}
+              className={portal ? "h-11 w-11 shrink-0" : undefined}
+              title={busy ? "Submitting document..." : "Submit document for review"}
+              aria-label={busy ? "Submitting document..." : "Submit document for review"}
+              aria-busy={busy}
+            >
+              {portal ? (busy ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Upload className="h-5 w-5" aria-hidden="true" />) : (busy ? "Saving..." : "Submit for review")}
+            </Button>
+          </div>
+        </div>
+  );
   return (
     <section className="space-y-4 rounded-2xl border bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-primary">
-            Employee documents
+            {portal ? "My files" : "Employee documents"}
           </h2>
           <p className="text-xs text-slate-500">
             Submit, review and renew files while preserving previous versions.
           </p>
         </div>
+        {portal && data.canUpload && <Button size="icon" className="ml-auto h-11 w-11 shrink-0" title="Submit a document" aria-label="Submit a document" onClick={() => { setReplacement(''); setType(''); setUploadOpen(true); }}><Upload className="h-5 w-5" aria-hidden="true" /></Button>}
         {data.canReview && (
           <Button variant="outline" disabled={busy} onClick={remind}>
             Remind missing documents
@@ -201,7 +301,7 @@ export default function DocumentWorkflow({
       </div>
       <div className="rounded-xl bg-orange-50 p-3 text-sm text-primary">
         {missing.length ? (
-          <>Required: {missing.join(", ")}</>
+          <details><summary className="cursor-pointer font-medium">{missing.length} {missing.length === 1 ? 'requirement needs' : 'requirements need'} attention</summary><ul className="mt-2 space-y-1 text-xs">{missing.map(name => <li key={name} className="break-words">{name}</li>)}</ul></details>
         ) : data.requirements.length ? (
           "All requirements are complete."
         ) : (
@@ -251,6 +351,7 @@ export default function DocumentWorkflow({
               <Button
                 variant="outline"
                 onClick={() => {
+                  setUploadOpen(true);
                   setReplacement(d.id);
                   setType(d.documentType);
                 }}
@@ -264,96 +365,7 @@ export default function DocumentWorkflow({
       {!data.documents.length && (
         <p className="text-sm text-slate-500">No approved files yet.</p>
       )}
-      {data.canUpload && (
-        <div className="space-y-3 rounded-xl bg-slate-50 p-4">
-          <h3 className="font-medium">
-            {replacement ? "Upload replacement" : "Submit a document"}
-          </h3>
-          <label className="block text-xs">Document type</label>
-          <Select
-            disabled={!!replacement}
-            value={
-              replacement
-                ? "replacement"
-                : custom
-                  ? "custom"
-                  : type
-                    ? "type-" + data.requirements.indexOf(type)
-                    : ""
-            }
-            onValueChange={(v) => {
-              setCustom(v === "custom");
-              setType(
-                v === "custom" ? "" : data.requirements[Number(v.slice(5))],
-              );
-            }}
-          >
-            <SelectTrigger
-              aria-label="Document type"
-              className="h-11 rounded-xl bg-white"
-            >
-              <SelectValue placeholder="Select a document type" />
-            </SelectTrigger>
-            <SelectContent className="z-[70] rounded-xl bg-white">
-              {replacement && (
-                <SelectItem value="replacement">{type}</SelectItem>
-              )}
-              {data.requirements.map((t, i) => (
-                <SelectItem
-                  className="rounded-lg py-3 focus:bg-orange-50"
-                  key={t}
-                  value={"type-" + i}
-                >
-                  {t}
-                </SelectItem>
-              ))}
-              <SelectItem value="custom">Other document type...</SelectItem>
-            </SelectContent>
-          </Select>
-          {custom && !replacement && (
-            <Input
-              aria-label="Custom document type"
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              placeholder="Document name"
-              maxLength={100}
-            />
-          )}
-          <label className="block text-xs">
-            Expiry date (optional)
-            <Input
-              type="date"
-              value={expiry}
-              onChange={(e) => setExpiry(e.target.value)}
-            />
-          </label>
-          <label className="block text-xs">
-            PDF or image, up to 4 MB
-            <Input
-              key={uploadKey}
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png,.webp"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
-          </label>
-          <div className="flex justify-end gap-2">
-            {replacement && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setReplacement("");
-                  setType("");
-                }}
-              >
-                Cancel replacement
-              </Button>
-            )}
-            <Button disabled={busy || !file || !type.trim()} onClick={upload}>
-              {busy ? "Saving..." : "Submit for review"}
-            </Button>
-          </div>
-        </div>
-      )}
+      {data.canUpload && (portal ? <Dialog open={uploadOpen} onOpenChange={value => { if (!busy) setUploadOpen(value) }}><DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg"><DialogHeader><DialogTitle>{replacement ? 'Replace document' : 'Submit a document'}</DialogTitle></DialogHeader>{uploadForm}</DialogContent></Dialog> : uploadForm)}
       <h3 className="text-sm font-medium">Submission and request timeline</h3>
       {data.records.map((r) => (
         <div key={r.id} className="rounded-xl border p-3">
