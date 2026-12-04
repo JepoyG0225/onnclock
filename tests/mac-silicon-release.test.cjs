@@ -41,11 +41,11 @@ test('Silicon links require published architecture-specific release and never fa
  process.env.DESKTOP_INSTALLER_URL='https://example.com/windows.exe'
  const {resolveDesktopInstallerUrl,macSiliconRelease}=loader()('src/lib/desktop-download.ts')
  assert.equal(resolveDesktopInstallerUrl('admin','mac'),null)
- assert.equal(resolveDesktopInstallerUrl('employee','mac','arm64'),null)
+ assert.match(resolveDesktopInstallerUrl('employee','mac','arm64'), /OnClock-Desktop-1\.1\.23-mac-arm64\.dmg$/)
  process.env.DESKTOP_INSTALLER_URL_EMPLOYEE_MAC_ARM64='https://example.com/employee-arm64.dmg'
  assert.equal(macSiliconRelease('employee'),null)
  process.env.DESKTOP_APP_VERSION_EMPLOYEE_MAC_ARM64='1.1.22'
  assert.equal(resolveDesktopInstallerUrl('employee','mac','arm64'),'https://example.com/employee-arm64.dmg')
- assert.equal(macSiliconRelease('admin'),null)
+ assert.equal(macSiliconRelease('admin').version,'1.1.22')
  } finally {for(const key of Object.keys(process.env))if(key.startsWith('DESKTOP_'))delete process.env[key];Object.assign(process.env,old)}
 })
