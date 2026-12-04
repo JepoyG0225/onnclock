@@ -9,7 +9,7 @@ import { CreditCard, Download, Loader2, ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCurrency } from '@/hooks/useCurrency'
 
-const NAVY = '#162d54'
+const NAVY = 'var(--brand-primary)'
 const ORANGE = 'var(--brand-highlight)'
 
 interface Payslip {
@@ -167,10 +167,10 @@ export default function PayslipsPage() {
 
           <div
             className="mx-5 rounded-2xl px-4 py-4 flex items-end justify-between"
-            style={{ background: 'linear-gradient(135deg, #000000, #000000)' }}
+            style={{ background: NAVY, borderTop: '3px solid var(--brand-highlight)' }}
           >
             <div>
-              <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Net pay</p>
+              <p className="text-[11px] font-bold text-white/80 uppercase tracking-wider">Net pay</p>
               <p className="text-[30px] font-semibold text-white leading-none mt-1 tabular-nums">
                 {peso(selected.netPay)}
               </p>
@@ -270,13 +270,13 @@ export default function PayslipsPage() {
       {!loading && latest && (
         <div
           className="rounded-2xl px-4 py-4"
-          style={{ background: 'linear-gradient(135deg, #000000, #000000)' }}
+          style={{ background: NAVY, borderTop: '3px solid var(--brand-highlight)' }}
         >
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Latest net pay</p>
+          <p className="text-[11px] font-bold text-white/80 uppercase tracking-wider">Latest net pay</p>
           <p className="text-[28px] font-semibold text-white leading-none mt-1 tabular-nums">
             {peso(latest.netPay)}
           </p>
-          <p className="text-[11px] font-semibold text-white/45 mt-1.5">
+          <p className="text-[11px] font-semibold text-white/75 mt-1.5">
             {latest.payrollRun.periodLabel} · paid {format(new Date(latest.payrollRun.payDate), 'MMM d, yyyy')}
           </p>
         </div>
