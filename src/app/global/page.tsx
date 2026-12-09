@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Globe2, Check, Plus } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Globe2, Plus } from "lucide-react";
 import styles from "./global.module.css";
 import FeatureShowcase from "./FeatureShowcase";
 
@@ -17,7 +17,7 @@ export default function GlobalLanding() {
   <a href="#main" className={styles.skip}>Skip to content</a>
   <header className={styles.header}>
    <Link href="/global" className={styles.brand} aria-label="OnClock Global home"><Image src="/onclock-logo.png" width={128} height={42} alt="OnClock" priority /><span>GLOBAL</span></Link>
-   <nav aria-label="Global navigation" className={styles.nav}><a href="#workspace">The workspace</a><a href="#countries">Going global</a><a href="#questions">FAQs</a></nav>
+   <nav aria-label="Global navigation" className={styles.nav}><a href="#workspace">The workspace</a><a href="#pricing">Pricing</a><a href="#questions">FAQs</a></nav>
    <a href={contact} className={styles.navCta}>Let&apos;s talk <ArrowUpRight size={17}/></a>
   </header>
   <main id="main">
@@ -38,13 +38,16 @@ export default function GlobalLanding() {
     <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>A LITTLE LESS SCATTERED</p><h2>Make room for<br/>the work that matters.</h2></div><p>Your HR day shouldn&apos;t live across spreadsheets, messages and reminders. We&apos;re bringing those moving pieces into one thoughtful workspace.</p></div>
    </section>
    <FeatureShowcase/>
-   <section id="countries" className={styles.countries}>
-    <div className={styles.countriesCopy}><p className={styles.eyebrow}>GLOBAL REACH. LOCAL CONTEXT.</p><h2>Different places.<br/>The same care<br/>for your people.</h2><p>One-size-fits-all doesn&apos;t work for every country. OnClock Global is being built around local currencies, time zones and employment requirements.</p><a href={contact} className={styles.textLink}>Tell us where your team works <ArrowUpRight size={18}/></a></div>
-    <div className={styles.countryList}>
-     <article><div className={styles.countryTop}><span className={styles.countryCode}>US</span><span className={styles.phase}>INITIAL ROLLOUT</span></div><h3>United States</h3><p>USD &middot; Regional time zones</p><div className={styles.countryDetail}><Check size={16}/> Country and state setup in development</div></article>
-     <article><div className={styles.countryTop}><span className={styles.countryCode}>NL</span><span className={styles.phase}>INITIAL ROLLOUT</span></div><h3>Netherlands</h3><p>EUR &middot; Europe/Amsterdam</p><div className={styles.countryDetail}><Check size={16}/> Dutch regional formatting in development</div></article>
-     <p className={styles.rolloutNote}>OnClock Global is in development. Country-specific payroll calculations, tax filings and statutory compliance are not yet available. Preview discussions help us understand your team&apos;s needs.</p>
-    </div>
+   <section id="pricing" className={styles.pricing} aria-labelledby="pricing-title">
+    <div className={styles.pricingCopy}><p className={styles.eyebrow}>PRICING FOR YOUR PEOPLE</p><h2 id="pricing-title">One workspace.<br/>A clear price.</h2><p>Bring your team together with OnClock Global. Start a conversation about the right setup for your company.</p></div>
+    <article className={styles.pricingCard} aria-label="OnClock Global pricing">
+     <p className={styles.eyebrow}>ONCLOCK GLOBAL</p>
+     <div className={styles.price}><strong>$7</strong><span>/ employee</span></div>
+     <p className={styles.pricingDescription}>More time for your people. Less everyday admin.</p>
+     <a href={contact} className={styles.primary}>Talk to us about your team <ArrowUpRight size={19}/></a>
+     <p className={styles.pricingNote}>Pilot accounts are activated manually. Contact us to confirm availability and billing details for your team.</p>
+     <p className={styles.rolloutNote}>Country-specific payroll calculations, tax filings and statutory compliance are not yet available.</p>
+    </article>
    </section>
    <section id="questions" className={styles.faqSection}><div><p className={styles.eyebrow}>BEFORE WE MEET</p><h2>A few things<br/>you might ask.</h2></div><div className={styles.faqs}>
     {[
