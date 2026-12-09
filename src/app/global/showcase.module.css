@@ -20,3 +20,7 @@
   100%{transform:translate(0,var(--back-offset)) scale(var(--back-scale));z-index:0;opacity:.4}
 }
 @media(prefers-reduced-motion:reduce){.cycleBack{animation:none;will-change:auto}}
+
+/* Reserve room for all six stacked cards above the front preview. */
+.heading{margin-bottom:128px;line-height:1.7}.heading>span{font-size:11px;letter-spacing:1.7px}.heading p{line-height:1.7}
+@media(max-width:800px){.heading{margin-bottom:116px}}
