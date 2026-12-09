@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { Building, Shield, Mail, Users, Lock, CheckCircle, HardDrive, LineChart, ShieldCheck, CreditCard } from 'lucide-react'
+import { Building, Globe2, Shield, Mail, Users, Lock, CheckCircle, HardDrive, LineChart, ShieldCheck, CreditCard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import NewFeatureBadge from '@/components/ui/NewFeatureBadge'
 import { canAccessPath } from '@/lib/auth/page-access'
@@ -10,6 +10,7 @@ import { usePermissions } from '@/components/auth/PermissionsProvider'
 
 const TABS = [
   { href: '/settings', label: 'Company', icon: Building },
+  { href: '/settings/international', label: 'International pilot', icon: Globe2 },
   { href: '/settings?tab=government', label: 'Government IDs', icon: Shield },
   { href: '/settings?tab=email', label: 'Email', icon: Mail },
   { href: '/settings/users', label: 'User Management', icon: Users, releasedAt: '2026-05-01T00:00:00+08:00' },

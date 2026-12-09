@@ -59,3 +59,5 @@ test('setup catalog covers recent modules with unique stable IDs and current nav
  assert.equal(SETUP_STEPS.find(s=>s.id==='attendance-reports').href,'/reports');
  for(const step of SETUP_STEPS){assert.ok(all.includes(step.permission));assert.ok(step.description.trim());assert.ok(step.href.startsWith('/'))}
 });
+
+test('international pilot is an optional review step with a stable settings destination',()=>{const {SETUP_STEPS}=loader()('src/lib/onboarding/setup-journey.ts');const step=SETUP_STEPS.find(s=>s.id==='international-pilot');assert.equal(step.href,'/settings/international');assert.equal(step.automatic,null);assert.equal(step.permission,'settings:read');assert.match(step.description,/Optional/)});

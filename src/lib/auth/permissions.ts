@@ -211,6 +211,7 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   '/settings/billing': 'billing:manage',
   '/settings/audit': 'audit:read',
   '/settings': 'settings:read',
+  '/settings/international': 'settings:read',
   '/billing': 'billing:manage',
 }
 
@@ -426,6 +427,8 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'setup_journey', label: 'View Company Setup Journey', permission: 'settings:read', paths: ['/api/setup-journey'] },
       { key: 'setup_journey_update', label: 'Update Company Setup Checklist', permission: 'settings:write' },
       { key: 'settings',           label: 'Company Settings',         permission: 'settings:read', paths: ["/settings"] },
+      { key: 'international_pilot', label: 'View International Pilot Setup', permission: 'settings:read', paths: ['/settings/international'] },
+      { key: 'international_pilot_write', label: 'Configure International Pilot Profile', permission: 'settings:write' },
       { key: 'settings_write',     label: 'Edit Settings',            permission: 'settings:write' },
       { key: 'approvals',          label: 'Approval Workflows',       permission: 'settings:write', paths: ["/settings/approvals"] },
       { key: 'approvals_manage', label: 'Manage Approval Workflows', permission: 'approvals:manage', paths: ["/settings/workflows"] },
