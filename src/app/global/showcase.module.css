@@ -10,3 +10,13 @@
 .capture{position:relative;height:calc(100% - 62px);background:#f6f8fb}.capture img{object-fit:contain;object-position:top}.stack{aspect-ratio:1.32}.showcase{height:360vh}
 @media(max-width:800px){.capture{height:calc(100% - 48px)}.stack{aspect-ratio:1.32}.showcase{height:auto}}
 @media(prefers-reduced-motion:reduce){.showcase{height:auto}}
+
+.cycleBack{animation:cycleToBack .76s cubic-bezier(.4,0,.2,1) both;transition:none;will-change:transform}
+@keyframes cycleToBack{
+  0%{transform:translate(0,0) scale(1);z-index:10;opacity:1}
+  42%{transform:translate(-12%,20%) scale(1.015);z-index:10;opacity:1}
+  43%{z-index:0}
+  58%{transform:translate(-12%,20%) scale(var(--back-scale));z-index:0;opacity:.6}
+  100%{transform:translate(0,var(--back-offset)) scale(var(--back-scale));z-index:0;opacity:.4}
+}
+@media(prefers-reduced-motion:reduce){.cycleBack{animation:none;will-change:auto}}

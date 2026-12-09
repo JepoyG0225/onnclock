@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import styles from './showcase.module.css'
@@ -17,6 +17,16 @@ const features = [
 export default function FeatureShowcase() {
   const section = useRef<HTMLElement>(null)
   const [active, setActive] = useState(0)
+  const previous = useRef(0)
+  const [outgoing, setOutgoing] = useState<{ index: number; sequence: number } | null>(null)
+  useEffect(() => {
+    const old = previous.current
+    previous.current = active
+    if (old === active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setOutgoing(null); return }
+    setOutgoing({ index: old, sequence: Date.now() })
+    const timer = window.setTimeout(() => setOutgoing(null), 780)
+    return () => window.clearTimeout(timer)
+  }, [active])
   const [compact, setCompact] = useState(true)
   useEffect(() => {
     const query = window.matchMedia('(max-width: 800px), (prefers-reduced-motion: reduce)')
@@ -36,12 +46,14 @@ export default function FeatureShowcase() {
     query.addEventListener('change', schedule)
     return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); query.removeEventListener('change', schedule) }
   }, [])
-  const select = (index: number) => {
+  const select = (requested: number) => {
+    const index = (requested + features.length) % features.length
+    const wraps = index !== requested
     if (compact) { setActive(index); return }
     if (!section.current) return
     const top = section.current.getBoundingClientRect().top + window.scrollY
     const distance = section.current.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + distance * ((index + 0.15) / features.length), behavior: 'smooth' })
+    window.scrollTo({ top: top + distance * ((index + 0.15) / features.length), behavior: wraps ? 'instant' : 'smooth' })
   }
   const feature = features[active]
   return <section className={styles.showcase} ref={section} aria-label="Explore the Global workspace">
@@ -51,7 +63,7 @@ export default function FeatureShowcase() {
         <div className={styles.stack} aria-label={`${feature.screen} actual application preview`}>
           {features.map((item, index) => {
             const depth = (index - active + features.length) % features.length
-            return <div key={item.screen} className={styles.card} aria-hidden={index !== active} style={{ zIndex: features.length - depth, transform: `translateY(${-depth * 16}px) scale(${1 - depth * .045})`, opacity: depth > 2 ? .4 : 1 }}>
+            return <div key={`${item.screen}-${outgoing?.index === index ? outgoing.sequence : 'rest'}`} className={`${styles.card} ${outgoing?.index === index ? styles.cycleBack : ''}`} aria-hidden={index !== active} style={{ '--back-offset': `${-(features.length - 1) * 16}px`, '--back-scale': 1 - (features.length - 1) * .045, zIndex: features.length - depth, transform: `translateY(${-depth * 16}px) scale(${1 - depth * .045})`, opacity: depth > 2 ? .4 : 1 } as CSSProperties}>
               <div className={styles.browser}><i/><i/><i/><span>onclock / workspace</span><b>{(item.image === 'payroll' || item.image === 'gps') ? 'PH EDITION' : 'GLOBAL'}</b></div>
               <div className={styles.capture}><Image src={`/images/global/features/${item.image}${(item.image === 'payroll' || item.image === 'gps') ? '' : '-v2'}.webp`} alt={`${item.screen} in the actual OnClock ${(item.image === 'payroll' || item.image === 'gps') ? 'Philippine' : 'Global'} app with demo records`} fill sizes="(max-width: 800px) 95vw, 60vw"/></div>
               <div className={styles.caption}><span>0{index + 1} / {(item.image === 'payroll' || item.image === 'gps') ? 'PHILIPPINE EDITION' : 'GLOBAL WORKSPACE'}</span><span>Actual app / Demo data</span></div>
@@ -62,7 +74,7 @@ export default function FeatureShowcase() {
           <div className={styles.index}><strong>0{active + 1}</strong><span>{feature.category}</span></div>
           <div key={active} className={styles.description}><h2>{feature.title}</h2><p>{feature.description}</p><div className={styles.tags}>{feature.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div>
           <a href="mailto:support@onclockph.com?subject=OnClock%20Global%20preview" className={styles.cta}>Explore it with us <ArrowRight size={18}/></a>
-          <div className={styles.controls}><span>0{active + 1} / 0{features.length}</span><div className={styles.steps}>{features.map((f, i) => <button key={f.category} aria-label={`Show ${f.category.toLowerCase()}`} aria-pressed={i === active} onClick={() => select(i)}><span className={i <= active ? styles.filled : ''}/></button>)}</div><button aria-label="Previous feature" disabled={active === 0} onClick={() => select(active - 1)}><ChevronLeft size={19}/></button><button aria-label="Next feature" disabled={active === features.length - 1} onClick={() => select(active + 1)}><ChevronRight size={19}/></button></div>
+          <div className={styles.controls}><span>0{active + 1} / 0{features.length}</span><div className={styles.steps}>{features.map((f, i) => <button key={f.category} aria-label={`Show ${f.category.toLowerCase()}`} aria-pressed={i === active} onClick={() => select(i)}><span className={i <= active ? styles.filled : ''}/></button>)}</div><button aria-label="Previous feature" onClick={() => select(active - 1)}><ChevronLeft size={19}/></button><button aria-label="Next feature" onClick={() => select(active + 1)}><ChevronRight size={19}/></button></div>
           <small className={styles.hint}><ArrowDown size={13}/><span>{compact ? 'Choose a feature to explore' : 'Scroll to explore the workspace'}</span></small>
         </div>
       </div>
