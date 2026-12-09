@@ -41,3 +41,8 @@ test('expired subscriptions show a stable notice for roles without billing acces
  const html=renderToStaticMarkup(React.createElement(SubscriptionGate,{status:'EXPIRED',trialEndsAt:null,canManageBilling:false},'Restricted content'))
  assert.match(html,/Company subscription inactive/);assert.match(html,/settings\/profile/);assert.ok(!html.includes('Restricted content'))
 })
+
+for (const role of ['COMPANY_ADMIN','HR_MANAGER','EMPLOYEE','SUPER_ADMIN']) test(`signup stays accessible with an existing ${role} session`,async()=>{
+ const result=await proxy(request('/register',role));assert.equal(result.headers.get('location'),null);assert.equal(result.headers.get('x-middleware-request-x-pathname'),'/register');
+});
+test('signup stays accessible to visitors',async()=>{const req=request('/register');req.auth=null;assert.equal((await proxy(req)).headers.get('location'),null)});

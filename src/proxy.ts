@@ -146,7 +146,8 @@ export default auth(async (req) => {
     return NextResponse.redirect(buildRedirectUrl('/admin/companies'))
   }
 
-  if (isLoggedIn && (logicalPath === '/login' || logicalPath === '/register')) {
+  // Signup remains accessible when an existing session is present.
+  if (isLoggedIn && logicalPath === '/login') {
     return NextResponse.redirect(buildRedirectUrl(isEmployee ? '/portal' : effectiveRole === 'SUPER_ADMIN' ? '/admin/companies' : '/dashboard'))
   }
 
