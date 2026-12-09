@@ -329,7 +329,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'schedule_edit', label: 'Create / Edit Work Schedules', permission: 'dtr:write' },
       { key: 'holiday_edit', label: 'Manage / Sync Holidays', permission: 'settings:write' },
       { key: 'attendance_reports', label: 'Attendance Reports, Activity Logs, Selfies & Screen Captures', permission: 'dtr:read', paths: ["/attendance/reports"] },
-      { key: 'corrections_approve', label: 'Approve Time Corrections', permission: 'corrections:approve' },
+      { key: 'corrections_approve', label: 'Review, Adjust & Approve Time Corrections', permission: 'corrections:approve' },
       { key: 'overtime_approve', label: 'Approve Overtime', permission: 'overtime:approve', paths: ["/overtime-requests"] },
       { key: 'biometrics_manage', label: 'Manage Biometric Devices', permission: 'biometrics:manage' },
       { key: 'time_corrections',   label: 'Time Entry Corrections',   permission: 'dtr:read', paths: ["/time-corrections"] },

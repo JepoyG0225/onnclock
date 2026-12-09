@@ -475,7 +475,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "time-corrections",
     "module": "Attendance",
     "title": "Review time correction requests",
-    "description": "Check original clock entries and how corrections are reviewed. Employees can filter time corrections and their own OT requests by status.",
+    "description": "Check original clock entries and review corrections. Authorized approvers can adjust requested times with a reason before approval. Employees can filter time corrections and their own OT requests by status.",
     "href": "/time-corrections",
     "permission": "corrections:approve",
     "automatic": null,

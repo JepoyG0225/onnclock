@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Calendar, Clock, FileText, User, WandSparkles, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -56,6 +56,9 @@ export function TimeCorrectionDetailDialog({
   const [reversing, setReversing] = useState(false)
   const [adminNotes, setAdminNotes] = useState('')
 
+  const [override, setOverride] = useState(false)
+  const [times, setTimes] = useState({timeIn:'',timeOut:'',breakIn:'',breakOut:''})
+  useEffect(() => { setOverride(false); setAction(null); setAdminNotes(''); setTimes({timeIn:request.timeIn || '',timeOut:request.timeOut || '',breakIn:request.breakIn || '',breakOut:request.breakOut || ''}) }, [request.id, open])
   const employeeName = `${request.employee.firstName} ${request.employee.lastName}`
   const positionLine = [
     request.employee.position?.title,
@@ -76,12 +79,13 @@ export function TimeCorrectionDetailDialog({
 
   async function submitReview() {
     if (!action) return
+    if (action === 'approve' && override && !adminNotes.trim()) return toast.error('Enter a reason for adjusting the requested times.')
     setSubmitting(true)
     try {
       const res = await fetch(`/api/time-corrections/${request.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, adminNotes: adminNotes.trim() || undefined }),
+        body: JSON.stringify({ action, adminNotes: adminNotes.trim() || undefined, ...(action === 'approve' && override ? {overrideTimes:Object.fromEntries(Object.entries(times).filter(([,v])=>v))} : {}) }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'Review failed')
@@ -151,6 +155,7 @@ export function TimeCorrectionDetailDialog({
             label="Requested Times"
             value={requestedTimes.length ? requestedTimes.join(' · ') : 'No time values supplied'}
           />
+          {request.status === 'PENDING' && request.canAct && <div className="rounded-xl border border-orange-200 bg-orange-50/40 p-4 sm:col-span-2"><label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={override} onChange={e=>{setOverride(e.target.checked);setAction('approve')}}/>Adjust requested times before approval</label>{override && <><p className="mt-2 text-xs text-slate-500">Enter replacement times in Philippine time. Blank fields keep the requested values. Original and adjusted times are recorded in the approval history.</p><div className="mt-3 grid grid-cols-2 gap-3">{([['timeIn','Clock-in'],['timeOut','Clock-out'],['breakIn','Break start'],['breakOut','Break end']] as const).map(([key,label])=><label key={key} className="text-xs">{label}<input type="time" value={times[key]} onChange={e=>setTimes(t=>({...t,[key]:e.target.value}))} className="mt-1 block w-full rounded-lg border bg-white p-2 text-sm"/></label>)}</div></>}</div>}
           <DetailRow
             icon={<User className="h-4 w-4" />}
             label="Filed By"
@@ -179,7 +184,7 @@ export function TimeCorrectionDetailDialog({
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 sm:col-span-2">
               <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
                 <WandSparkles className="h-3.5 w-3.5" />
-                Admin Note (optional)
+                {override && action === 'approve' ? 'Reason for adjustment (required)' : 'Admin Note (optional)'}
               </label>
               <textarea
                 value={adminNotes}

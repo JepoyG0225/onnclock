@@ -718,6 +718,8 @@ export function TimesheetsTab() {
 
   const matchesStatus = (group: WeeklyGroup, status: string) => status === 'ALL' || (status === 'PENDING' && overtimePayEnabled && group.totalPendingOvertime > 0) || group.records.some(record => dailyStatus(record) === status)
   const visibleGroups = groups.filter(group => matchesStatus(group, statusFilter))
+  const visiblePendingIds = visibleGroups.flatMap(group => group.records.filter(record => dailyStatus(record) === 'PENDING').map(record => record.id))
+  const allVisibleSelected = visiblePendingIds.length > 0 && visiblePendingIds.every(id => selectedRecords.has(id))
   const eligibleSelected = records.filter(record => selectedRecords.has(record.id) && dailyStatus(record) === 'PENDING')
   function toggleRecords(ids: string[]) {
     setSelectedRecords(previous => {
@@ -1781,6 +1783,7 @@ export function TimesheetsTab() {
               <Badge className="bg-[var(--brand-highlight)] text-primary">{totalPendingWeeks} pending</Badge>
             </CardTitle>
               <PermissionGate permission="dtr:approve"><div className="flex flex-wrap items-center gap-2">
+              <label className="flex min-h-10 items-center gap-2 text-xs font-medium"><input type="checkbox" aria-label="Select all pending timesheets in this view" disabled={loading || !visiblePendingIds.length} checked={allVisibleSelected} ref={node => { if(node) node.indeterminate = !allVisibleSelected && visiblePendingIds.some(id => selectedRecords.has(id)) }} onChange={() => toggleRecords(visiblePendingIds)} className="h-4 w-4 accent-[#ff5900]"/>Select all ({visiblePendingIds.length})</label>
               {eligibleSelected.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedRecords(new Set())}>Clear selection</Button>}
               <Button size="sm" disabled={approvingAll || !eligibleSelected.length} onClick={approveSelected} className="gap-2 bg-[#ff5900] text-white hover:bg-[#e65000]"><CheckCheck className="h-4 w-4" />Approve selected ({eligibleSelected.length})</Button>
             </div></PermissionGate>

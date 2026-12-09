@@ -24,6 +24,12 @@ const trailOf = (v: unknown) => (Array.isArray(v) ? v : []);
 const reviewSchema = z.object({
   action: z.enum(["approve", "reject", "reverse"]),
   adminNotes: z.string().optional(),
+  overrideTimes: z.object({
+    timeIn: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+    timeOut: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+    breakIn: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+    breakOut: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  }).strict().optional(),
 });
 
 // PATCH — admin approves or rejects
@@ -64,7 +70,8 @@ export async function PATCH(
     );
   }
 
-  const { action, adminNotes } = parsed.data;
+  const { action, adminNotes, overrideTimes } = parsed.data;
+  if (overrideTimes && (action !== 'approve' || !Object.keys(overrideTimes).length || !adminNotes?.trim())) return NextResponse.json({error:'Overrides require approval, at least one time, and a reason.'},{status:400});
   if (true && !await ctxHasPermission(ctx, 'corrections:approve')) return NextResponse.json({ error: 'View-only access. Approval permission is required.' }, { status: 403 })
 
   // ── Reversal: move an APPROVED correction back to PENDING ──
@@ -170,6 +177,7 @@ export async function PATCH(
 
   const newTrail = [
     ...trailOf(correction.approvalTrail),
+    ...(overrideTimes ? [{action:'OVERRIDE', userId:ctx.userId, at:new Date().toISOString(), notes:adminNotes, originalTimes:{timeIn:correction.timeIn,timeOut:correction.timeOut,breakIn:correction.breakIn,breakOut:correction.breakOut}, adjustedTimes:overrideTimes}] : []),
     decision.trailEntry,
   ] as Prisma.InputJsonValue;
 
@@ -178,7 +186,7 @@ export async function PATCH(
   if (action === "approve" && decision.usedWorkflow && !decision.isFinal) {
     const advanced = await prisma.timeEntryCorrection.update({
       where: { id },
-      data: { approvalLevel: decision.nextLevel, approvalTrail: newTrail },
+      data: { ...overrideTimes, adminNotes: adminNotes ?? correction.adminNotes, approvalLevel: decision.nextLevel, approvalTrail: newTrail },
     });
     if (decision.plan) {
       await notifyAfterApprove({
@@ -202,7 +210,7 @@ export async function PATCH(
   // If approving (final), apply the correction to the DTR record (or create one
   // when this is a "manual entry" request with no existing DTR row).
   if (action === "approve") {
-    await applyApprovedTimeCorrection(correction);
+    await applyApprovedTimeCorrection({...correction, ...overrideTimes});
     /* Legacy timestamp-only implementation retained temporarily for context.
     const targetDtr = correction.dtrRecordId
       ? await prisma.dTRRecord.findFirst({
@@ -275,6 +283,7 @@ export async function PATCH(
   const updated = await prisma.timeEntryCorrection.update({
     where: { id },
     data: {
+      ...overrideTimes,
       status: newStatus,
       adminNotes: adminNotes ?? null,
       reviewedBy: ctx.userId,
@@ -308,7 +317,8 @@ export async function PATCH(
     id,
     {
       description: `${action === "approve" ? "Approved" : "Rejected"} time correction for ${requesterName}`,
-      newValues: { status: updated.status },
+      newValues: { status: updated.status, ...(overrideTimes ? { overrideTimes, reason: adminNotes } : {}) },
+        ...(overrideTimes ? {oldValues:{timeIn:correction.timeIn,timeOut:correction.timeOut,breakIn:correction.breakIn,breakOut:correction.breakOut}} : {}),
     },
   ).catch(() => {});
 
