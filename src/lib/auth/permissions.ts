@@ -212,6 +212,7 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   '/settings/audit': 'audit:read',
   '/settings': 'settings:read',
   '/settings/international': 'settings:read',
+  '/settings/global-deductions': 'settings:read',
   '/billing': 'billing:manage',
 }
 
@@ -429,6 +430,8 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'settings',           label: 'Company Settings',         permission: 'settings:read', paths: ["/settings"] },
       { key: 'international_pilot', label: 'View Country & Region Setup', permission: 'settings:read', paths: ['/settings/international'] },
       { key: 'international_pilot_write', label: 'Configure Country & Region', permission: 'settings:write' },
+      { key: 'global_deductions', label: 'View Company Deduction Rules', permission: 'settings:read', paths: ['/settings/global-deductions'] },
+      { key: 'global_deductions_write', label: 'Configure Company Deduction Rules', permission: 'settings:write' },
       { key: 'settings_write',     label: 'Edit Settings',            permission: 'settings:write' },
       { key: 'approvals',          label: 'Approval Workflows',       permission: 'settings:write', paths: ["/settings/approvals"] },
       { key: 'approvals_manage', label: 'Manage Approval Workflows', permission: 'approvals:manage', paths: ["/settings/workflows"] },

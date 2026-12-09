@@ -1,6 +1,7 @@
 import type { Permission } from '@/lib/auth/permissions'
 export type SetupStep = { id: string; module: string; title: string; description: string; href: string; permission: Permission; automatic: string | null; pro: boolean }
 export const SETUP_STEPS: SetupStep[] = [
+  { id: 'global-company-deductions', module: 'Company & access', title: 'Review company deduction rules', description: 'Define applicable employee deductions and employer costs, review location guidance and test per-period calculations. Leave unused rules unconfigured.', href: '/settings/global-deductions', permission: 'settings:read', automatic: null, pro: false },
   { id: 'employee-jurisdictions', module: 'Employees', title: 'Review employee work and residence locations', description: 'Open each employee profile and add effective-dated country, state, locality and time-zone records.', href: '/employees', permission: 'employees:write', automatic: null, pro: false },
   { id: 'international-pilot', module: 'Company & access', title: 'Review company country and region', description: 'Confirm country, currency and regional preferences. Review employee work and residence jurisdictions separately before payroll.', href: '/settings/international', permission: 'settings:read', automatic: null, pro: false },
   {
