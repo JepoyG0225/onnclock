@@ -97,7 +97,7 @@ export default function AttendanceReports({ standalone = false }: { standalone?:
       {!standalone && <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-sm font-semibold text-[#162d54]"><Eye className="h-4 w-4 text-[#ff5900]" />Report preview <span className="ml-1 text-[10px] font-normal text-slate-400">Letter / 8.5 x 11 in</span></h2><span className="text-xs text-slate-500">{reportTypes[type]}{reportReady && data ? ` / ${periodLabel(data)}` : ''}</span></div>}
       {busy ? <div className="no-print flex min-h-64 items-center justify-center"><AppSpinner size="md" message="Preparing report preview..." /></div> : reportReady && data ? <ReportPages key={data.generatedAt} data={data} type={generatedType} printAll={printAll} /> : <div className="no-print flex min-h-56 flex-col items-center justify-center gap-3 p-4 text-center"><FileText className="h-8 w-8 text-slate-300" /><p className="text-sm text-slate-500">{error ? 'Unable to load the preview. Refresh to try again.' : !valid ? 'Complete the report filters above to see your preview.' : 'Preparing your report preview...'}</p></div>}
     </div>
-    <style>{`.letter-report { width:8.5in; min-height:11in; padding:0.5in; margin:0 auto; background:white; color:#162d54; box-sizing:border-box; box-shadow:0 2px 12px #162d5412; } .report-scroll { overflow-x:auto; } @media print { .report-scroll { overflow:visible !important; } } @media print { @page { size: Letter; margin: 0.5in; } .no-print { display:none !important; } .report-page { width:100% !important; min-height:0 !important; margin:0 !important; break-before:page; border:0 !important; padding:0 !important; box-shadow:none !important; } .report-page:first-child { break-before:auto; } .activity-entry { break-inside:avoid; } thead { display:table-header-group; } tr { break-inside:avoid; } }`}</style>
+    <style>{`.letter-report { width:8.5in; min-height:11in; padding:0.5in; margin:0 auto; background:white; color:#162d54; box-sizing:border-box; box-shadow:0 2px 12px #162d5412; } .report-scroll { overflow-x:auto; } @media print { .report-scroll { overflow:visible !important; } } @media print { @page { size: Letter; margin: 0.5in; } .no-print { display:none !important; } .report-page { width:100% !important; min-height:0 !important; margin:0 !important; break-before:page; border:0 !important; padding:0 !important; box-shadow:none !important; } .report-page:first-child { break-before:auto; } .employee-report + .employee-report > .report-page:first-child { break-before:page; } .activity-entry { break-inside:avoid; } thead { display:table-header-group; } tr { break-inside:avoid; } }`}</style>
   </div>
 }
 function filtered(records: AttendanceReport['records'], type: ReportType) {
@@ -105,6 +105,7 @@ function filtered(records: AttendanceReport['records'], type: ReportType) {
 }
 export function ReportPages({ data, type, printAll = false }: { data: AttendanceReport; type: ReportType; printAll?: boolean }) {
   if (isEvidenceReport(type)) return <EvidenceReport data={data} type={type} printAll={printAll} />
+  if (type === 'daily' && data.employees.length > 0) return <div id="attendance-report" className="report-scroll space-y-5">{data.employees.map(employee => <ConsolidatedReport key={employee.id} data={{...data, employees:[employee], records:data.records.filter(record => record.employeeId === employee.id)}} type={type} employeePage />)}</div>
   if (type !== 'activities') return <ConsolidatedReport data={data} type={type} />
   return <div id="attendance-report" className="report-scroll space-y-5">{data.employees.length === 0 && <p>No employees match these filters.</p>}{data.employees.map(employee => {
     const records = data.records.filter(r => r.employeeId === employee.id), summary = summarize(records)
@@ -133,7 +134,7 @@ export function ReportPages({ data, type, printAll = false }: { data: Attendance
   })}</div>
 }
 
-function ConsolidatedReport({ data, type }: { data: AttendanceReport; type: ReportType }) {
+function ConsolidatedReport({ data, type, employeePage = false }: { data: AttendanceReport; type: ReportType; employeePage?: boolean }) {
   const summary = type === 'summary'
   const totals = { present: 0, absent: 0, leave: 0, regular: 0, overtime: 0, late: 0, undertime: 0, activities: 0 }
   const rows: React.ReactNode[][] = []
@@ -154,11 +155,12 @@ function ConsolidatedReport({ data, type }: { data: AttendanceReport; type: Repo
   const headings = summary ? ['Employee', 'Present days', 'Absent days', 'Leave days', 'Regular hrs', 'Recorded OT hrs', 'Late min', 'UT min', 'Logs'] : ['Employee', 'Shift date', 'In / Out', 'Regular hrs', 'Recorded OT hrs', 'Late min', 'UT min', 'Logs', 'Status']
   const perPage = summary ? 20 : 18
   const pages = Array.from({ length: Math.max(1, Math.ceil(rows.length / perPage)) }, (_, index) => rows.slice(index * perPage, (index + 1) * perPage))
-  return <div id="attendance-report" className="report-scroll space-y-5">
+  return <div id={employeePage ? undefined : "attendance-report"} className={employeePage ? "employee-report space-y-5" : "report-scroll space-y-5"}>
     {pages.map((page, pageIndex) => <section key={pageIndex} className="report-page letter-report flex flex-col">
       <div className="mb-5 border-b-2 border-[#162d54] pb-4">
         <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{data.companyName}</p>
         <h2 className="mt-1 text-xl font-semibold">{reportTypes[type]}</h2>
+        {employeePage && <p className="mt-2 text-sm font-semibold">{data.employees[0].lastName}, {data.employees[0].firstName} / {data.employees[0].employeeNo}</p>}
         <div className="mt-2 flex justify-between gap-4 text-[10px] text-slate-500"><p>Period: {periodLabel(data)} / Philippine time</p><p>{data.employees.length} employees</p></div>
         <p className="mt-1 text-[9px] text-slate-400">Generated {new Date(data.generatedAt).toLocaleString('en-PH', { timeZone: 'Asia/Manila' })}</p>
       </div>
