@@ -84,7 +84,7 @@ export default auth(async (req) => {
   const hasPortalSession = req.cookies.get('portal_session')?.value === '1'
 
   const publicPaths = ['/login', '/register', '/forgot-password', '/reset-password', '/portal/login', '/admin/login', '/download', '/api/auth', '/api/companies', '/quotation', '/api/quotation', '/apply', '/api/public', '/desktop', '/office-kiosk', '/api/desktop-app/download']
-  const isPublic = logicalPath === '/' || publicPaths.some((p) => logicalPath.startsWith(p))
+  const isPublic = logicalPath === '/' || logicalPath === '/global' || logicalPath === '/global/' || publicPaths.some((p) => logicalPath.startsWith(p))
   const isPortal = logicalPath.startsWith('/portal')
 
   if (logicalPath === '/login' && isEmployee) {
