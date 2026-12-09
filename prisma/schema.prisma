@@ -4,8 +4,8 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  url       = env("GLOBAL_DATABASE_URL")
+  directUrl = env("GLOBAL_DIRECT_URL")
 }
 
 // ─────────────────────────────────────────────
@@ -3491,4 +3491,25 @@ model OfflineAttendanceEvent {
   receivedAt DateTime @default(now())
   @@index([companyId, employeeId])
   @@map("offline_attendance_events")
+}
+
+model CompanyCustomRole {
+  id String @id
+  companyId String
+  name String
+  baseRole String
+  permissions Json @default("[]")
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+  @@unique([companyId, name])
+  @@map("company_custom_roles")
+}
+model UserCustomRole {
+  companyId String
+  userId String
+  customRoleId String
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+  @@id([companyId, userId])
+  @@map("user_custom_roles")
 }

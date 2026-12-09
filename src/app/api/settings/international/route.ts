@@ -47,11 +47,13 @@ export async function PUT(req: NextRequest) {
       { error: parsed.error.issues[0].message },
       { status: 422 },
     );
-  await prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const current = await tx.company.findUniqueOrThrow({
       where: { id: ctx.companyId },
       select: { globalPilotProfile: true },
     });
+    const previous = regionalProfileSchema.safeParse(current.globalPilotProfile);
+    if (previous.success && previous.data.country !== parsed.data.country) return false;
     await tx.company.update({
       where: { id: ctx.companyId },
       data: { globalPilotProfile: parsed.data },
@@ -69,6 +71,8 @@ export async function PUT(req: NextRequest) {
           : {}),
       },
     });
+    return true;
   });
+  if (!outcome) return NextResponse.json({ error: "Create a separate legal-employer workspace to change the employment country." }, { status: 409 });
   return NextResponse.json({ profile: parsed.data });
 }

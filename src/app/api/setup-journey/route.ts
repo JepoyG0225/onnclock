@@ -1,3 +1,4 @@
+import { isGlobalRouteAvailable } from '@/lib/global/access'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -13,7 +14,7 @@ async function context() {
   const permissions = await getEffectivePermissions(ctx.role, ctx.companyId, ctx.userId)
   if (ctx.role === 'EMPLOYEE' || !permissions.includes('settings:read')) return { error: NextResponse.json({ error: 'Access denied' }, { status: 403 }) }
   const pro = await getHrisProAccess(ctx.companyId)
-  const steps = SETUP_STEPS.filter(s => permissions.includes(s.permission) && canAccessPath(s.href, permissions) && (!s.pro || pro.entitled))
+  const steps = SETUP_STEPS.filter(s => isGlobalRouteAvailable(s.href) && permissions.includes(s.permission) && canAccessPath(s.href, permissions) && (!s.pro || pro.entitled))
   return { ctx, permissions, steps }
 }
 export async function GET() {

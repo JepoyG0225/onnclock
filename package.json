@@ -9,7 +9,10 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "deploy": "node scripts/global-deploy-guard.cjs",
-    "test:permissions": "node --test tests/permissions-catalog.test.cjs tests/read-only-permissions.test.cjs tests/role-login.test.cjs"
+    "test:permissions": "node --test tests/permissions-catalog.test.cjs tests/read-only-permissions.test.cjs tests/role-login.test.cjs",
+    "db:validate": "node scripts/global-prisma.cjs validate",
+    "db:status": "node scripts/global-prisma.cjs migrate status",
+    "db:deploy": "node scripts/global-prisma.cjs migrate deploy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.98.0",

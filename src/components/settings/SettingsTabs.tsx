@@ -1,5 +1,6 @@
 'use client'
 
+import { isGlobalRouteAvailable } from '@/lib/global/access'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Building, Globe2, Shield, Mail, Users, Lock, CheckCircle, HardDrive, LineChart, ShieldCheck, CreditCard } from 'lucide-react'
@@ -45,7 +46,7 @@ export function SettingsTabs() {
   // can never disagree.
   const visibleTabs = TABS.filter(tab => {
     const canonical = tab.href.startsWith('/settings?tab=') ? '/settings' : tab.href
-    return canAccessPath(canonical, permissions)
+    return isGlobalRouteAvailable(tab.href) && canAccessPath(canonical, permissions)
   })
 
   if (visibleTabs.length === 0) return null

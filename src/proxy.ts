@@ -1,3 +1,4 @@
+import { isGlobalRouteAvailable } from '@/lib/global/access'
 import { mutationPermissions } from '@/lib/auth/mutation-permissions'
 import { getEffectivePermissions } from '@/lib/auth/effective-permissions'
 import { verifyDesktopToken } from '@/lib/desktop-token'
@@ -50,6 +51,13 @@ export default auth(async (req) => {
   }
 
   const logicalPath = req.nextUrl.pathname
+  if (!isGlobalRouteAvailable(logicalPath + (req.nextUrl.search || ''))) {
+    if (logicalPath.startsWith('/api/')) return NextResponse.json({
+      error: 'This financial workflow is not available in OnClock Global until country-specific payroll validation is complete.',
+      code: 'GLOBAL_COUNTRY_VALIDATION_REQUIRED',
+    }, { status: 403 });
+    return NextResponse.redirect(buildRedirectUrl('/settings/international'));
+  }
 
   const legacyJourneyTab = req.nextUrl.searchParams.get('tab')
   if (logicalPath === '/recruitment' && (legacyJourneyTab === 'onboarding' || legacyJourneyTab === 'offboarding')) {

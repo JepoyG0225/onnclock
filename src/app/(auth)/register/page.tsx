@@ -1,5 +1,6 @@
 'use client'
 
+import { COUNTRIES, US_STATES, regionalDefaults, type CountryCode } from '@/lib/international/region'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -7,8 +8,8 @@ import { toast } from 'sonner'
 import { Loader2, Building2, User, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle, Globe, ExternalLink } from 'lucide-react'
 
 const PERKS = [
-  '7-day free trial, no credit card required',
-  'Automated payroll with BIR/SSS/PhilHealth',
+  '14-day workspace trial, no credit card required',
+  'HR workspace for US and Netherlands teams',
   'Fingerprint clock-in & GPS geofencing',
 ]
 
@@ -21,6 +22,7 @@ export default function RegisterPage() {
     firstName: '',
     lastName: '',
   })
+  const [region, setRegion] = useState(regionalDefaults("US"))
   const [showPw,      setShowPw]      = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [loading,     setLoading]     = useState(false)
@@ -49,6 +51,7 @@ export default function RegisterPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: formData.companyName,
+          region,
           adminEmail: formData.email,
           adminPassword: formData.password,
           firstName: formData.firstName,
@@ -59,7 +62,7 @@ export default function RegisterPage() {
       if (!res.ok) { toast.error(data.error ?? 'Failed to create account'); return }
       const configuredBaseDomain = process.env.NEXT_PUBLIC_PORTAL_BASE_DOMAIN
       const protocol = typeof window !== 'undefined' ? window.location.protocol : 'https:'
-      const host = configuredBaseDomain || (typeof window !== 'undefined' ? window.location.host : 'onclockph.com')
+      const host = configuredBaseDomain || (typeof window !== 'undefined' ? window.location.host : '')
       setSuccess({ portalUrl: `${protocol}//${host}/portal` })
     } catch {
       toast.error('An unexpected error occurred.')
@@ -87,7 +90,7 @@ export default function RegisterPage() {
               <Globe className="w-3.5 h-3.5" />Employee Portal URL
             </p>
             <p className="text-sm font-mono font-semibold text-primary break-all">{success.portalUrl}</p>
-            <p className="text-xs text-[var(--brand-primary)]">Share this link with your employees so they can clock in, view payslips, and request leaves.</p>
+            <p className="text-xs text-[var(--brand-primary)]">Share this link with your employees so they can clock in, manage their HR requests.</p>
             <a
               href={success.portalUrl}
               target="_blank"
@@ -132,6 +135,24 @@ export default function RegisterPage() {
       </div>
 
       <form onSubmit={handleRegister} className="space-y-3.5">
+        <div className="rounded-xl border border-orange-100 bg-orange-50 p-4 space-y-3">
+          <p className="text-sm font-semibold text-[#162d54]">Company employment country</p>
+          <label className="block text-sm">Country
+            <select className={inputCls} value={region.country} onChange={e => setRegion(regionalDefaults(e.target.value as CountryCode))}>
+              {Object.entries(COUNTRIES).map(([code, country]) => <option key={code} value={code}>{country.name}</option>)}
+            </select>
+          </label>
+          {region.country === 'US' && <label className="block text-sm">Primary work state
+            <select required className={inputCls} value={region.subdivision} onChange={e => setRegion({...region, subdivision: e.target.value})}>
+              <option value="">Select state</option>{US_STATES.map(state => <option key={state}>{state}</option>)}
+            </select>
+          </label>}
+          <label className="block text-sm">Company time zone
+            <input required className={inputCls} value={region.timezone} onChange={e => setRegion({...region, timezone: e.target.value})} />
+          </label>
+          <p className="text-xs text-slate-600">Currency: {region.currency}. Confirm the legal employment country. Individual employee work locations are configured separately. Statutory payroll is not yet available.</p>
+        </div>
+
         {/* Company Name */}
         <div className="space-y-1">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Company Name</label>

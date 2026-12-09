@@ -14,28 +14,12 @@ export type CustomRoleRecord = {
 const BASE_ROLE_FALLBACK: AssignableBaseRole = 'HR_MANAGER'
 
 export async function ensureCustomRoleTables() {
-  await prisma.$executeRawUnsafe(`
-    CREATE TABLE IF NOT EXISTS "company_custom_roles" (
-      "id" TEXT PRIMARY KEY,
-      "companyId" TEXT NOT NULL,
-      "name" TEXT NOT NULL,
-      "baseRole" TEXT NOT NULL,
-      "permissions" JSONB NOT NULL DEFAULT '[]'::jsonb,
-      "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
-      "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW(),
-      UNIQUE ("companyId", "name")
-    )
-  `)
-  await prisma.$executeRawUnsafe(`
-    CREATE TABLE IF NOT EXISTS "user_custom_roles" (
-      "companyId" TEXT NOT NULL,
-      "userId" TEXT NOT NULL,
-      "customRoleId" TEXT NOT NULL,
-      "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
-      "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW(),
-      PRIMARY KEY ("companyId", "userId")
-    )
-  `)
+  // Schema changes run through Global migrations, never the restricted app role.
+  const rows = await prisma.$queryRawUnsafe<Array<{ ready: boolean }>>(
+    `SELECT to_regclass('global.company_custom_roles') IS NOT NULL
+      AND to_regclass('global.user_custom_roles') IS NOT NULL AS ready`
+  );
+  if (!rows[0]?.ready) throw new Error('Apply the Global custom-role migration before managing roles.');
 }
 
 function normalizeBaseRole(value: string): AssignableBaseRole {

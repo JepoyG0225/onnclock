@@ -73,3 +73,6 @@ tmp/payslip-design-qa/
 .test-*.log
 
 /.claude/settings.local.json
+
+# Local Global QA artifacts and temporary provisioning scripts
+/tmp-global-*

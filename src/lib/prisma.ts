@@ -1,10 +1,14 @@
+import { globalDatabaseUrl } from '@/lib/global/database'
 import { PrismaClient } from '@prisma/client'
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-const baseDbUrl = process.env.DATABASE_URL
+// Never inherit DATABASE_URL from the Philippine deployment in this Global copy.
+// A non-routable local placeholder allows static builds; runtime requests need
+// the dedicated Global environment configured before any data can be used.
+const baseDbUrl = globalDatabaseUrl(process.env.GLOBAL_DATABASE_URL)
 const envConnectionLimit = process.env.PRISMA_CONNECTION_LIMIT
 const envPoolTimeout = process.env.PRISMA_POOL_TIMEOUT
 

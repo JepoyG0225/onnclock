@@ -1,5 +1,6 @@
 "use client";
 
+import { isGlobalRouteAvailable } from "@/lib/global/access";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -394,12 +395,12 @@ export function AppSidebar({
       .map((item) => {
         if (item.children && item.children.length > 0) {
           const allowedChildren = item.children.filter((c) =>
-            canAccessPath(c.href, permissions),
+            isGlobalRouteAvailable(c.href) && canAccessPath(c.href, permissions),
           );
           if (allowedChildren.length === 0) return null;
           return { ...item, children: allowedChildren };
         }
-        return canAccessPath(item.href, permissions) ? item : null;
+        return isGlobalRouteAvailable(item.href) && canAccessPath(item.href, permissions) ? item : null;
       })
       .filter((item): item is NavItem => item !== null);
   }

@@ -1,32 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { hash } from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
-import { DEFAULT_LEAVE_TYPES, PH_HOLIDAYS_2025, PH_HOLIDAYS_2026 } from '@/lib/constants'
+import { z } from 'zod'
+import { regionalProfileSchema } from '@/lib/international/region'
+
+const registrationSchema = z.object({
+ name: z.string().trim().min(1).max(200),
+ adminEmail: z.string().trim().toLowerCase().email(),
+ adminPassword: z.string().min(8).max(128),
+ firstName: z.string().trim().min(1).max(100),
+ lastName: z.string().trim().min(1).max(100),
+ region: regionalProfileSchema,
+}).strict()
 
 export async function POST(req: NextRequest) {
   try {
-    if (process.env.DATABASE_URL) {
-      try {
-        const dbHost = new URL(process.env.DATABASE_URL).host
-        console.log('[companies] DATABASE_URL host:', dbHost)
-      } catch {
-        console.log('[companies] DATABASE_URL present but not a valid URL')
-      }
-    } else {
-      console.log('[companies] DATABASE_URL is missing')
-    }
-
-    const { name, adminEmail: rawEmail, adminPassword, firstName, lastName } = await req.json()
-
-    // Normalise email the same way auth.ts does so login always matches
-    const adminEmail = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : rawEmail
-
-    if (!name || !adminEmail || !adminPassword) {
-      return NextResponse.json(
-        { error: 'Company name, email, and password are required' },
-        { status: 400 },
-      )
-    }
+    const parsed = registrationSchema.safeParse(await req.json().catch(() => null))
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 422 })
+    const { name, adminEmail, adminPassword, firstName, lastName, region } = parsed.data
 
     const existing = await prisma.user.findUnique({ where: { email: adminEmail } })
     if (existing) {
@@ -56,6 +47,9 @@ export async function POST(req: NextRequest) {
           name,
           email: adminEmail,
           portalSubdomain: null,
+          timezone: region.timezone,
+          payrollCurrency: region.currency,
+          globalPilotProfile: region,
           portalUrl: `${protocol}://${baseDomain}/portal`,
         },
       })
@@ -64,42 +58,7 @@ export async function POST(req: NextRequest) {
         data: { userId: user.id, companyId: company.id, role: 'COMPANY_ADMIN' },
       })
 
-      await tx.contributionConfig.create({
-        data: { companyId: company.id, updatedAt: new Date() },
-      })
-
-      await tx.deMinimisConfig.create({
-        data: { companyId: company.id, updatedAt: new Date() },
-      })
-
-      await tx.leaveType.createMany({
-        data: DEFAULT_LEAVE_TYPES.map((lt) => ({ ...lt, companyId: company.id })),
-      })
-
-      const allHolidays = [...PH_HOLIDAYS_2025, ...PH_HOLIDAYS_2026]
-      await tx.holiday.createMany({
-        data: allHolidays.map((h) => ({
-          companyId: company.id,
-          name: h.name,
-          date: new Date(h.date),
-          type: h.type,
-          isRecurring: true,
-        })),
-      })
-
-      await tx.workSchedule.create({
-        data: {
-          companyId: company.id,
-          name: 'Standard (8am-5pm)',
-          scheduleType: 'FIXED',
-          workDays: [1, 2, 3, 4, 5],
-          timeIn: '08:00',
-          timeOut: '17:00',
-          breakMinutes: 60,
-          workHoursPerDay: 8,
-          workDaysPerWeek: 5,
-        },
-      })
+      // Global policies and holidays are configured explicitly; never seed Philippine law.
 
       const trialEndsAt = new Date()
       trialEndsAt.setDate(trialEndsAt.getDate() + 14)
@@ -110,7 +69,7 @@ export async function POST(req: NextRequest) {
           plan: 'TRIAL',
           status: 'TRIAL',
           trialEndsAt,
-          pricePerSeat: 50,
+          pricePerSeat: 0,
           seatCount: 0,
           updatedAt: new Date(),
         },
@@ -118,18 +77,6 @@ export async function POST(req: NextRequest) {
 
       return company
     })
-
-    // Verify the UserCompany link was actually committed (guards against PgBouncer partial commits)
-    const link = await prisma.userCompany.findFirst({
-      where: { companyId: company.id },
-      select: { id: true },
-    })
-    if (!link) {
-      // Partial commit detected — clean up orphaned records
-      await prisma.company.delete({ where: { id: company.id } }).catch(() => null)
-      await prisma.user.deleteMany({ where: { email: adminEmail } }).catch(() => null)
-      return NextResponse.json({ error: 'Registration failed. Please try again.' }, { status: 500 })
-    }
 
     return NextResponse.json({ company }, { status: 201 })
   } catch (error) {
