@@ -52,7 +52,7 @@ export default function FeatureShowcase() {
             const depth = (index - active + features.length) % features.length
             return <div key={item.screen} className={styles.card} aria-hidden={index !== active} style={{ zIndex: features.length - depth, transform: `translateY(${-depth * 16}px) scale(${1 - depth * .045}) rotate(${depth === 0 ? 0 : depth % 2 ? -1.5 : 1.5}deg)`, opacity: depth > 2 ? .4 : 1 }}>
               <div className={styles.browser}><i/><i/><i/><span>onclock / workspace</span><b>{item.image === 'payroll' ? 'PH EDITION' : 'GLOBAL'}</b></div>
-              <div className={styles.capture}><Image src={`/images/global/features/${item.image}.webp`} alt={`${item.screen} in the actual OnClock ${item.image === 'payroll' ? 'Philippine' : 'Global'} app with demo records`} fill sizes="(max-width: 800px) 95vw, 60vw"/></div>
+              <div className={styles.capture}><Image src={`/images/global/features/${item.image}${item.image === 'payroll' ? '' : '-v2'}.webp`} alt={`${item.screen} in the actual OnClock ${item.image === 'payroll' ? 'Philippine' : 'Global'} app with demo records`} fill sizes="(max-width: 800px) 95vw, 60vw"/></div>
               <div className={styles.caption}><span>0{index + 1} / {item.image === 'payroll' ? 'PHILIPPINE EDITION' : 'GLOBAL WORKSPACE'}</span><span>Actual app / Demo data</span></div>
             </div>
           })}
