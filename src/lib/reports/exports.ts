@@ -13,8 +13,10 @@ export async function buildReportCsv(
   p: Preset,
   now = new Date(),
 ) {
+  if (!presetSchema.safeParse(p).success) throw new Error("Unsupported Global report.");
   if(p.report === "analytics")throw new Error("HR Analytics does not support CSV summary exports.");
-  const { year, month } = periodFor(p, now),
+  const company = await prisma.company.findUniqueOrThrow({ where: { id: companyId }, select: { timezone: true } });
+  const { year, month } = periodFor(p, now, company.timezone),
     start = new Date(Date.UTC(year, month - 1, 1)),
     end = new Date(Date.UTC(year, month, 1));
   let rows: unknown[][] = [];
@@ -133,7 +135,8 @@ export async function scheduledReportExports() {
       member.userId,
     );
     if (!grants.includes(reportPermission[p.report])) continue;
-    const key = `report-export:${preset.id}:${dueKey(p.schedule, new Date())}`;
+    const company = await prisma.company.findUniqueOrThrow({ where: { id: preset.companyId }, select: { timezone: true } });
+    const key = `report-export:${preset.id}:${dueKey(p.schedule, new Date(), company.timezone)}`;
     if (
       await prisma.hrOperation.findUnique({
         where: { requestKey: key },

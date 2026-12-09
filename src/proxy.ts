@@ -56,7 +56,7 @@ export default auth(async (req) => {
       error: 'This financial workflow is not available in OnClock Global until country-specific payroll validation is complete.',
       code: 'GLOBAL_COUNTRY_VALIDATION_REQUIRED',
     }, { status: 403 });
-    return NextResponse.redirect(buildRedirectUrl('/settings/international'));
+    return NextResponse.redirect(buildRedirectUrl(logicalPath.startsWith('/portal') ? '/portal' : '/settings/international'));
   }
 
   const legacyJourneyTab = req.nextUrl.searchParams.get('tab')

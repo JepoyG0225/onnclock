@@ -21,3 +21,8 @@ output/pdf/
 tmp/pdfs/
 
 tmp/payslip-design-qa/
+
+# Global preview excludes local credentials and QA artifacts
+.env*
+tmp-global-*
+prisma/ph-migrations-reference/

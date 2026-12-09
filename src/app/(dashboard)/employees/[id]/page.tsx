@@ -1,3 +1,4 @@
+import { EmployeeJurisdiction } from '@/components/employees/EmployeeJurisdiction'
 import { notFound } from 'next/navigation'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -85,6 +86,7 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
   })
 
   return (
+    <>
     <EmployeeProfileReferenceLayout
       employee={{
         id: employee.id, employeeNo: employee.employeeNo ?? '', firstName: employee.firstName,
@@ -124,5 +126,7 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
       positions={positions}
       performanceRatings={employee.performanceReviewsAsReviewee.slice().reverse().map(item => Number(item.overallRating))}
     />
+    <EmployeeJurisdiction employeeId={id} />
+    </>
   )
 }

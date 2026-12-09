@@ -87,7 +87,7 @@ test('personal requests and submissions reach ownership checks without admin per
  for(const [path,method] of [['leaves','POST'],['loans','POST'],['cash-advance','POST'],['expenses','POST'],['expenses/e','PATCH'],['expenses/e/receipt','POST'],['budget-requisitions','POST'],['time-corrections','POST'],['time-corrections/c','DELETE'],['performance-reviews/r','PATCH'],['tasks/t/checklist','PATCH'],['tasks/t/comments','POST'],['attendance/clock-in','POST'],['attendance/activities','POST'],['learning/courses/c/player','POST']]){
   const url=new URL('https://onclockph.com/api/'+path);url.clone=()=>new URL(url)
   const r=await proxy({auth:{user:{id:'u',companyId:'c',role:'EMPLOYEE'}},nextUrl:url,headers:new Headers({host:'onclockph.com'}),cookies:{get:()=>undefined},method})
-  assert.equal(r.status,200,path)
+  assert.equal(r.status,['loans','cash-advance'].includes(path) ? 403 : 200,path)
  }
 })
 test('employees with legacy read permissions can work only on their assigned/authored tasks',async()=>{

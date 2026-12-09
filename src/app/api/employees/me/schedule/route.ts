@@ -9,9 +9,9 @@ import { resolvePortalEmployeeId } from '@/lib/portal-employee'
 export async function GET(req: NextRequest){
  const {ctx,error}=await requireAuth(undefined,req);if(error)return error
  const id=await resolvePortalEmployeeId(ctx)
- const employee=id?await prisma.employee.findFirst({where:{id,companyId:ctx.companyId,isActive:true},include:{workSchedule:true}}):null
+ const employee=id?await prisma.employee.findFirst({where:{id,companyId:ctx.companyId,isActive:true},include:{workSchedule:true,company:{select:{timezone:true}}}}):null
  if(!employee)return NextResponse.json({error:'Employee not found.'},{status:404})
- let zone=timezone(employee.workSchedule?.timezone)
+ let zone=timezone(employee.workSchedule?.timezone ?? employee.company.timezone)
  const week=req.nextUrl?.searchParams.get('week')
  let start=week!==undefined&&week!==null?parseScheduleWeek(week):zonedDate(new Date(),zone)
  if(!start)return NextResponse.json({error:'Choose a valid week (YYYY-MM-DD).'}, {status:400})
@@ -27,6 +27,6 @@ export async function GET(req: NextRequest){
  const days=scheduleDays(start,assignments,employee.workSchedule,count)
  const leaves=week!==undefined&&week!==null?await prisma.leaveRequest.findMany({where:{employeeId:employee.id,status:'APPROVED',startDate:{lte:end},endDate:{gte:start}},select:{startDate:true,endDate:true,isHalfDay:true,halfDayPeriod:true,leaveType:{select:{name:true}}}}):[]
  const weeklyDays=days.map(day=>({...day,leaves:leaves.filter(leave=>leave.startDate.toISOString().slice(0,10)<=day.date&&leave.endDate.toISOString().slice(0,10)>=day.date).map(leave=>({name:leave.leaveType.name,period:leave.isHalfDay?(leave.halfDayPeriod??'AM'):'FULL'}))}))
- return NextResponse.json({enabled:false,readOnly:true,days:weeklyDays,today:zonedDate(new Date(),zone).toISOString().slice(0,10)},{headers:{'Cache-Control':'private, no-store'}})
+ return NextResponse.json({enabled:false,readOnly:true,days:weeklyDays,timezone:zone,today:zonedDate(new Date(),zone).toISOString().slice(0,10)},{headers:{'Cache-Control':'private, no-store'}})
 }
 export async function PATCH(){const a=await requireAuth();if(a.error)return a.error;return NextResponse.json({error:'Only administrators can change assigned schedules.'},{status:410})}

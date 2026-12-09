@@ -47,7 +47,7 @@ test('invalid registrations never write records',async()=>{
 });
 test('Global financial route guard handles descendants and query strings',()=>{
  const {isGlobalRouteAvailable}=loader()('src/lib/global/access.ts');
- for(const path of ['/api/payroll/run/compute','/payroll?stage=inputs','/api/paymongo/webhook','/api/holidays/sync-google/cron'])assert.equal(isGlobalRouteAvailable(path),false);
+ for(const path of ['/api/payroll/run/compute','/payroll?stage=inputs','/api/paymongo/webhook','/api/holidays/sync-google/cron','/portal/payslips','/portal/loans','/api/loans/abc','/api/cash-advance','/api/tax-annualization'])assert.equal(isGlobalRouteAvailable(path),false);
  for(const path of ['/employees','/settings/international','/api/companies','/timesheets'])assert.equal(isGlobalRouteAvailable(path),true);
 });
 

@@ -1,6 +1,7 @@
 import type { Permission } from '@/lib/auth/permissions'
 export type SetupStep = { id: string; module: string; title: string; description: string; href: string; permission: Permission; automatic: string | null; pro: boolean }
 export const SETUP_STEPS: SetupStep[] = [
+  { id: 'employee-jurisdictions', module: 'Employees', title: 'Review employee work and residence locations', description: 'Open each employee profile and add effective-dated country, state, locality and time-zone records.', href: '/employees', permission: 'employees:write', automatic: null, pro: false },
   { id: 'international-pilot', module: 'Company & access', title: 'Review company country and region', description: 'Confirm US or Netherlands regional preferences. Review employee work and residence jurisdictions separately before payroll.', href: '/settings/international', permission: 'settings:read', automatic: null, pro: false },
   {
     "id": "company",

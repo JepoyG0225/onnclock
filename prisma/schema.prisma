@@ -349,6 +349,7 @@ enum DemoStatus {
 }
 
 model Company {
+  jurisdictionRecords EmployeeJurisdiction[]
   globalPilotProfile Json?
   setupJourney Json?
   hrOperations HrOperation[]
@@ -406,7 +407,7 @@ model Company {
   geofenceLng                      Float?
   geofenceRadiusMeters             Int?
   defaultBreakMinutes              Int                    @default(60)
-  timezone                         String                 @default("Asia/Manila")
+  timezone                         String                 @default("UTC")
   payrollCurrency                  String                 @default("PHP")
   // Payroll disbursement wallet (funded via QR Ph top-up)
   disbursementBalance              Decimal                @default(0) @db.Decimal(14, 2)
@@ -625,6 +626,7 @@ model PayGrade {
 // ─────────────────────────────────────────────
 
 model Employee {
+  jurisdictionRecords EmployeeJurisdiction[]
   id         String  @id @default(cuid())
   companyId  String
   employeeNo String
@@ -638,7 +640,7 @@ model Employee {
   birthDate   DateTime    @db.Date
   birthPlace  String?
   civilStatus CivilStatus @default(SINGLE)
-  nationality String      @default("Filipino")
+  nationality String      @default("")
   religion    String?
 
   personalEmail String?
@@ -689,10 +691,10 @@ model Employee {
   selfieExempt        Boolean @default(false)
 
   // Per-employee mandatory deduction toggles
-  sssEnabled                Boolean @default(true)
-  philhealthEnabled         Boolean @default(true)
-  pagibigEnabled            Boolean @default(true)
-  withholdingTaxEnabled     Boolean @default(true)
+  sssEnabled                Boolean @default(false)
+  philhealthEnabled         Boolean @default(false)
+  pagibigEnabled            Boolean @default(false)
+  withholdingTaxEnabled     Boolean @default(false)
   // When TRUE, this individual employee receives ZERO holiday pay even if
   // the company calendar marks the date as a holiday. Overrides the
   // engine's default Art. 94 behaviour on a per-employee basis — useful
@@ -804,7 +806,7 @@ model EmployeeDocument {
 // ─────────────────────────────────────────────
 
 model WorkSchedule {
-  timezone String @default("Asia/Manila")
+  timezone String @default("UTC")
   attendanceLocation     Json?
   id                     String           @id @default(cuid())
   companyId              String
@@ -3512,4 +3514,19 @@ model UserCustomRole {
   updatedAt DateTime @default(now()) @db.Timestamp(6)
   @@id([companyId, userId])
   @@map("user_custom_roles")
+}
+
+model EmployeeJurisdiction {
+  id String @id
+  employeeId String
+  companyId String
+  effectiveFrom DateTime @db.Date
+  profile Json
+  createdBy String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@unique([employeeId, effectiveFrom])
+  @@index([companyId, employeeId, effectiveFrom])
+  @@map("employee_jurisdictions")
 }

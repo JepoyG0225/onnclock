@@ -1,5 +1,7 @@
 'use client'
 
+import { isGlobalRouteAvailable } from '@/lib/global/access'
+
 import { NotificationSoundControl } from '@/components/NotificationSoundControl'
 import { usePortalNotifications } from './usePortalNotifications'
 import Link from 'next/link'
@@ -56,7 +58,7 @@ export function PortalSidebar({
 }: PortalSidebarProps) {
   const pathname = usePathname()
   const NAV_TABS = ALL_NAV_TABS.filter(t =>
-    (!t.pro || showDisciplinary) && (!t.budgetReq || showBudgetReq) && (!t.tasks || showTasks)
+    isGlobalRouteAvailable(t.href) && (!t.pro || showDisciplinary) && (!t.budgetReq || showBudgetReq) && (!t.tasks || showTasks)
   )
   const { items: notifs, busy, error, markAsRead, markAllAsRead: handleClearAll } = usePortalNotifications()
   const [showNotif, setShowNotif] = useState(false)

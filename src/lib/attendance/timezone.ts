@@ -1,7 +1,7 @@
 import { z } from 'zod'
-export const DEFAULT_TIMEZONE='Asia/Manila'
+export const DEFAULT_TIMEZONE='UTC'
 export function validTimezone(value:string){try{new Intl.DateTimeFormat('en',{timeZone:value}).format();return true}catch{return false}}
-export const scheduleTimezoneSchema=z.string().max(100).refine(validTimezone,'Choose a valid timezone.').default(DEFAULT_TIMEZONE)
+export const scheduleTimezoneSchema=z.string().max(100).refine(validTimezone,'Choose a valid timezone.')
 export function timezone(value?:string|null){return value&&validTimezone(value)?value:DEFAULT_TIMEZONE}
 export function zonedParts(at:Date,zone=DEFAULT_TIMEZONE){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone(zone),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(at);const get=(key:string)=>parts.find(p=>p.type===key)!.value;return {date:`${get('year')}-${get('month')}-${get('day')}`,time:`${get('hour')}:${get('minute')}`,minutes:Number(get('hour'))*60+Number(get('minute'))}}
 export function zonedDate(at=new Date(),zone=DEFAULT_TIMEZONE){return new Date(zonedParts(at,zone).date+'T00:00:00Z')}

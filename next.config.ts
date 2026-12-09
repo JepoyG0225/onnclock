@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-process.env.TZ = process.env.TZ || 'Asia/Manila'
+process.env.TZ = process.env.TZ || 'UTC'
 
 const nextConfig: NextConfig = {
   compress: true,

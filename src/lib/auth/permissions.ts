@@ -305,7 +305,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
     group: 'People',
     pages: [
       { key: 'employees',          label: 'Employees & document console (view files / completeness)',            permission: 'employees:read', paths: ["/employees", "/employee-files"] },
-      { key: 'emp_write',          label: 'Add / Edit Employee',      permission: 'employees:write' },
+      { key: 'emp_write',          label: 'Add / Edit Employee & Work Jurisdictions',      permission: 'employees:write' },
       { key: 'employee_compensation', label: 'Edit Compensation & Pay Exclusions (OT / ND / Holiday)', permission: 'employees:write' },
       { key: 'emp_delete',         label: 'Delete Employee',          permission: 'employees:delete' },
       { key: 'organization',       label: 'Organization',             permission: 'departments:write', paths: ["/organization", "/departments", "/positions"] },

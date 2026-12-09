@@ -74,3 +74,23 @@ Global Prisma uses GLOBAL_DATABASE_URL and GLOBAL_DIRECT_URL exclusively. Standa
 Use npm run db:validate, db:status or db:deploy for Global schema operations; the wrapper requires an explicit global schema in both connection URLs. Runtime schema-changing endpoints are disabled.
 
 Browser verification: US and NL credential sign-in, country settings load, desktop and 390px mobile screenshots passed. Fixed sidebar spacing during mobile hydration. 48 focused tests passed; TypeScript passed. The webpack production build passed before the last database-isolation hardening changes; a full production release has not been performed.
+
+## December 9 continuation: isolated HR preview
+- Created dedicated Vercel project `onclock-global` (prj_urJWAncYzO0QYIsKwgvfSySrfSSt). Vercel Authentication protects preview URLs. No production credentials or custom domain are configured.
+- Preview uses the restricted Global runtime database role and a separate signing secret. No privileged migration URL is uploaded: the hosted direct URL uses the restricted runtime role too.
+- `npm run deploy` verifies the project and explicitly deploys to preview. Global is not connected to the PH project's Git deployment flow.
+- Added append-only employee work/residence jurisdiction history with effective dates, US state/locality fields, IANA time zones, reason, audit events and tenant/department-scoped read/write permissions. History appears on employee profiles and the setup checklist.
+- Applied migrations 20261209020000 and 20261209030000 only in global. 121 tables; runtime role still has zero access to PH public tables.
+- Removed PH government IDs/contribution switches from Global employee forms/portal and government reports from Reports Center. Disabled PH reports, loans/advances, tax annualization and inherited cron endpoints until replacements are ready.
+- New Global schedules require explicit time-zone selection; company time zone is used when resolving unscheduled employee dates. Neutral DB defaults no longer infer Filipino nationality or enable PH contributions.
+- Browser checks passed for US and NL employee creation, jurisdiction writes/reads, cross-tenant denial and 390px layout. 29 permission tests, 22 Global/setup tests, 8 schedule/DST tests passed; TypeScript passed before latest small follow-up edits.
+
+### Remaining launch blockers (not completed)
+- Validated statutory payroll engines for US federal, all 50 states + DC/localities, and Netherlands; 2026/2027 versioning, official examples, YTD imports, employer registrations, filing/remittance and country payslips.
+- Biweekly employee pay frequency storage and calculation support (company regional settings currently describe it, but inherited employee enum lacks it).
+- Complete country/locale audit: attendance fallbacks, daily report labels, leave accrual/holiday rules, expense currencies, employee import and recruitment conversion.
+- Dedicated private document/photo storage access and email delivery configuration. Neither is configured on preview; do not onboard real employee documents there.
+- Global subscription pricing/billing, production environment, privacy/retention policies and country payroll specialist validation.
+- Netherlands translation. English UI remains the available preview language.
+
+Sources rechecked December 9, 2026: IRS Publication 15 (https://www.irs.gov/publications/p15), DOL state payday requirements (https://www.dol.gov/agencies/whd/state/payday), Dutch payroll employer registration (https://business.gov.nl/regulations/payroll-tax/) and payslip requirements (https://business.gov.nl/regulations/payslip/). These sources inform implementation requirements; checking them is not a completed statutory validation.

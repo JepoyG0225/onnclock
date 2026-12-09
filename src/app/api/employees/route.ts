@@ -16,7 +16,7 @@ const createEmployeeSchema = z.object({
   birthDate: z.string(),
   birthPlace: z.string().optional(),
   civilStatus: z.enum(['SINGLE', 'MARRIED', 'WIDOWED', 'LEGALLY_SEPARATED']).default('SINGLE'),
-  nationality: z.string().default('Filipino'),
+  nationality: z.string().default(''),
   religion: z.string().optional(),
   personalEmail: z.string().email().optional().or(z.literal('')),
   workEmail: z.string().email().optional().or(z.literal('')),
@@ -224,6 +224,7 @@ export async function POST(req: NextRequest) {
       data: {
         companyId: ctx.companyId,
         ...employeeData,
+        sssEnabled: false, philhealthEnabled: false, pagibigEnabled: false, withholdingTaxEnabled: false,
         workScheduleId: employeeData.workScheduleId ?? null,
         birthDate: new Date(employeeData.birthDate),
         hireDate: new Date(employeeData.hireDate),

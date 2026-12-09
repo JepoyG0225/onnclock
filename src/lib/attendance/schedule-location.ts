@@ -14,7 +14,7 @@ export function manilaMinutes(now: Date) {
   return Number(parts.find(p => p.type === 'hour')?.value) * 60 + Number(parts.find(p => p.type === 'minute')?.value)
 }
 
-export function chooseAssignment<T extends { timeIn: string | null; date?: Date; schedule: { timeIn: string | null; timezone?: string } | null }>(assignments: T[], actual: Date | null, fallbackZone = 'Asia/Manila'): T | undefined {
+export function chooseAssignment<T extends { timeIn: string | null; date?: Date; schedule: { timeIn: string | null; timezone?: string } | null }>(assignments: T[], actual: Date | null, fallbackZone = 'UTC'): T | undefined {
   if (!actual) return assignments[0]
   const now = manilaMinutes(actual)
   return [...assignments].sort((a, b) => {
@@ -33,7 +33,7 @@ export async function resolveAttendanceLocation(companyId: string, employeeId: s
   const employee = await prisma.employee.findFirstOrThrow({
     where: { id: employeeId, companyId }, include: { workSchedule: true, company: true },
   })
-  const fallbackZone=timezone(employee.workSchedule?.timezone)
+  const fallbackZone=timezone(employee.workSchedule?.timezone ?? employee.company.timezone)
   let day = date ?? zonedDate(actual,fallbackZone)
   const nearby=await prisma.employeeShiftAssignment.findMany({where:{companyId,employeeId,date:date?date:{gte:new Date(day.getTime()-2*86400000),lte:new Date(day.getTime()+2*86400000)},isRestDay:false},include:{schedule:true},orderBy:{id:'asc'}})
   const candidates=nearby.filter(a=>{

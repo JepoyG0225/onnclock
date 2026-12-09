@@ -74,6 +74,7 @@ export function formatRegionalDate(
 }
 export const PILOT_READINESS = [
   { title: "Regional profile and format preview", ready: true },
+  { title: "Dated employee work and residence records", ready: true },
   { title: "Dutch interface translation", ready: false },
   { title: "Attendance, leave and report time-zone audit", ready: false },
   { title: "Local employment and statutory payroll validation", ready: false },

@@ -32,7 +32,7 @@ const employeeSchema = z.object({
   birthDate: z.string().min(1, 'Required'),
   birthPlace: z.string().optional(),
   civilStatus: z.enum(['SINGLE', 'MARRIED', 'WIDOWED', 'LEGALLY_SEPARATED']).optional().default('SINGLE'),
-  nationality: z.string().optional().default('Filipino'),
+  nationality: z.string().optional().default(''),
   religion: z.string().optional(),
   personalEmail: z.string().email().optional().or(z.literal('')),
   workEmail: z.string().email().optional().or(z.literal('')),
@@ -74,10 +74,10 @@ const employeeSchema = z.object({
   fingerprintExempt: z.boolean().default(false),
   geofenceExempt: z.boolean().default(false),
   selfieExempt: z.boolean().default(false),
-  sssEnabled: z.boolean().default(true),
-  philhealthEnabled: z.boolean().default(true),
-  pagibigEnabled: z.boolean().default(true),
-  withholdingTaxEnabled: z.boolean().default(true),
+  sssEnabled: z.boolean().default(false),
+  philhealthEnabled: z.boolean().default(false),
+  pagibigEnabled: z.boolean().default(false),
+  withholdingTaxEnabled: z.boolean().default(false),
   notes: z.string().optional(),
 })
 
@@ -194,7 +194,6 @@ export function EmployeeForm({ departments: initialDepartments, positions: initi
         { value: 'personal', label: 'Personal' },
         { value: 'employment', label: 'Employment' },
         { value: 'compensation', label: 'Compensation' },
-        { value: 'government', label: "Gov't IDs" },
         { value: 'emergency', label: 'Emergency' },
         { value: 'settings', label: 'Settings' },
       ]
@@ -204,7 +203,6 @@ export function EmployeeForm({ departments: initialDepartments, positions: initi
       { value: 'personal', label: 'Personal' },
       { value: 'employment', label: 'Employment' },
       { value: 'compensation', label: 'Compensation' },
-      { value: 'government', label: "Gov't IDs" },
       { value: 'emergency', label: 'Emergency' },
       { value: 'leaves', label: 'Leaves' },
       { value: 'settings', label: 'Settings' },
@@ -397,7 +395,7 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
   const form = useForm<EmployeeFormData, unknown, EmployeeFormInput>({
     resolver: zodResolver(employeeSchema) as never,
     defaultValues: {
-      nationality: 'Filipino',
+      nationality: '',
       civilStatus: 'SINGLE',
       gender: 'MALE',
       employmentStatus: 'PROBATIONARY',
@@ -416,10 +414,10 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
       fingerprintExempt: false,
       geofenceExempt: false,
       selfieExempt: false,
-      sssEnabled: true,
-      philhealthEnabled: true,
-      pagibigEnabled: true,
-      withholdingTaxEnabled: true,
+      sssEnabled: false,
+      philhealthEnabled: false,
+      pagibigEnabled: false,
+      withholdingTaxEnabled: false,
       ...defaultValues,
     },
   })
@@ -678,7 +676,7 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
                 <Input {...register('birthPlace')} placeholder="Manila" />
               </Field>
               <Field label="Nationality">
-                <Input {...register('nationality')} placeholder="Filipino" />
+                <Input {...register('nationality')} placeholder="Nationality (optional)" />
               </Field>
               <Field label="Religion">
                 <Input {...register('religion')} placeholder="Roman Catholic" />
@@ -1007,34 +1005,7 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
             </CardContent>
           </Card>
 
-          {/* Mandatory Deductions */}
-          <Card id="deductions" className="scroll-mt-24">
-            <CardHeader>
-              <CardTitle className="text-base">Mandatory Deductions</CardTitle>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Disable a deduction to exclude it from this employee&apos;s payroll computation.
-              </p>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {([
-                { field: 'sssEnabled', label: 'SSS', desc: 'Social Security System contribution' },
-                { field: 'philhealthEnabled', label: 'PhilHealth', desc: 'Philippine Health Insurance contribution' },
-                { field: 'pagibigEnabled', label: 'Pag-IBIG / HDMF', desc: 'Home Development Mutual Fund contribution' },
-                { field: 'withholdingTaxEnabled', label: 'Withholding Tax', desc: 'BIR income tax withholding' },
-              ] as const).map(({ field, label, desc }) => (
-                <div key={field} className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors ${watch(field) ? 'border-blue-200 bg-blue-50/60' : 'border-slate-200 bg-white'}`}>
-                  <div>
-                    <Label htmlFor={`comp-${field}`} className="cursor-pointer text-sm font-medium text-slate-900">{label}</Label>
-                    <p className="mt-1 text-xs leading-5 text-slate-500">{desc}</p>
-                  </div>
-                  <Switch id={`comp-${field}`} className="mt-0.5 shrink-0"
-                    checked={watch(field)}
-                    onCheckedChange={v => setValue(field, v, { shouldDirty: true })}
-                  />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          <div className="rounded-xl border border-orange-100 bg-orange-50 p-4 text-sm text-slate-600">Country-specific statutory payroll setup is being validated. Philippine contribution settings are not used in Global.</div>
 
           {employeeId ? (
             <Card id="additional-earnings" className="mt-4 scroll-mt-24">
@@ -1164,26 +1135,6 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
         </TabsContent>
 
         {/* GOVERNMENT IDs */}
-        <TabsContent value="government">
-          <Card>
-            <CardHeader><CardTitle className="text-base">Government IDs & Numbers</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Field label="SSS Number">
-                <Input {...register('sssNo')} placeholder="XX-XXXXXXX-X" />
-              </Field>
-              <Field label="TIN Number">
-                <Input {...register('tinNo')} placeholder="XXX-XXX-XXX-XXX" />
-              </Field>
-              <Field label="PhilHealth Number">
-                <Input {...register('philhealthNo')} placeholder="XXXXXXXXXXXX" />
-              </Field>
-              <Field label="Pag-IBIG / HDMF Number">
-                <Input {...register('pagibigNo')} placeholder="XXXX-XXXX-XXXX" />
-              </Field>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
         {/* EMERGENCY CONTACT */}
         <TabsContent value="emergency">
           <Card>

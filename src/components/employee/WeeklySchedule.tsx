@@ -5,7 +5,8 @@ import { AppSpinner } from '@/components/ui/AppSpinner'
 import { ScheduleLocalTime } from './ScheduleLocalTime'
 import { useEffect, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
-import { getManilaDateOnly } from '@/lib/date-manila'
+import { zonedDate } from '@/lib/attendance/timezone'
+const getLocalDateOnly = () => zonedDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone)
 import { scheduleWeekStart } from '@/lib/attendance/schedule-week'
 
 type Day = {
@@ -21,8 +22,8 @@ const time = (value: string) => {
 }
 
 export function WeeklySchedule() {
-  const [week, setWeek] = useState(() => key(scheduleWeekStart(getManilaDateOnly())))
-  const [today, setToday] = useState(() => key(getManilaDateOnly()))
+  const [week, setWeek] = useState(() => key(scheduleWeekStart(getLocalDateOnly())))
+  const [today, setToday] = useState(() => key(getLocalDateOnly()))
   const [days, setDays] = useState<Day[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -33,7 +34,7 @@ export function WeeklySchedule() {
     setLoading(true); setError(''); setDays([])
     fetch(`/api/employees/me/schedule?week=${week}`, { cache: 'no-store', signal: controller.signal })
       .then(async response => { const data = await response.json(); if (!response.ok) throw Error(data.error || 'Unable to load your schedule.'); return data })
-      .then(data => { if (current) { setDays(data.days ?? []); setToday(data.today ?? key(getManilaDateOnly())) } })
+      .then(data => { if (current) { setDays(data.days ?? []); setToday(data.today ?? key(getLocalDateOnly())) } })
       .catch(error => { if (current) setError(error.message || 'Unable to load your schedule.') })
       .finally(() => { if (current) setLoading(false) })
     const reload = () => setRefresh(value => value + 1)
@@ -62,7 +63,7 @@ export function WeeklySchedule() {
         </div>
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <span className="text-slate-500">{loading ? 'Loading your week…' : error ? 'Schedule unavailable' : `${workDays} scheduled ${workDays === 1 ? 'day' : 'days'} · ${restDays} rest ${restDays === 1 ? 'day' : 'days'}`}</span>
-          <button type="button" onClick={() => { setWeek(key(scheduleWeekStart(getManilaDateOnly()))); setRefresh(value => value + 1) }} className="shrink-0 rounded-md px-2 py-1 font-semibold text-blue-600 hover:bg-blue-50">This week</button>
+          <button type="button" onClick={() => { setWeek(key(scheduleWeekStart(getLocalDateOnly()))); setRefresh(value => value + 1) }} className="shrink-0 rounded-md px-2 py-1 font-semibold text-blue-600 hover:bg-blue-50">This week</button>
         </div>
       </div>
       <div aria-busy={loading}>

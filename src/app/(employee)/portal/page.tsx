@@ -1,3 +1,4 @@
+import { isGlobalRouteAvailable } from '@/lib/global/access'
 import { KpiCard } from '@/components/ui/kpi-card'
 import { TodaySchedule } from '@/components/employee/TodaySchedule'
 /**
@@ -218,7 +219,7 @@ export default async function PortalHomePage() {
       <section aria-label="Your overview" className={`grid grid-cols-2 gap-3 ${tasksEnabled ? 'lg:grid-cols-3' : ''}`}>
         {tasksEnabled && <Link href="/portal/tasks" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"><KpiCard label="Open tasks" value={openTasks} icon={<ListChecks />} tone="primary" hint={overdueTasks > 0 ? `${overdueTasks} overdue` : 'View your assigned tasks'} className="h-full hover:border-orange-300" /></Link>}
         <Link href="/portal/leaves" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"><KpiCard label="Pending leave" value={pendingLeaves} icon={<FileText />} tone="accent" hint="Track requests and leave credits" className="h-full hover:border-orange-300" /></Link>
-        <Link href="/portal/payslips" className={`rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tasksEnabled ? 'col-span-2 lg:col-span-1' : ''}`}><KpiCard label="Latest payslip" value={payslip?.payrollRun?.payDate ? new Intl.DateTimeFormat('en-US', { timeZone: MANILA_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' }).format(payslip.payrollRun.payDate) : 'None yet'} icon={<CreditCard />} tone="success" hint="View your earnings and deductions" className="h-full hover:border-orange-300" /></Link>
+        {isGlobalRouteAvailable('/portal/payslips') && <Link href="/portal/payslips" className={`rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tasksEnabled ? 'col-span-2 lg:col-span-1' : ''}`}><KpiCard label="Latest payslip" value={payslip?.payrollRun?.payDate ? new Intl.DateTimeFormat('en-US', { timeZone: MANILA_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' }).format(payslip.payrollRun.payDate) : 'None yet'} icon={<CreditCard />} tone="success" hint="View your earnings and deductions" className="h-full hover:border-orange-300" /></Link>}
       </section>
 
       {/* More actions */}
@@ -232,7 +233,7 @@ export default async function PortalHomePage() {
             { href: '/portal/time-corrections', label: 'Fix a time entry',     icon: ClipboardEdit, tint: 'text-amber-600 bg-amber-50' },
             { href: '/portal/cash-advance',     label: 'Request cash advance', icon: Banknote,      tint: 'text-emerald-600 bg-emerald-50' },
             { href: '/portal/profile',          label: 'My profile',           icon: User,          tint: 'text-slate-600 bg-slate-100' },
-          ].map(item => (
+          ].filter(item => isGlobalRouteAvailable(item.href)).map(item => (
             <Link
               key={item.href}
               href={item.href}

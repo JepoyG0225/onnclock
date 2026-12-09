@@ -123,7 +123,7 @@ type ScheduleForm = {
 }
 
 const DEFAULT_FORM: ScheduleForm = {
-  timezone: 'Asia/Manila',
+  timezone: '',
   name: '',
   scheduleType: 'FIXED',
   requireSelfieOnClockIn: false,
@@ -297,7 +297,7 @@ function ShiftTemplateModal({
 }) {
   const fallbackBreakMinutes = Math.max(0, Number(defaultBreakMinutes ?? 60))
   const [form, setForm] = useState<ShiftTemplateForm>({
-    timezone: initial?.timezone ?? 'Asia/Manila',
+    timezone: initial?.timezone ?? '',
     attendanceLocation: initial?.attendanceLocation ?? { mode: 'COMPANY', locations: [] },
     name: initial?.name ?? '',
     timeIn: initial?.timeIn ?? '08:00',
@@ -315,7 +315,7 @@ function ShiftTemplateModal({
 
   useEffect(() => {
     setForm({
-      timezone: initial?.timezone ?? 'Asia/Manila',
+      timezone: initial?.timezone ?? '',
     attendanceLocation: initial?.attendanceLocation ?? { mode: 'COMPANY', locations: [] },
     name: initial?.name ?? '',
       timeIn: initial?.timeIn ?? '08:00',
@@ -839,8 +839,8 @@ function FlexibleScheduleTab({
                   >
                     <p className="mb-0.5 truncate pr-6 text-[11px] font-medium opacity-70" title={s.name}>{s.name}</p>
                     <p className="text-xs font-semibold leading-snug">{s.timeIn && s.timeOut ? `${fmt12(s.timeIn)} - ${fmt12(s.timeOut)}` : 'Custom hours'}</p>
-                    <p className="mt-1 truncate text-[10px] opacity-70" title={`${s.timezone ?? 'Asia/Manila'} / ${s.breakEnabled ? `${s.breakMinutes}m break` : 'No break'}`}>
-                      {s.timezone ?? 'Asia/Manila'} ? {s.breakEnabled ? `${s.breakMinutes}m break` : 'No break'}
+                    <p className="mt-1 truncate text-[10px] opacity-70" title={`${s.timezone ?? 'UTC'} / ${s.breakEnabled ? `${s.breakMinutes}m break` : 'No break'}`}>
+                      {s.timezone ?? 'UTC'} ? {s.breakEnabled ? `${s.breakMinutes}m break` : 'No break'}
                     </p>
                   </div>
                   <PermissionGate permission="dtr:write"><button
@@ -1948,7 +1948,7 @@ function FixedScheduleTabInner({
                             setEditForm({
                               name: s.name,
                               scheduleType: s.scheduleType,
-                              timezone: s.timezone ?? 'Asia/Manila',
+                              timezone: s.timezone ?? 'UTC',
                               attendanceLocation: s.attendanceLocation ?? { mode: 'COMPANY', locations: [] },
                               requireSelfieOnClockIn: !!s.requireSelfieOnClockIn,
                               timeIn: s.timeIn ?? '',

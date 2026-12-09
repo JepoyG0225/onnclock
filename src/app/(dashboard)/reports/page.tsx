@@ -1,4 +1,5 @@
 "use client";
+import { isGlobalRouteAvailable } from "@/lib/global/access";
 import SavedReports from "@/components/reports/SavedReports";
 import { ReportPeriod } from "@/components/reports/ReportPeriod";
 import { useEffect, useState } from "react";
@@ -80,9 +81,9 @@ const reports = [
     href: "/attendance/reports",
   },
 
-];
+].filter(report => isGlobalRouteAvailable(report.href));
 export default function ReportsPage() {
-  const [selected, setSelected] = useState("sss");
+  const [selected, setSelected] = useState("attendance");
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("report");
     if (reports.some(r => r.id === requested)) setSelected(requested!);
@@ -94,10 +95,10 @@ export default function ReportsPage() {
   function allow(ids: string[]) {
     ids = ids.filter(id => reports.some(report => report.id === id));
     setAllowed(ids);
-    setSelected((s) => (ids.includes(s) ? s : (ids[0] ?? "sss")));
+    setSelected((s) => (ids.includes(s) ? s : (ids[0] ?? "attendance")));
   }
 
-  const report = reports.find((r) => r.id === selected) ?? reports[1];
+  const report = reports.find((r) => r.id === selected) ?? reports[0];
   const hasPreview = report.group === "Government" || selected === "attendance" || selected === "analytics";
   return (
     <div className="min-w-0 space-y-5">
@@ -121,7 +122,7 @@ export default function ReportsPage() {
               onChange={(e) => setSelected(e.target.value)}
               className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-orange-200"
             >
-              {["Government", "Attendance", "People"].map(
+              {["Attendance", "People"].map(
                 (group) => (
                   <optgroup key={group} label={group}>
                     {available

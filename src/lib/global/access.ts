@@ -4,6 +4,12 @@ const UNAVAILABLE = [
  '/leaves/encashment', '/leaves/encashments', '/leave-encashment', '/settings/payroll', '/settings/billing',
  '/api/payroll', '/api/thirteenth-month', '/api/13th-month', '/api/final-pay',
  '/api/leave-encashment', '/api/leave-encashments', '/api/leaves/encashment', '/api/billing', '/api/paymongo',
+ '/reports/sss', '/reports/philhealth', '/reports/pagibig', '/reports/bir',
+ '/reports/payroll', '/reports/thirteenth', '/api/reports/sss-r3', '/api/reports/philhealth-rf1',
+ '/api/reports/pagibig-mcrf', '/api/reports/bir', '/api/cron',
+ '/portal/payslips', '/portal/loans', '/portal/cash-advance',
+ '/tax-annualization', '/payroll-planning', '/api/tax-annualization',
+ '/loans', '/cash-advance', '/api/loans', '/api/cash-advance',
  '/api/holidays/sync-google', '/api/admin/run-migrations', '/api/admin/db-apply',
 ] as const;
 export function isGlobalRouteAvailable(path: string): boolean {

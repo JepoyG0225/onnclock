@@ -1,5 +1,7 @@
 'use client'
 
+import { isGlobalRouteAvailable } from '@/lib/global/access'
+
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Clock, FileText, CreditCard, User, BarChart3, AlertTriangle, ClipboardList, ClipboardEdit, Banknote, MoreHorizontal, X, type LucideProps, ListChecks, Home, Receipt, HeartPulse, GraduationCap} from 'lucide-react'
@@ -59,7 +61,7 @@ export function PortalBottomNav({
   const [showMore, setShowMore] = useState(false)
 
   const moreTabs = ALL_MORE_TABS.filter(t =>
-    (!t.pro || showDisciplinary) && (!t.budgetReq || showBudgetReq)
+    isGlobalRouteAvailable(t.href) && (!t.pro || showDisciplinary) && (!t.budgetReq || showBudgetReq)
   )
 
   const primaryTabs = PRIMARY_TABS.filter(t => !t.tasks || showTasks)

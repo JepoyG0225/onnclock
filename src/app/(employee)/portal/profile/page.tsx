@@ -520,67 +520,6 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Government IDs (masked) */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-2">
-                <CreditCard className="w-4 h-4" /> Government IDs
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditingGov(v => !v)}
-                className="text-xs font-semibold"
-                style={{ color: 'var(--brand-primary)' }}
-              >
-                {editingGov ? 'Cancel' : 'Edit'}
-              </button>
-            </div>
-            {editingGov ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div>
-                  <Label>SSS No.</Label>
-                  <Input value={govForm.sssNo} onChange={e => setGovForm(f => ({ ...f, sssNo: e.target.value }))} />
-                </div>
-                <div>
-                  <Label>PhilHealth No.</Label>
-                  <Input value={govForm.philhealthNo} onChange={e => setGovForm(f => ({ ...f, philhealthNo: e.target.value }))} />
-                </div>
-                <div>
-                  <Label>Pag-IBIG No.</Label>
-                  <Input value={govForm.pagibigNo} onChange={e => setGovForm(f => ({ ...f, pagibigNo: e.target.value }))} />
-                </div>
-                <div>
-                  <Label>TIN No.</Label>
-                  <Input value={govForm.tinNo} onChange={e => setGovForm(f => ({ ...f, tinNo: e.target.value }))} />
-                </div>
-                <div className="col-span-2 flex justify-end">
-                  <Button
-                    onClick={() =>
-                      saveProfileSection(
-                        {
-                          sssNo: govForm.sssNo || null,
-                          philhealthNo: govForm.philhealthNo || null,
-                          pagibigNo: govForm.pagibigNo || null,
-                          tinNo: govForm.tinNo || null,
-                        },
-                        () => setEditingGov(false)
-                      )
-                    }
-                  >
-                    Save Changes
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <InfoRow label="SSS No." value={mask(profile.sssNo)} />
-                <InfoRow label="PhilHealth No." value={mask(profile.philhealthNo)} />
-                <InfoRow label="Pag-IBIG No." value={mask(profile.pagibigNo)} />
-                <InfoRow label="TIN No." value={mask(profile.tinNo)} />
-              </div>
-            )}
-          </div>
-
           {/* Bank */}
           {(profile.bankName || profile.bankAccountNo) && (
             <div className="bg-white rounded-xl border border-gray-200 p-5">
