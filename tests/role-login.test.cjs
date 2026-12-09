@@ -46,3 +46,12 @@ for (const role of ['COMPANY_ADMIN','HR_MANAGER','EMPLOYEE','SUPER_ADMIN']) test
  const result=await proxy(request('/register',role));assert.equal(result.headers.get('location'),null);assert.equal(result.headers.get('x-middleware-request-x-pathname'),'/register');
 });
 test('signup stays accessible to visitors',async()=>{const req=request('/register');req.auth=null;assert.equal((await proxy(req)).headers.get('location'),null)});
+
+for (const role of [null,'EMPLOYEE','COMPANY_ADMIN']) test(`Global landing is public for ${role || 'visitors'}`,async()=>{
+ const req=request('/global',role);if(!role)req.auth=null;
+ const result=await proxy(req);assert.equal(result.headers.get('location'),null);
+});
+test('Global marketing route does not expose similarly named private routes',async()=>{
+ const req=request('/global-admin');req.auth=null;
+ assert.match((await proxy(req)).headers.get('location'),/login/);
+});
