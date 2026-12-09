@@ -52,7 +52,7 @@ export async function GET() {
         "regularHolidayOtRate",
         "specialHolidayOtRate",
         "nightDifferentialRate"
-      FROM "payroll_differential_configs"
+      FROM "global"."payroll_differential_configs"
       WHERE "companyId" = ${ctx.companyId}
       LIMIT 1
     `
@@ -88,7 +88,7 @@ export async function PATCH(req: NextRequest) {
     await ensureTable()
     const rules = parsed.data
     await prisma.$executeRaw`
-      INSERT INTO "payroll_differential_configs" (
+      INSERT INTO "global"."payroll_differential_configs" (
         "companyId", "regularOtRate", "restDayOtRate", "regularHolidayOtRate", "specialHolidayOtRate", "nightDifferentialRate", "updatedAt"
       ) VALUES (
         ${ctx.companyId}, ${rules.regularOtRate}, ${rules.restDayOtRate}, ${rules.regularHolidayOtRate}, ${rules.specialHolidayOtRate}, ${rules.nightDifferentialRate}, NOW()

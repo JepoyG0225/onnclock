@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   const permissionsJson = JSON.stringify(permissions)
   try {
     await prisma.$executeRawUnsafe(
-      `INSERT INTO "company_custom_roles" ("id", "companyId", "name", "baseRole", "permissions", "createdAt", "updatedAt")
+      `INSERT INTO "global"."company_custom_roles" ("id", "companyId", "name", "baseRole", "permissions", "createdAt", "updatedAt")
        VALUES ($1, $2, $3, $4, $5::jsonb, NOW(), NOW())`,
       id,
       ctx.companyId,
@@ -85,7 +85,7 @@ export async function PATCH(req: NextRequest) {
   fields.push(`"updatedAt" = NOW()`)
   if (fields.length === 0) return NextResponse.json({ success: true })
   await prisma.$executeRawUnsafe(
-    `UPDATE "company_custom_roles" SET ${fields.join(', ')} WHERE "companyId" = $1 AND "id" = $2`,
+    `UPDATE "global"."company_custom_roles" SET ${fields.join(', ')} WHERE "companyId" = $1 AND "id" = $2`,
     ctx.companyId,
     parsed.data.id
   )
@@ -99,11 +99,11 @@ export async function DELETE(req: NextRequest) {
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 })
   await ensureCustomRoleTables()
   await prisma.$executeRaw`
-    DELETE FROM "user_custom_roles"
+    DELETE FROM "global"."user_custom_roles"
     WHERE "companyId" = ${ctx.companyId} AND "customRoleId" = ${id}
   `
   await prisma.$executeRaw`
-    DELETE FROM "company_custom_roles"
+    DELETE FROM "global"."company_custom_roles"
     WHERE "companyId" = ${ctx.companyId} AND "id" = ${id}
   `
   return NextResponse.json({ success: true })

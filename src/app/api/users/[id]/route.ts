@@ -62,14 +62,14 @@ export async function PATCH(
       await ensureCustomRoleTables()
       if (parsed.data.customRoleId) {
         await prisma.$executeRaw`
-          INSERT INTO "user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
+          INSERT INTO "global"."user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
           VALUES (${ctx.companyId}, ${id}, ${parsed.data.customRoleId}, NOW(), NOW())
           ON CONFLICT ("companyId", "userId")
           DO UPDATE SET "customRoleId" = EXCLUDED."customRoleId", "updatedAt" = NOW()
         `
       } else if (parsed.data.customRoleId !== undefined) {
         await prisma.$executeRaw`
-          DELETE FROM "user_custom_roles"
+          DELETE FROM "global"."user_custom_roles"
           WHERE "companyId" = ${ctx.companyId} AND "userId" = ${id}
         `
       }

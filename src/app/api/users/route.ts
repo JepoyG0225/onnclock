@@ -29,8 +29,8 @@ export async function GET() {
   await ensureCustomRoleTables()
   const customAssignments = await prisma.$queryRaw<Array<{ userId: string; customRoleId: string; customRoleName: string }>>`
     SELECT ucr."userId", ucr."customRoleId", ccr."name" AS "customRoleName"
-    FROM "user_custom_roles" ucr
-    JOIN "company_custom_roles" ccr
+    FROM "global"."user_custom_roles" ucr
+    JOIN "global"."company_custom_roles" ccr
       ON ccr."id" = ucr."customRoleId" AND ccr."companyId" = ucr."companyId"
     WHERE ucr."companyId" = ${ctx.companyId}
   `
@@ -78,14 +78,14 @@ export async function PATCH(req: NextRequest) {
   await ensureCustomRoleTables()
   if (typeof customRoleId === 'string' && customRoleId) {
     await prisma.$executeRaw`
-      INSERT INTO "user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
+      INSERT INTO "global"."user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
       VALUES (${ctx.companyId}, ${userId}, ${customRoleId}, NOW(), NOW())
       ON CONFLICT ("companyId", "userId")
       DO UPDATE SET "customRoleId" = EXCLUDED."customRoleId", "updatedAt" = NOW()
     `
   } else {
     await prisma.$executeRaw`
-      DELETE FROM "user_custom_roles"
+      DELETE FROM "global"."user_custom_roles"
       WHERE "companyId" = ${ctx.companyId} AND "userId" = ${userId}
     `
   }
@@ -114,7 +114,7 @@ export async function DELETE(req: NextRequest) {
   await prisma.userCompany.delete({ where: { id: membership.id } })
   await ensureCustomRoleTables()
   await prisma.$executeRaw`
-    DELETE FROM "user_custom_roles"
+    DELETE FROM "global"."user_custom_roles"
     WHERE "companyId" = ${ctx.companyId} AND "userId" = ${userId}
   `
 
@@ -207,7 +207,7 @@ export async function POST(req: NextRequest) {
     await ensureCustomRoleTables()
     if (customRoleId) {
       await prisma.$executeRaw`
-        INSERT INTO "user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
+        INSERT INTO "global"."user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
         VALUES (${ctx.companyId}, ${user.id}, ${customRoleId}, NOW(), NOW())
         ON CONFLICT ("companyId", "userId")
         DO UPDATE SET "customRoleId" = EXCLUDED."customRoleId", "updatedAt" = NOW()
@@ -243,7 +243,7 @@ export async function POST(req: NextRequest) {
   await ensureCustomRoleTables()
   if (customRoleId) {
     await prisma.$executeRaw`
-      INSERT INTO "user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
+      INSERT INTO "global"."user_custom_roles" ("companyId", "userId", "customRoleId", "createdAt", "updatedAt")
       VALUES (${ctx.companyId}, ${user.id}, ${customRoleId}, NOW(), NOW())
       ON CONFLICT ("companyId", "userId")
       DO UPDATE SET "customRoleId" = EXCLUDED."customRoleId", "updatedAt" = NOW()

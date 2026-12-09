@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
         a."timeOut" AS "timeOut",
         COUNT(*)    AS "usageCount",
         MAX(a."date") AS "lastUsed"
-      FROM "employee_shift_assignments" a
+      FROM "global"."employee_shift_assignments" a
       WHERE a."companyId" = ${companyId}
         AND a."date" >= ${since}
         AND a."timeIn"  IS NOT NULL
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
         AND a."isRestDay" = false
         AND a."scheduleId" IS NULL
         AND NOT EXISTS (
-          SELECT 1 FROM "work_schedules" ws
+          SELECT 1 FROM "global"."work_schedules" ws
           WHERE ws."companyId" = ${companyId}
             AND ws."timeIn"  = a."timeIn"
             AND ws."timeOut" = a."timeOut"

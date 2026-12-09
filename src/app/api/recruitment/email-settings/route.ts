@@ -68,7 +68,7 @@ export async function GET() {
         smtpPass: string | null
       }>>`
         SELECT "smtpHost", "smtpPort", "smtpSecure", "smtpUser", "smtpFromEmail", "smtpFromName", "smtpPass"
-        FROM "companies"
+        FROM "global"."companies"
         WHERE "id" = ${ctx.companyId}
         LIMIT 1
       `,
@@ -79,7 +79,7 @@ export async function GET() {
         isActive: boolean
       }>>`
         SELECT "type", "subject", "body", "isActive"
-        FROM "recruitment_email_templates"
+        FROM "global"."recruitment_email_templates"
         WHERE "companyId" = ${ctx.companyId}
       `,
     ])
@@ -133,7 +133,7 @@ export async function PATCH(req: NextRequest) {
       const setPass = Object.prototype.hasOwnProperty.call(data, 'smtpPass') && !!data.smtpPass
 
       await tx.$executeRaw`
-        UPDATE "companies"
+        UPDATE "global"."companies"
         SET
           "smtpHost" = ${data.smtpHost ?? null},
           "smtpPort" = ${data.smtpPort ?? null},
@@ -153,7 +153,7 @@ export async function PATCH(req: NextRequest) {
       if (Array.isArray(data.templates)) {
         for (const tpl of data.templates) {
           await tx.$executeRaw`
-            INSERT INTO "recruitment_email_templates" ("id", "companyId", "type", "subject", "body", "isActive", "createdAt", "updatedAt")
+            INSERT INTO "global"."recruitment_email_templates" ("id", "companyId", "type", "subject", "body", "isActive", "createdAt", "updatedAt")
             VALUES (${`tpl_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`}, ${ctx.companyId}, ${tpl.type}::"RecruitmentEmailTemplateType", ${tpl.subject}, ${tpl.body}, ${tpl.isActive ?? true}, NOW(), NOW())
             ON CONFLICT ("companyId", "type")
             DO UPDATE SET

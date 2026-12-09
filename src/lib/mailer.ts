@@ -52,7 +52,7 @@ async function getCompanyMailer(companyId: string) {
       "smtpPass",
       "smtpFromEmail",
       "smtpFromName"
-    FROM "companies"
+    FROM "global"."companies"
     WHERE "id" = ${companyId}
     LIMIT 1
   `

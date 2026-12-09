@@ -43,7 +43,7 @@ export async function POST(req:NextRequest){
   const rest=assignments.length?assignments.every(a=>a.isRestDay):!!employee.workScheduleId&&!workDays.includes(location.date.getUTCDay())
   if(event.kind==='IN'&&!employee.workScheduleId&&!assignments.length)throw new Error('No schedule exists for this offline clock-in. Ask HR to assign a schedule.')
   const isNew = await prisma.$transaction(async tx=>{
-   await tx.$queryRaw`SELECT "id" FROM "employees" WHERE "id"=${employee.id} FOR UPDATE`
+   await tx.$queryRaw`SELECT "id" FROM "global"."employees" WHERE "id"=${employee.id} FOR UPDATE`
    const duplicate=await tx.offlineAttendanceEvent.findUnique({where:{id:event.id}})
    if(duplicate){if(duplicate.companyId!==ctx.companyId||duplicate.employeeId!==employee.id||duplicate.payloadHash!==hash)throw new Error('Offline reference conflict.');return false}
    const record=await tx.dTRRecord.findFirst({where:{id:event.shiftId,employeeId:employee.id}})

@@ -19,3 +19,19 @@ test('Global build cannot migrate inherited database or schedule PH jobs',()=>{
  assert.ok(!pkg.scripts.build.includes('migrate'));
  assert.deepEqual(JSON.parse(fs.readFileSync('vercel.json','utf8')).crons,[]);
 });
+
+test('custom role raw SQL always names the isolated Global schema',()=>{
+ for(const file of ['src/lib/auth/effective-permissions.ts','src/lib/custom-roles.ts','src/app/api/users/route.ts','src/app/api/users/[id]/route.ts','src/app/api/settings/custom-roles/route.ts','src/app/api/settings/role-permissions/route.ts']) {
+  const source=fs.readFileSync(file,'utf8');
+  assert.doesNotMatch(source,/(?:FROM|JOIN|INTO|UPDATE|TABLE)\s+"(?:user_custom_roles|company_custom_roles)"/i,file);
+  assert.match(source,/"global"\."(?:user_custom_roles|company_custom_roles)"/,file);
+ }
+});
+
+test('raw SQL does not depend on the connection default schema',()=>{
+ for(const file of fs.readdirSync('src',{recursive:true}).filter(f=>f.endsWith('.ts'))) {
+  const source=fs.readFileSync('src/'+file,'utf8');
+  if(!source.includes('$queryRaw')&&!source.includes('$executeRaw'))continue;
+  assert.doesNotMatch(source,/\b(?:FROM|JOIN|UPDATE|INTO)\s+"[a-z_]+"(?!\.)/,file);
+ }
+});

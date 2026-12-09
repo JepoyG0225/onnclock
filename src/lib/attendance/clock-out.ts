@@ -33,7 +33,7 @@ async function getCompanyDefaultBreakMinutes(companyId: string): Promise<number>
   try {
     const rows = await prisma.$queryRaw<Array<{ defaultBreakMinutes: number | null }>>`
       SELECT "defaultBreakMinutes"
-      FROM "companies"
+      FROM "global"."companies"
       WHERE "id" = ${companyId}
       LIMIT 1
     `

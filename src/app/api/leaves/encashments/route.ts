@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
   const input = parsed.data
   try {
     const entry = await prisma.$transaction(async tx => {
-      await tx.$queryRaw`SELECT "id" FROM "payroll_runs" WHERE "id" = ${input.payrollRunId} AND "companyId" = ${ctx.companyId} FOR UPDATE`
+      await tx.$queryRaw`SELECT "id" FROM "global"."payroll_runs" WHERE "id" = ${input.payrollRunId} AND "companyId" = ${ctx.companyId} FOR UPDATE`
       const existing = await tx.leaveEncashment.findUnique({ where: { id: input.id } })
       if (existing) {
         if (existing.companyId !== ctx.companyId || existing.balanceId !== input.balanceId || existing.payrollRunId !== input.payrollRunId || Number(existing.days) !== input.days || Number(existing.dailyRate) !== input.dailyRate || existing.isTaxable !== input.isTaxable || existing.reason !== input.reason) throw new Error('Request id already used for a different encashment')
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       }
       const run = await tx.payrollRun.findFirst({ where: { id: input.payrollRunId, companyId: ctx.companyId } })
       if (!run || run.status !== 'COMPUTED' || run.runType !== 'REGULAR' || run.computationStartedAt) throw new Error('Choose a computed, unapproved regular payroll that is not being recomputed')
-      await tx.$queryRaw`SELECT "id" FROM "leave_balances" WHERE "id" = ${input.balanceId} FOR UPDATE`
+      await tx.$queryRaw`SELECT "id" FROM "global"."leave_balances" WHERE "id" = ${input.balanceId} FOR UPDATE`
       const balance = await tx.leaveBalance.findFirst({ where: { id: input.balanceId, employee: { companyId: ctx.companyId, isActive: true }, leaveType: { companyId: ctx.companyId, isPaidOut: true, isActive: true } }, include: { employee: true } })
       if (!balance) throw new Error('Eligible leave balance not found')
       if (availableLeave(balance) < input.days) throw new Error('Insufficient unreserved leave balance')
@@ -86,7 +86,7 @@ export async function PATCH(req: NextRequest) {
     await prisma.$transaction(async tx => {
       const entry = await tx.leaveEncashment.findFirst({ where: { id: parsed.data.id, companyId: ctx.companyId } })
       if (!entry) throw new Error('Encashment not found')
-      await tx.$queryRaw`SELECT "id" FROM "payroll_runs" WHERE "id" = ${entry.payrollRunId} FOR UPDATE`
+      await tx.$queryRaw`SELECT "id" FROM "global"."payroll_runs" WHERE "id" = ${entry.payrollRunId} FOR UPDATE`
       const run = await tx.payrollRun.findUniqueOrThrow({ where: { id: entry.payrollRunId } })
       if (!['DRAFT', 'COMPUTED'].includes(run.status) || run.computationStartedAt) throw new Error('Only encashments in draft or computed payroll can be cancelled')
       if(run.runType==='LEAVE_ENCASHMENT') {

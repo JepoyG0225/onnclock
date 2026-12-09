@@ -407,7 +407,7 @@ export async function POST(
         "restDayOtRate",
         "regularHolidayOtRate",
         "specialHolidayOtRate"
-      FROM "payroll_differential_configs"
+      FROM "global"."payroll_differential_configs"
       WHERE "companyId" = ${scopedCompanyId}
       LIMIT 1
     `

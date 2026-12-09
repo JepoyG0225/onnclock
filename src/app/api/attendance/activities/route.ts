@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     if (!employee) return NextResponse.json({ error: 'An active employee profile is required.' }, { status: 403 })
     const activity = await prisma.$transaction(async tx => {
       // Lock the shift so a simultaneous clock-out cannot slip between validation and save.
-      const records = await tx.$queryRaw<Array<{ id: string; timeIn: Date | null; timeOut: Date | null }>>`SELECT "id", "timeIn", "timeOut" FROM "dtr_records" WHERE "id" = ${body.dtrRecordId} AND "employeeId" = ${employee.id} FOR UPDATE`
+      const records = await tx.$queryRaw<Array<{ id: string; timeIn: Date | null; timeOut: Date | null }>>`SELECT "id", "timeIn", "timeOut" FROM "global"."dtr_records" WHERE "id" = ${body.dtrRecordId} AND "employeeId" = ${employee.id} FOR UPDATE`
       if (!records.length) throw new Error('Attendance record not found.')
       const existing = await tx.attendanceActivity.findUnique({ where: { id: body.id }, select: { ...activitySelect, photo: true, photos: true } })
       if (existing) {

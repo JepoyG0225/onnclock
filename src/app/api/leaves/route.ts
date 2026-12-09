@@ -165,7 +165,7 @@ export async function POST(req: NextRequest) {
   }
 
   const leaveRequest = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "leave_balances" WHERE "id" = ${balance!.id} FOR UPDATE`
+    await tx.$queryRaw`SELECT "id" FROM "global"."leave_balances" WHERE "id" = ${balance!.id} FOR UPDATE`
     const current = await tx.leaveBalance.findUniqueOrThrow({ where: { id: balance!.id } })
     const remaining = Number(current.entitled) + Number(current.carriedOver) - Number(current.used) - Number(current.pending) - Number(current.encashed)
     if (remaining < totalDays!) return null

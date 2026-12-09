@@ -181,7 +181,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ap
     })
     const templates = await tx.$queryRaw`
       SELECT "type", "subject", "body"
-      FROM "recruitment_email_templates"
+      FROM "global"."recruitment_email_templates"
       WHERE "companyId" = ${ctx.companyId}
         AND "isActive" = true
     ` as Array<{

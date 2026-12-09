@@ -63,7 +63,7 @@ async function readCompanyDefaultBreakMinutes(companyId: string): Promise<number
   try {
     const rows = await prisma.$queryRaw<Array<{ defaultBreakMinutes: number | null }>>`
       SELECT "defaultBreakMinutes"
-      FROM "companies"
+      FROM "global"."companies"
       WHERE "id" = ${companyId}
       LIMIT 1
     `
@@ -75,7 +75,7 @@ async function readCompanyDefaultBreakMinutes(companyId: string): Promise<number
 
 async function writeCompanyDefaultBreakMinutes(companyId: string, minutes: number): Promise<void> {
   await prisma.$executeRaw`
-    UPDATE "companies"
+    UPDATE "global"."companies"
     SET "defaultBreakMinutes" = ${normalizeBreakMinutes(minutes)}
     WHERE "id" = ${companyId}
   `

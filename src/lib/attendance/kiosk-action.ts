@@ -25,7 +25,7 @@ export async function resolveKioskShift(companyId: string, employeeId: string, o
   const schedule = assigned?.schedule ?? employee.workSchedule
   let fallback = 60
   if (!schedule) {
-    const rows = await prisma.$queryRaw<Array<{ defaultBreakMinutes: number | null }>>`SELECT "defaultBreakMinutes" FROM "companies" WHERE "id" = ${companyId} LIMIT 1`
+    const rows = await prisma.$queryRaw<Array<{ defaultBreakMinutes: number | null }>>`SELECT "defaultBreakMinutes" FROM "global"."companies" WHERE "id" = ${companyId} LIMIT 1`
     fallback = rows[0]?.defaultBreakMinutes ?? 60
   }
   const bounds=scheduleInstants(open.date,assigned?.timeIn??schedule?.timeIn,assigned?.timeOut??schedule?.timeOut,timezone(schedule?.timezone))

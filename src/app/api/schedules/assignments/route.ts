@@ -146,8 +146,8 @@ export async function GET(req: NextRequest) {
             s."name" AS "scheduleName",
             s."timeIn" AS "scheduleTimeIn",
             s."timeOut" AS "scheduleTimeOut"
-          FROM "employee_shift_assignments" a
-          LEFT JOIN "work_schedules" s ON s."id" = a."scheduleId"
+          FROM "global"."employee_shift_assignments" a
+          LEFT JOIN "global"."work_schedules" s ON s."id" = a."scheduleId"
           WHERE a."companyId" = ${companyId}
             AND a."date" >= ${startDate}::date
             AND a."date" <= ${endDate}::date
@@ -275,7 +275,7 @@ export async function POST(req: NextRequest) {
     if (assignmentId) {
       // ── UPDATE by id ──────────────────────────────────────────────────
       await prisma.$executeRaw`
-        UPDATE "employee_shift_assignments"
+        UPDATE "global"."employee_shift_assignments"
         SET "scheduleId" = ${updateData.scheduleId},
             "timeIn"     = ${updateData.timeIn},
             "timeOut"    = ${updateData.timeOut},
@@ -297,14 +297,14 @@ export async function POST(req: NextRequest) {
     } else if (mode !== 'FLEXIBLE') {
       // ── FIXED: upsert by (employeeId, date) — keep 1 shift per day ───
       const existingRows = await prisma.$queryRaw<Array<{ id: string }>>`
-        SELECT "id" FROM "employee_shift_assignments"
+        SELECT "id" FROM "global"."employee_shift_assignments"
         WHERE "employeeId" = ${employeeId} AND "date" = ${date}::date
         LIMIT 1
       `
       const nextId = existingRows[0]?.id ?? randomUUID()
       if (existingRows[0]?.id) {
         await prisma.$executeRaw`
-          UPDATE "employee_shift_assignments"
+          UPDATE "global"."employee_shift_assignments"
           SET "scheduleId" = ${updateData.scheduleId},
               "timeIn"     = ${updateData.timeIn},
               "timeOut"    = ${updateData.timeOut},
@@ -315,7 +315,7 @@ export async function POST(req: NextRequest) {
         `
       } else {
         await prisma.$executeRaw`
-          INSERT INTO "employee_shift_assignments"
+          INSERT INTO "global"."employee_shift_assignments"
             ("id","companyId","employeeId","date","scheduleId","timeIn","timeOut","isRestDay","notes","createdAt","updatedAt")
           VALUES
             (${nextId},${ctx.companyId},${employeeId},${date}::date,
@@ -333,7 +333,7 @@ export async function POST(req: NextRequest) {
       // ── FLEXIBLE: always INSERT a new record (multi-shift per day) ────
       const newId = randomUUID()
       await prisma.$executeRaw`
-        INSERT INTO "employee_shift_assignments"
+        INSERT INTO "global"."employee_shift_assignments"
           ("id","companyId","employeeId","date","scheduleId","timeIn","timeOut","isRestDay","notes","createdAt","updatedAt")
         VALUES
           (${newId},${ctx.companyId},${employeeId},${date}::date,

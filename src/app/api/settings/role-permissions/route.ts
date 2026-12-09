@@ -74,7 +74,7 @@ export async function PUT(req: NextRequest) {
     await ensureCustomRoleTables()
     const permissionsJson = JSON.stringify(permissions)
     await prisma.$executeRawUnsafe(
-      `UPDATE "company_custom_roles"
+      `UPDATE "global"."company_custom_roles"
        SET "permissions" = $1::jsonb,
            "updatedAt" = NOW()
        WHERE "companyId" = $2
@@ -110,7 +110,7 @@ export async function DELETE(req: NextRequest) {
     const custom = customRoles.find(r => r.id === customRoleId)
     if (!custom) return NextResponse.json({ error: 'Custom role not found' }, { status: 404 })
     await prisma.$executeRawUnsafe(
-      `UPDATE "company_custom_roles"
+      `UPDATE "global"."company_custom_roles"
        SET "permissions" = $1::jsonb,
            "updatedAt" = NOW()
        WHERE "companyId" = $2 AND "id" = $3`,

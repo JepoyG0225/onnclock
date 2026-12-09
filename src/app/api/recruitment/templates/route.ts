@@ -61,7 +61,7 @@ export async function GET() {
     updatedAt: Date
   }>>`
     SELECT "id", "name", "category", "subject", "body", "isActive", "createdAt", "updatedAt"
-    FROM "recruitment_email_template_library"
+    FROM "global"."recruitment_email_template_library"
     WHERE "companyId" = ${ctx.companyId}
     ORDER BY "updatedAt" DESC
   `
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
   const id = randomUUID()
   const payload = parsed.data
   await prisma.$executeRaw`
-    INSERT INTO "recruitment_email_template_library"
+    INSERT INTO "global"."recruitment_email_template_library"
     ("id", "companyId", "name", "category", "subject", "body", "isActive", "createdAt", "updatedAt")
     VALUES (${id}, ${ctx.companyId}, ${payload.name}, ${payload.category ?? null}, ${payload.subject}, ${payload.body}, ${payload.isActive ?? true}, NOW(), NOW())
   `
@@ -106,7 +106,7 @@ export async function PATCH(req: NextRequest) {
   const payload = parsed.data
 
   await prisma.$executeRaw`
-    UPDATE "recruitment_email_template_library"
+    UPDATE "global"."recruitment_email_template_library"
     SET
       "name" = COALESCE(${payload.name ?? null}, "name"),
       "category" = CASE WHEN ${payload.category !== undefined} THEN ${payload.category ?? null} ELSE "category" END,
@@ -133,7 +133,7 @@ export async function DELETE(req: NextRequest) {
 
   await ensureRecruitmentTemplateTable()
   await prisma.$executeRaw`
-    DELETE FROM "recruitment_email_template_library"
+    DELETE FROM "global"."recruitment_email_template_library"
     WHERE "companyId" = ${ctx.companyId}
       AND "id" = ${id}
   `

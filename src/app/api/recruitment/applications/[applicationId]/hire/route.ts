@@ -189,7 +189,7 @@ export async function POST(
           : Promise.resolve(null),
         prisma.$queryRaw<Array<{ subject: string; body: string; isActive: boolean }>>`
           SELECT "subject", "body", "isActive"
-          FROM "recruitment_email_templates"
+          FROM "global"."recruitment_email_templates"
           WHERE "companyId" = ${ctx.companyId}
             AND "type" = 'HIRED'::"RecruitmentEmailTemplateType"
             AND "isActive" = true

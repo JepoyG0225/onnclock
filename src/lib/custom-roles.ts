@@ -39,7 +39,7 @@ export async function listCompanyCustomRoles(companyId: string): Promise<CustomR
     permissions: Permission[] | null
   }>>`
     SELECT "id", "companyId", "name", "baseRole", "permissions"
-    FROM "company_custom_roles"
+    FROM "global"."company_custom_roles"
     WHERE "companyId" = ${companyId}
     ORDER BY "name" ASC
   `
@@ -62,7 +62,7 @@ export async function getCustomRoleById(companyId: string, roleId: string): Prom
     permissions: Permission[] | null
   }>>`
     SELECT "id", "companyId", "name", "baseRole", "permissions"
-    FROM "company_custom_roles"
+    FROM "global"."company_custom_roles"
     WHERE "companyId" = ${companyId} AND "id" = ${roleId}
     LIMIT 1
   `

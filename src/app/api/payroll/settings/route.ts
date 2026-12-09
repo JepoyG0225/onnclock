@@ -121,7 +121,7 @@ async function safeReadPayrollCycleConfig(companyId: string) {
             false AS "disableLateDeductions",
             false AS "disableUndertimeDeductions",
             22 AS "workingDaysPerMonth"
-          FROM "payroll_cycle_configs"
+          FROM "global"."payroll_cycle_configs"
           WHERE "companyId" = ${companyId}
           LIMIT 1
         `
@@ -151,7 +151,7 @@ async function safeReadCompanyPayrollLocale(companyId: string) {
   try {
     const rows = await prisma.$queryRaw<Array<{ timezone: string | null; payrollCurrency: string | null }>>`
       SELECT "timezone", "payrollCurrency"
-      FROM "companies"
+      FROM "global"."companies"
       WHERE "id" = ${companyId}
       LIMIT 1
     `
@@ -168,7 +168,7 @@ async function safeReadCompanyPayrollLocale(companyId: string) {
 async function safeWriteCompanyPayrollLocale(companyId: string, timezone: string, payrollCurrency: string) {
   try {
     await prisma.$executeRaw`
-      UPDATE "companies"
+      UPDATE "global"."companies"
       SET "timezone" = ${timezone},
           "payrollCurrency" = ${payrollCurrency},
           "updatedAt" = NOW()

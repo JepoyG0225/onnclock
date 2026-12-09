@@ -52,8 +52,8 @@ export async function getEffectivePermissions(
     try {
       const rows = await prisma.$queryRawUnsafe<Array<{ permissions: Permission[] | null }>>(
         `SELECT ccr."permissions"
-         FROM "user_custom_roles" ucr
-         JOIN "company_custom_roles" ccr ON ccr."id" = ucr."customRoleId"
+         FROM "global"."user_custom_roles" ucr
+         JOIN "global"."company_custom_roles" ccr ON ccr."id" = ucr."customRoleId"
          WHERE ucr."companyId" = $1 AND ucr."userId" = $2
          LIMIT 1`,
         companyId,

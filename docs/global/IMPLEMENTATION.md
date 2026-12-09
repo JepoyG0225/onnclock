@@ -109,3 +109,5 @@ Validation sources:
 Hosting issue found and corrected during QA: the first CLI env-add attempt returned success without persisting preview variables. Verified and saved variables through the Vercel API instead; no production environment is configured. Preview needs a new deployment after environment changes.
 
 Latest checkpoint: Global-only BIWEEKLY migration applied; independent dependencies installed and updated. TypeScript passed after regenerating stale Next route types. 22 Global/setup tests, 29 permission tests and six jurisdiction tests (including TX/AZ/NI) pass. Dependency audit still has unresolved findings; do not treat the preview as production-ready.
+
+Hosted QA found pooled connections resolving unqualified custom-role SQL to the default schema, correctly denied by database isolation. Qualified raw application table references with global across roles, attendance, schedules, leave and recruitment. US/NL hosted sign-in/settings/employee queries passed before the correction; NI retest pending. No PH table grants were added. Production dependency audit: four findings (two high, two low), zero critical.

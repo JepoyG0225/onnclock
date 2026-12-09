@@ -28,7 +28,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     } else {
       const existingRows = await prisma.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
-        FROM "employee_shift_assignments"
+        FROM "global"."employee_shift_assignments"
         WHERE "id" = ${id}
           AND "companyId" = ${ctx.companyId}
         LIMIT 1
@@ -38,7 +38,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
       }
 
       await prisma.$executeRaw`
-        DELETE FROM "employee_shift_assignments"
+        DELETE FROM "global"."employee_shift_assignments"
         WHERE "id" = ${id}
       `
     }

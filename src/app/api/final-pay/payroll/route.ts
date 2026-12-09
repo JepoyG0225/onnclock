@@ -32,7 +32,7 @@ export async function POST(req:NextRequest){
   const slip=finalPayPayslip(computed.result,computed.snapshot,Number(input.input.unreturnedAssetsCost??0))
   let run
   if(input.runId){
-   await tx.$queryRaw`SELECT "id" FROM "payroll_runs" WHERE "id"=${input.runId} AND "companyId"=${ctx.companyId} FOR UPDATE`
+   await tx.$queryRaw`SELECT "id" FROM "global"."payroll_runs" WHERE "id"=${input.runId} AND "companyId"=${ctx.companyId} FOR UPDATE`
    run=await tx.payrollRun.findFirst({where:{id:input.runId,companyId:ctx.companyId,status:'COMPUTED',runType:{in:['REGULAR','FINAL_PAY']},computationStartedAt:null}})
    if(!run)throw Error('Select a computed, unapproved payroll that is not being recalculated.')
    if(run.payDate.toISOString().slice(0,10)!==input.payDate)throw Error('The payroll payment date changed. Refresh the available runs.')

@@ -28,7 +28,7 @@ export async function POST(req:NextRequest){
   const company=await tx.company.findUniqueOrThrow({where:{id:ctx.companyId},select:{payrollCurrency:true}})
   if((company.payrollCurrency||'PHP').toUpperCase()!=='PHP')throw new Error('Leave encashment payroll currently requires PHP payroll currency.')
   const ids=input.entries.map(e=>e.balanceId).sort()
-  await tx.$queryRaw(Prisma.sql`SELECT "id" FROM "leave_balances" WHERE "id" IN (${Prisma.join(ids)}) ORDER BY "id" FOR UPDATE`)
+  await tx.$queryRaw(Prisma.sql`SELECT "id" FROM "global"."leave_balances" WHERE "id" IN (${Prisma.join(ids)}) ORDER BY "id" FOR UPDATE`)
   const balances=await tx.leaveBalance.findMany({where:{id:{in:ids},year:input.year,employee:{companyId:ctx.companyId,isActive:true},leaveType:{companyId:ctx.companyId,isPaidOut:true,isActive:true}},include:{employee:{select:{id:true,isExemptFromTax:true}},leaveType:{select:{name:true}}}})
   if(balances.length!==ids.length)throw new Error('Some selected balances are no longer eligible. Refresh the list.')
   const rows=input.entries.map(e=>{
