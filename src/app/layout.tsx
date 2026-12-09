@@ -1,5 +1,3 @@
-import { macSiliconRelease } from '@/lib/desktop-download'
-import { MacDesktopUpdateNotice } from '@/components/layout/MacDesktopUpdateNotice'
 import type { Metadata } from "next"
 import { Montserrat } from "next/font/google"
 import "./globals.css"
@@ -13,10 +11,10 @@ const montserrat = Montserrat({
 })
 
 export const metadata: Metadata = {
-  title: "Onclock - Philippine HR & Payroll",
-  description: "Onclock - Philippine HR & Payroll Management System - DOLE & BIR compliant",
+  title: "OnClock Global",
+  description: "OnClock Global HR workspace for international teams.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Onclock Portal",
+  applicationName: "OnClock Global Portal",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -40,7 +38,6 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${montserrat.variable} font-sans antialiased`}>
         <PortalPwaRegister />
-        <MacDesktopUpdateNotice releases={(['admin', 'employee'] as const).flatMap(role => { const release = macSiliconRelease(role); return release ? [{ role, version: release.version }] : [] })} />
         {children}
         <Toaster richColors position="top-right" />
       </body>

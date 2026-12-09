@@ -2,15 +2,16 @@ import { z } from "zod";
 export const US_STATES = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(" ");
 export const COUNTRIES = {
  US: { name: "United States", currency: "USD", locale: "en-US", timezone: "America/New_York" },
+ NI: { name: "Nicaragua", currency: "NIO", locale: "es-NI", timezone: "America/Managua" },
  NL: { name: "Netherlands", currency: "EUR", locale: "nl-NL", timezone: "Europe/Amsterdam" },
 } as const;
 export type CountryCode = keyof typeof COUNTRIES;
 export const regionalProfileSchema = z
   .object({
-    country: z.enum(["US", "NL"]),
+    country: z.enum(["US", "NL", "NI"]),
     subdivision: z.string().trim().max(80).default(""),
-    currency: z.enum(["USD", "EUR"]),
-    locale: z.enum(["en-US", "nl-NL", "en-NL"]),
+    currency: z.enum(["USD", "EUR", "NIO"]),
+    locale: z.enum(["en-US", "nl-NL", "en-NL", "es-NI"]),
     timezone: z
       .string()
       .max(100)
@@ -35,7 +36,7 @@ export const regionalProfileSchema = z
       ctx.addIssue({ code: "custom", path: ["subdivision"], message: "Choose a valid US state or District of Columbia." });
     if (value.currency !== COUNTRIES[value.country].currency)
       ctx.addIssue({ code: "custom", path: ["currency"], message: "Currency must match the employment country." });
-    const locales = value.country === "US" ? ["en-US"] : ["nl-NL", "en-NL"];
+    const locales = value.country === "US" ? ["en-US"] : value.country === "NI" ? ["es-NI"] : ["nl-NL", "en-NL"];
     if (!locales.includes(value.locale))
       ctx.addIssue({ code: "custom", path: ["locale"], message: "Choose a supported locale for this country." });
   });
@@ -49,7 +50,7 @@ export function regionalDefaults(country: CountryCode): RegionalProfile {
     timezone,
     subdivision: "",
     workDays: [1, 2, 3, 4, 5],
-    payFrequency: country === "NL" ? "MONTHLY" : "BIWEEKLY",
+    payFrequency: country === "NL" ? "MONTHLY" : country === "NI" ? "SEMIMONTHLY" : "BIWEEKLY",
   };
 }
 export function formatRegionalMoney(

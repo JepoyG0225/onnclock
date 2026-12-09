@@ -229,7 +229,7 @@ export async function POST(req: NextRequest) {
     )
     const employmentType = toEnum<EmploymentType>(employmentTypeRaw, ['FULL_TIME', 'PART_TIME', 'CONTRACTUAL'], 'FULL_TIME')
     const rateType = toEnum<RateType>(rateTypeRaw, ['MONTHLY', 'DAILY', 'HOURLY'], 'MONTHLY')
-    const payFrequency = toEnum<PayFrequency>(payFrequencyRaw, ['SEMI_MONTHLY', 'MONTHLY', 'WEEKLY', 'DAILY'], 'SEMI_MONTHLY')
+    const payFrequency = toEnum<PayFrequency>(payFrequencyRaw, ['SEMI_MONTHLY', 'MONTHLY', 'WEEKLY', 'BIWEEKLY', 'DAILY'], 'SEMI_MONTHLY')
 
     try {
       await prisma.employee.create({

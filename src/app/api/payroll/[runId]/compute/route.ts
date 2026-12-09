@@ -189,6 +189,7 @@ export async function GET(
     where: { id: runId, companyId: ctx.companyId },
   })
   if (!run) return NextResponse.json({ error: 'Payroll run not found' }, { status: 404 })
+  if (run.payFrequency === 'BIWEEKLY') return NextResponse.json({ error: 'Biweekly payroll requires a validated Global payroll adapter.' }, { status: 409 })
 
   const entries = await prisma.payrollRunIncomeEntry.findMany({
     where: { payrollRunId: runId },
@@ -309,6 +310,7 @@ export async function POST(
   })
 
   if (!run) return NextResponse.json({ error: 'Payroll run not found' }, { status: 404 })
+  if (run.payFrequency === 'BIWEEKLY') return NextResponse.json({ error: 'Biweekly payroll requires a validated Global payroll adapter.' }, { status: 409 })
   if (run.runType === 'FINAL_PAY' || await prisma.payslip.findFirst({where:{payrollRunId:runId,calculationBasis:{path:['kind'],equals:'FINAL_PAY'}},select:{id:true}})) return NextResponse.json({error:'This run contains reviewed final pay. Remove its final-pay payslip before recomputing regular payroll, then generate final pay again.'},{status:409})
   if (run.runType === 'LEAVE_ENCASHMENT') return NextResponse.json({error:'This is a dedicated leave encashment payroll. Cancel the editable batch in Leave Encashment and generate a new batch to revise it.'},{status:409})
   if (run.runType === 'THIRTEENTH_MONTH') return NextResponse.json({error:'This is a 13th-month payroll. Delete the editable run and regenerate from 13th Month Pay to revise it.'},{status:409})

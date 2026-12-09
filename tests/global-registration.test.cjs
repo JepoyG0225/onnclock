@@ -33,7 +33,7 @@ function registration(){
 }
 const base={name:'Global Co',adminEmail:'Admin@example.com',adminPassword:'valid-password',firstName:'Test',lastName:'Admin'};
 test('US and NL registration save regional identity without Philippine seeds',async()=>{
- for(const country of ['US','NL']){
+ for(const country of ['US','NL','NI']){
  const f=registration();const profile={...region.regionalDefaults(country),subdivision:country==='US'?'CA':''};
  const response=await f.post({...base,region:profile});assert.equal(response.status,201);
  assert.deepEqual(f.writes.map(([kind])=>kind),['user','company','membership','subscription']);

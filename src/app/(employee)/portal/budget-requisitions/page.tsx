@@ -66,10 +66,6 @@ function fmtDate(d: string | null) {
   return new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-function fmtPeso(n: number | string) {
-  return '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-}
-
 function fmtBytes(b: number) {
   if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1)} MB`
   if (b >= 1024) return `${(b / 1024).toFixed(0)} KB`
@@ -80,6 +76,8 @@ const EMPTY_ITEM: FormItem = { description: '', quantity: '1', unit: '', unitCos
 const TABS = ['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const
 
 export default function BudgetRequisitionsPage() {
+  const [currency, setCurrency] = useState<string | null>(null)
+  const fmtMoney = (amount: number | string) => currency ? new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'code' }).format(Number(amount)) : '?'
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -112,6 +110,7 @@ export default function BudgetRequisitionsPage() {
       }
       const data = await res.json()
       setReqs(data.requisitions ?? [])
+      setCurrency(data.currency ?? null)
     } catch { /* silent */ } finally {
       setLoading(false)
     }
@@ -304,7 +303,7 @@ export default function BudgetRequisitionsPage() {
                     {req.neededBy && <span> · Needed by {fmtDate(req.neededBy)}</span>}
                   </p>
                   <p className="text-base font-bold mt-1" style={{ color: 'var(--brand-primary)' }}>
-                    {fmtPeso(req.totalAmount)}
+                    {fmtMoney(req.totalAmount)}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <p className="text-xs text-gray-400">{req.items.length} item{req.items.length !== 1 ? 's' : ''}</p>
@@ -347,15 +346,15 @@ export default function BudgetRequisitionsPage() {
                               {it.unit && <span className="text-gray-400"> ({it.unit})</span>}
                             </td>
                             <td className="px-3 py-2 text-right text-gray-600">{it.quantity}</td>
-                            <td className="px-3 py-2 text-right text-gray-600">{fmtPeso(it.unitCost)}</td>
-                            <td className="px-3 py-2 text-right font-semibold text-gray-800">{fmtPeso(it.totalCost)}</td>
+                            <td className="px-3 py-2 text-right text-gray-600">{fmtMoney(it.unitCost)}</td>
+                            <td className="px-3 py-2 text-right font-semibold text-gray-800">{fmtMoney(it.totalCost)}</td>
                           </tr>
                         ))}
                       </tbody>
                       <tfoot>
                         <tr className="border-t border-gray-200 bg-gray-50">
                           <td colSpan={3} className="px-3 py-2 text-right text-xs font-bold text-gray-600 uppercase tracking-wide">Total</td>
-                          <td className="px-3 py-2 text-right text-sm font-bold" style={{ color: 'var(--brand-primary)' }}>{fmtPeso(req.totalAmount)}</td>
+                          <td className="px-3 py-2 text-right text-sm font-bold" style={{ color: 'var(--brand-primary)' }}>{fmtMoney(req.totalAmount)}</td>
                         </tr>
                       </tfoot>
                     </table>
@@ -369,16 +368,16 @@ export default function BudgetRequisitionsPage() {
                             {it.description}
                             {it.unit && <span className="text-gray-400"> ({it.unit})</span>}
                           </p>
-                          <p className="text-xs font-bold text-gray-900 shrink-0">{fmtPeso(it.totalCost)}</p>
+                          <p className="text-xs font-bold text-gray-900 shrink-0">{fmtMoney(it.totalCost)}</p>
                         </div>
                         <p className="text-[10px] text-gray-400 mt-0.5">
-                          {it.quantity} × {fmtPeso(it.unitCost)}
+                          {it.quantity} × {fmtMoney(it.unitCost)}
                         </p>
                       </div>
                     ))}
                     <div className="flex justify-between items-center pt-2 border-t border-gray-200">
                       <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">Total</span>
-                      <span className="text-sm font-bold" style={{ color: 'var(--brand-primary)' }}>{fmtPeso(req.totalAmount)}</span>
+                      <span className="text-sm font-bold" style={{ color: 'var(--brand-primary)' }}>{fmtMoney(req.totalAmount)}</span>
                     </div>
                   </div>
 
@@ -575,7 +574,7 @@ export default function BudgetRequisitionsPage() {
                 ))}
 
                 <div className="text-right text-sm font-bold mt-2 pt-2 border-t border-gray-100" style={{ color: 'var(--brand-primary)' }}>
-                  Total: {fmtPeso(grandTotal)}
+                  Total: {fmtMoney(grandTotal)}
                 </div>
               </div>
 

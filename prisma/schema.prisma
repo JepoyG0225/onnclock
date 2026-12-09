@@ -39,6 +39,7 @@ enum EmploymentType {
 }
 
 enum PayFrequency {
+  BIWEEKLY
   SEMI_MONTHLY
   MONTHLY
   WEEKLY

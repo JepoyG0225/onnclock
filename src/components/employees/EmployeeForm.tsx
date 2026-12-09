@@ -56,7 +56,7 @@ const employeeSchema = z.object({
   regularizationDate: z.string().optional(),
   rateType: z.enum(['MONTHLY', 'DAILY', 'HOURLY']).default('MONTHLY'),
   basicSalary: z.coerce.number().positive('Must be positive'),
-  payFrequency: z.enum(['SEMI_MONTHLY', 'MONTHLY', 'WEEKLY', 'DAILY']).default('SEMI_MONTHLY'),
+  payFrequency: z.enum(['SEMI_MONTHLY', 'MONTHLY', 'WEEKLY', 'BIWEEKLY', 'DAILY']).default('SEMI_MONTHLY'),
   workScheduleId: z.string().optional(),
   dayOffDays: z.array(z.number().int().min(0).max(6)).optional(),
   bankName: z.string().optional(),
@@ -954,21 +954,22 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
                 >
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="SEMI_MONTHLY">Semi-Monthly (1st & 15th)</SelectItem>
+                    <SelectItem value="SEMI_MONTHLY">Semi-monthly (twice a month)</SelectItem>
                     <SelectItem value="MONTHLY">Monthly</SelectItem>
                     <SelectItem value="WEEKLY">Weekly</SelectItem>
+                    <SelectItem value="BIWEEKLY">Every two weeks</SelectItem>
                     <SelectItem value="DAILY">Daily</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
               <Field label="Bank Name">
-                <Input {...register('bankName')} placeholder="BDO, BPI, Metrobank..." />
+                <Input {...register('bankName')} placeholder="Bank name" />
               </Field>
               <Field label="Bank Account Number">
                 <Input {...register('bankAccountNo')} placeholder="1234-5678-9012" />
               </Field>
               <Field label="Bank BIC / SWIFT Code">
-                <Input {...register('bankBic')} placeholder="e.g. BNORPHMMXXX (for BDO)" />
+                <Input {...register('bankBic')} placeholder="Bank SWIFT / BIC" />
                 <p className="text-[11px] text-gray-400 mt-0.5">Bank identification reference. BDO: BNORPHMMXXX · BPI: BOPIPHMMXXX · GCash: GCSHPHM2XXX · Maya: PAEYPHM2XXX</p>
               </Field>
               <div className="md:col-span-3 space-y-5 border-t border-slate-100 pt-5">

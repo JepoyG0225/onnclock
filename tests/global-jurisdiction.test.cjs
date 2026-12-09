@@ -51,3 +51,7 @@ test('writes append audit events and reject duplicate dates without overwriting'
  const f=fixture();assert.equal((await f.write(valid)).status,201);assert.equal(f.audits.length,1);assert.equal(f.audits[0].data.newValues.workState,'NY');
  const duplicate=fixture({duplicate:true});assert.equal((await duplicate.write(valid)).status,409);assert.equal(duplicate.audits.length,0);
 });
+
+test('pilot work jurisdictions support Texas, Arizona and Nicaragua',()=>{
+ for(const [country,state,timezone] of [['US','TX','America/Chicago'],['US','AZ','America/Phoenix'],['NI','','America/Managua']]) assert.equal(jurisdictionSchema.safeParse({...valid,country,workState:state,residenceCountry:country,residenceState:state,timezone}).success,true);
+});

@@ -2,9 +2,9 @@ import { z } from 'zod'
 import { US_STATES } from '@/lib/international/region'
 
 export const jurisdictionSchema = z.object({
-  country: z.enum(['US', 'NL']),
+  country: z.enum(['US', 'NL', 'NI']),
   workState: z.string().trim().max(2).default(''),
-  residenceCountry: z.enum(['US', 'NL']),
+  residenceCountry: z.enum(['US', 'NL', 'NI']),
   residenceState: z.string().trim().max(2).default(''),
   workLocality: z.string().trim().max(120).default(''),
   residenceLocality: z.string().trim().max(120).default(''),

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Globe2, Loader2 } from 'lucide-react'
 import { usePermissions } from '@/components/auth/PermissionsProvider'
-import { US_STATES } from '@/lib/international/region'
+import { COUNTRIES, US_STATES } from '@/lib/international/region'
 import { jurisdictionSchema, type JurisdictionInput, type JurisdictionRecord } from '@/lib/global/jurisdiction'
 
 const initial: JurisdictionInput = { country: 'US', workState: '', residenceCountry: 'US', residenceState: '', workLocality: '', residenceLocality: '', timezone: 'America/New_York', effectiveFrom: '', reason: '' }
@@ -61,7 +61,7 @@ export function EmployeeJurisdiction({ employeeId }: { employeeId: string }) {
           const stateKey = kind === 'work' ? 'workState' : 'residenceState'
           const localityKey = kind === 'work' ? 'workLocality' : 'residenceLocality'
           return <fieldset key={kind} className="space-y-3 rounded-xl bg-slate-50 p-4"><legend className="text-sm font-semibold capitalize">{kind} location</legend>
-            <label className="block text-sm">Country<select className={field} value={form[countryKey]} onChange={e => setForm(previous => ({ ...previous, [countryKey]: e.target.value as 'US' | 'NL', [stateKey]: '', ...(kind === 'work' ? { timezone: e.target.value === 'NL' ? 'Europe/Amsterdam' : 'America/New_York' } : {}) }))}><option value="US">United States</option><option value="NL">Netherlands</option></select></label>
+            <label className="block text-sm">Country<select className={field} value={form[countryKey]} onChange={e => setForm(previous => ({ ...previous, [countryKey]: e.target.value as keyof typeof COUNTRIES, [stateKey]: '', ...(kind === 'work' ? { timezone: COUNTRIES[e.target.value as keyof typeof COUNTRIES].timezone } : {}) }))}>{Object.entries(COUNTRIES).map(([code, region]) => <option key={code} value={code}>{region.name}</option>)}</select></label>
             {form[countryKey] === 'US' && <label className="block text-sm">State<select required className={field} value={form[stateKey]} onChange={e => update(stateKey, e.target.value)}><option value="">Select state</option>{US_STATES.map(state => <option key={state}>{state}</option>)}</select></label>}
             <label className="block text-sm">City / local jurisdiction<input className={field} maxLength={120} value={form[localityKey]} onChange={e => update(localityKey, e.target.value)} /></label>
           </fieldset>

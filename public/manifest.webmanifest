@@ -1,12 +1,12 @@
 {
-  "name": "Onclock Portal",
-  "short_name": "Onclock",
+  "name": "OnClock Global Portal",
+  "short_name": "OnClock Global",
   "id": "/portal",
   "start_url": "/portal",
   "scope": "/portal",
   "display": "standalone",
   "background_color": "#f0f6f8",
-  "theme_color": "#227f84",
+  "theme_color": "#162d54",
   "prefer_related_applications": false,
   "icons": [
     {

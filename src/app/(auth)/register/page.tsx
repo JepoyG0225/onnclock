@@ -9,7 +9,7 @@ import { Loader2, Building2, User, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCir
 
 const PERKS = [
   '14-day workspace trial, no credit card required',
-  'HR workspace for US and Netherlands teams',
+  'HR workspace for international teams',
   'Fingerprint clock-in & GPS geofencing',
 ]
 

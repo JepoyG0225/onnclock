@@ -8,6 +8,14 @@ export const GLOBAL_COUNTRIES = {
     employeeDeductions: ["Federal income tax", "Social Security", "Medicare", "Additional Medicare", "Applicable state and local withholding", "Applicable state employee insurance contributions"],
     employerCosts: ["Employer FICA", "FUTA", "State unemployment", "Applicable paid leave and workers compensation"],
   },
+  NI: {
+    name: "Nicaragua", currency: "NIO", locales: ["es-NI"],
+    defaultTimezone: "America/Managua", requiresWorkState: false,
+    employeeIdentifiers: ["National ID", "INSS number"], employerIdentifiers: ["RUC", "INSS employer registration"],
+    payrollStatus: "validation-required",
+    employeeDeductions: ["Income tax withholding", "Applicable INSS employee contribution"],
+    employerCosts: ["Applicable INSS employer contribution", "Applicable training levy"],
+  },
   NL: {
     name: "Netherlands", currency: "EUR", locales: ["nl-NL", "en-NL"],
     defaultTimezone: "Europe/Amsterdam", requiresWorkState: false,

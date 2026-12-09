@@ -158,7 +158,7 @@ export default function InternationalSettings() {
                   value={profile.locale}
                   onChange={(e) => field("locale", e.target.value)}
                 >
-                  {(profile.country === "US" ? ["en-US"] : ["nl-NL", "en-NL"]).map((locale) => <option key={locale} value={locale}>{locale}</option>)}
+                  {(profile.country === "US" ? ["en-US"] : profile.country === "NI" ? ["es-NI"] : ["nl-NL", "en-NL"]).map((locale) => <option key={locale} value={locale}>{locale}</option>)}
                 </select>
               </label>
               <label className="text-sm">

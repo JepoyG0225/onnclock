@@ -38,12 +38,13 @@ export async function GET(req: NextRequest) {
   const gate = await checkBudgetReqAccess(ctx)
   if (gate) return gate
 
+  const company = await prisma.company.findUniqueOrThrow({ where: { id: ctx.companyId }, select: { payrollCurrency: true } })
   const employee = await prisma.employee.findFirst({
     where: { userId: ctx.userId, companyId: ctx.companyId, isActive: true },
     select: { id: true },
   })
   if (!employee) {
-    return NextResponse.json({ requisitions: [], total: 0 })
+    return NextResponse.json({ requisitions: [], total: 0, currency: company.payrollCurrency })
   }
 
   const { searchParams } = new URL(req.url)
@@ -70,7 +71,7 @@ export async function GET(req: NextRequest) {
     prisma.budgetRequisition.count({ where }),
   ])
 
-  return NextResponse.json({ requisitions, total, page, limit })
+  return NextResponse.json({ requisitions, total, page, limit, currency: company.payrollCurrency })
 }
 
 export async function POST(req: NextRequest) {

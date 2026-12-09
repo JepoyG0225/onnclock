@@ -42,7 +42,7 @@ const createEmployeeSchema = z.object({
   basicSalary: z.number().positive(),
   dailyRate: z.number().optional(),
   hourlyRate: z.number().optional(),
-  payFrequency: z.enum(['SEMI_MONTHLY', 'MONTHLY', 'WEEKLY', 'DAILY']).default('SEMI_MONTHLY'),
+  payFrequency: z.enum(['SEMI_MONTHLY', 'MONTHLY', 'WEEKLY', 'BIWEEKLY', 'DAILY']).default('SEMI_MONTHLY'),
   workScheduleId: z.string().optional(),
   dayOffDays: z.array(z.number().int().min(0).max(6)).optional(),
   bankName: z.string().optional(),

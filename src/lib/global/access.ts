@@ -1,7 +1,8 @@
 /** Copied Philippine financial flows are unavailable until country adapters are validated. */
 const UNAVAILABLE = [
+ '/download', '/desktop', '/api/desktop-app', '/api/admin/payroll', '/api/admin/disbursement-topups',
  '/payroll', '/payroll-reconciliation', '/thirteenth-month', '/13th-month', '/final-pay',
- '/leaves/encashment', '/leaves/encashments', '/leave-encashment', '/settings/payroll', '/settings/billing',
+ '/leaves/encashment', '/leaves/encashments', '/leave-encashment', '/settings/payroll', '/settings/payroll-rules', '/settings/billing',
  '/api/payroll', '/api/thirteenth-month', '/api/13th-month', '/api/final-pay',
  '/api/leave-encashment', '/api/leave-encashments', '/api/leaves/encashment', '/api/billing', '/api/paymongo',
  '/reports/sss', '/reports/philhealth', '/reports/pagibig', '/reports/bir',

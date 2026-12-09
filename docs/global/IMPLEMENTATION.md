@@ -87,10 +87,25 @@ Browser verification: US and NL credential sign-in, country settings load, deskt
 
 ### Remaining launch blockers (not completed)
 - Validated statutory payroll engines for US federal, all 50 states + DC/localities, and Netherlands; 2026/2027 versioning, official examples, YTD imports, employer registrations, filing/remittance and country payslips.
-- Biweekly employee pay frequency storage and calculation support (company regional settings currently describe it, but inherited employee enum lacks it).
+- Validated biweekly payroll calculations. Employee storage, creation and import now accept BIWEEKLY; legacy PH computation explicitly rejects it.
 - Complete country/locale audit: attendance fallbacks, daily report labels, leave accrual/holiday rules, expense currencies, employee import and recruitment conversion.
 - Dedicated private document/photo storage access and email delivery configuration. Neither is configured on preview; do not onboard real employee documents there.
 - Global subscription pricing/billing, production environment, privacy/retention policies and country payroll specialist validation.
 - Netherlands translation. English UI remains the available preview language.
 
 Sources rechecked December 9, 2026: IRS Publication 15 (https://www.irs.gov/publications/p15), DOL state payday requirements (https://www.dol.gov/agencies/whd/state/payday), Dutch payroll employer registration (https://business.gov.nl/regulations/payroll-tax/) and payslip requirements (https://business.gov.nl/regulations/payslip/). These sources inform implementation requirements; checking them is not a completed statutory validation.
+
+## Pilot scope confirmed December 9
+User specified Texas, Arizona and Nicaragua as the first client locations. Prioritize TX/AZ employee work and residence rules plus a separate NI country pack; Netherlands remains in the broader roadmap. Nicaragua is now selectable for registration and employee jurisdictions with NIO, es-NI formatting and America/Managua. This is regional setup, not a validated payroll engine or Spanish translation.
+
+Validation sources:
+- Texas state personal income tax: https://www.texas.gov/business-taxes/taxes . No state personal income tax does not remove federal tax/FICA or employer unemployment obligations.
+- Arizona A-4 elections and missing-form handling: https://azdor.gov/business/withholding-tax and https://azdor.gov/forms/withholding-forms/arizona-withholding-percentage-election . Store the election and effective date; do not use the annual income tax rate as payroll withholding.
+- Texas employer unemployment rates: https://efte.twc.texas.gov/estimate_cbs_and_tax_rates.html . Obtain the employer's assigned rate instead of applying the new-employer rate to everyone.
+- Nicaragua INSS regimes: https://inss-princ.inss.gob.ni/index.php/tramites-37/10-afiliaciones/13-regimenes-de-afiliacion . Confirm regime, employer headcount classification and applicable rates before implementation.
+- Nicaragua DGI wage withholding: https://www.dgi.gob.ni/FAQ/periodo_fiscal_y_tarifa_del_im.htm . Verify current legislation; older worked examples can contain obsolete INSS rates.
+- Nicaragua currency: https://bcn.gob.ni/informacion-general-de-billetes-y-monedas-0 . C?rdoba is the national currency.
+
+Hosting issue found and corrected during QA: the first CLI env-add attempt returned success without persisting preview variables. Verified and saved variables through the Vercel API instead; no production environment is configured. Preview needs a new deployment after environment changes.
+
+Latest checkpoint: Global-only BIWEEKLY migration applied; independent dependencies installed and updated. TypeScript passed after regenerating stale Next route types. 22 Global/setup tests, 29 permission tests and six jurisdiction tests (including TX/AZ/NI) pass. Dependency audit still has unresolved findings; do not treat the preview as production-ready.

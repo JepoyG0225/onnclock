@@ -60,6 +60,6 @@ test('setup catalog covers recent modules with unique stable IDs and current nav
  for(const step of SETUP_STEPS){assert.ok(all.includes(step.permission));assert.ok(step.description.trim());assert.ok(step.href.startsWith('/'))}
 });
 
-test('Global country review preserves the existing setup step identity',()=>{const {SETUP_STEPS}=loader()('src/lib/onboarding/setup-journey.ts');const step=SETUP_STEPS.find(s=>s.id==='international-pilot');assert.equal(step.href,'/settings/international');assert.equal(step.automatic,null);assert.equal(step.permission,'settings:read');assert.match(step.description,/US or Netherlands/)});
+test('Global country review preserves the existing setup step identity',()=>{const {SETUP_STEPS}=loader()('src/lib/onboarding/setup-journey.ts');const step=SETUP_STEPS.find(s=>s.id==='international-pilot');assert.equal(step.href,'/settings/international');assert.equal(step.automatic,null);assert.equal(step.permission,'settings:read');assert.match(step.description,/country, currency and regional preferences/)});
 
 test('Global guide excludes unavailable financial workflows',async()=>{const f=fixture();const data=await(await f.route.GET()).json();const {isGlobalRouteAvailable}=loader()('src/lib/global/access.ts');assert.ok(data.steps.every(step=>isGlobalRouteAvailable(step.href)));});

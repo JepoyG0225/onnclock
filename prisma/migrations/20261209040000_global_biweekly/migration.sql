@@ -1,0 +1,1 @@
+ALTER TYPE "global"."PayFrequency" ADD VALUE IF NOT EXISTS 'BIWEEKLY';

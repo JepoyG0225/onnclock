@@ -20,7 +20,6 @@ import { toast } from 'sonner'
 import { useSidebar } from './SidebarContext'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { NexaChat } from './NexaChat'
-import { DesktopAppPopup } from './DesktopAppPopup'
 
 interface AppHeaderProps {
   user?: {
@@ -162,7 +161,6 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
 
         {/* Download desktop app — hidden on mobile */}
         <span className="hidden sm:inline-flex">
-          <DesktopAppPopup />
         </span>
 
         {/* Notifications */}
