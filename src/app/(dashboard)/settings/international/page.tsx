@@ -9,6 +9,7 @@ import { usePermissions } from "@/components/auth/PermissionsProvider";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import {
   COUNTRIES,
+  US_STATES,
   regionalDefaults,
   formatRegionalMoney,
   formatRegionalDate,
@@ -19,7 +20,7 @@ import {
 export default function InternationalSettings() {
   const canEdit = usePermissions().includes("settings:write");
   const [profile, setProfile] = useState<RegionalProfile>(
-      regionalDefaults("NI"),
+      regionalDefaults("US"),
     ),
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
@@ -54,7 +55,7 @@ export default function InternationalSettings() {
       if (!r.ok) throw Error(d.error);
       setProfile(d.profile);
       setSaved(true);
-      toast.success("Pilot profile saved");
+      toast.success("Country profile saved");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Unable to save");
     } finally {
@@ -75,15 +76,15 @@ export default function InternationalSettings() {
           <Globe2 className="h-7 w-7 text-[#ff5900]" />
           <div>
             <p className="text-xs uppercase tracking-wider text-orange-700">
-              OnClock Global / Pilot setup
+              OnClock Global / Country setup
             </p>
             <h1 className="mt-1 text-2xl font-semibold text-[#162d54]">
-              International workspace
+              Company country & region
             </h1>
           </div>
         </div>
         <p className="mt-4 max-w-3xl text-sm text-slate-600">
-          Prepare your regional preferences for an international pilot. This
+          Confirm the legal employment country and regional preferences. This
           profile is saved separately from active attendance and payroll
           settings. It does not activate international payroll or translate the
           application.
@@ -130,12 +131,13 @@ export default function InternationalSettings() {
               <label className="text-sm">
                 {profile.country === "US"
                   ? "State (required)"
-                  : "State / department (optional)"}
-                <input
-                  className={input}
-                  value={profile.subdivision}
-                  onChange={(e) => field("subdivision", e.target.value)}
-                />
+                  : "Province (optional)"}
+                {profile.country === "US" ? (
+                  <select className={input} value={profile.subdivision} onChange={(e) => field("subdivision", e.target.value)}>
+                    <option value="">Choose a state</option>
+                    {US_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                  </select>
+                ) : <input className={input} value={profile.subdivision} onChange={(e) => field("subdivision", e.target.value)} />}
               </label>
               <label className="text-sm">
                 Payroll currency
@@ -144,12 +146,7 @@ export default function InternationalSettings() {
                   value={profile.currency}
                   onChange={(e) => field("currency", e.target.value)}
                 >
-                  {(profile.country === "NI"
-                    ? ["NIO", "USD"]
-                    : profile.country === "PH"
-                      ? ["PHP"]
-                      : ["USD"]
-                  ).map((c) => (
+                  {[COUNTRIES[profile.country].currency].map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </select>
@@ -161,9 +158,7 @@ export default function InternationalSettings() {
                   value={profile.locale}
                   onChange={(e) => field("locale", e.target.value)}
                 >
-                  <option value="es-NI">Spanish - Nicaragua</option>
-                  <option value="en-US">English - United States</option>
-                  <option value="en-PH">English - Philippines</option>
+                  {(profile.country === "US" ? ["en-US"] : ["nl-NL", "en-NL"]).map((locale) => <option key={locale} value={locale}>{locale}</option>)}
                 </select>
               </label>
               <label className="text-sm">
@@ -176,7 +171,7 @@ export default function InternationalSettings() {
                 />
                 <datalist id="pilot-timezones">
                   {[
-                    "America/Managua",
+                    "Europe/Amsterdam",
                     "America/New_York",
                     "America/Chicago",
                     "America/Denver",
@@ -184,7 +179,6 @@ export default function InternationalSettings() {
                     "America/Phoenix",
                     "Pacific/Honolulu",
                     "America/Anchorage",
-                    "Asia/Manila",
                   ].map((z) => (
                     <option key={z} value={z} />
                   ))}
@@ -239,12 +233,12 @@ export default function InternationalSettings() {
             </fieldset>
             <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">
               <span className="text-xs text-slate-500">
-                {saved ? "Pilot profile saved" : "Not saved"}
+                {saved ? "Country profile saved" : "Not saved"}
               </span>
               <PermissionGate permission="settings:write">
                 <Button disabled={saving} onClick={save}>
                   <Save className="mr-2 h-4 w-4" />
-                  {saving ? "Saving..." : "Save pilot profile"}
+                  {saving ? "Saving..." : "Save country profile"}
                 </Button>
               </PermissionGate>
             </div>
@@ -262,7 +256,7 @@ export default function InternationalSettings() {
               </p>
             </section>
             <section className="rounded-2xl border bg-white p-5">
-              <h2 className="font-semibold">Pilot readiness</h2>
+              <h2 className="font-semibold">Country readiness</h2>
               <div className="mt-4 space-y-4">
                 {PILOT_READINESS.map((item) => (
                   <div
@@ -286,9 +280,7 @@ export default function InternationalSettings() {
                 ))}
               </div>
               <p className="mt-5 border-t pt-4 text-xs text-slate-500">
-                Existing Philippine operations remain unchanged. International
-                signup and statutory payroll are not enabled in this pilot
-                setup.
+                Statutory payroll remains unavailable until country-specific rules are validated. Employee work and residence jurisdictions must also be configured before payroll.
               </p>
             </section>
           </aside>

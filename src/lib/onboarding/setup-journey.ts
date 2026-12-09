@@ -1,7 +1,7 @@
 import type { Permission } from '@/lib/auth/permissions'
 export type SetupStep = { id: string; module: string; title: string; description: string; href: string; permission: Permission; automatic: string | null; pro: boolean }
 export const SETUP_STEPS: SetupStep[] = [
-  { id: 'international-pilot', module: 'Company & access', title: 'Review international pilot setup', description: 'Optional: prepare a country, currency and locale profile for an international pilot. No profile is required for existing Philippine operations.', href: '/settings/international', permission: 'settings:read', automatic: null, pro: false },
+  { id: 'international-pilot', module: 'Company & access', title: 'Review company country and region', description: 'Confirm US or Netherlands regional preferences. Review employee work and residence jurisdictions separately before payroll.', href: '/settings/international', permission: 'settings:read', automatic: null, pro: false },
   {
     "id": "company",
     "module": "Company & access",

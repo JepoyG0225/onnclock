@@ -1,31 +1,16 @@
 import { z } from "zod";
+export const US_STATES = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(" ");
 export const COUNTRIES = {
-  PH: {
-    name: "Philippines",
-    currency: "PHP",
-    locale: "en-PH",
-    timezone: "Asia/Manila",
-  },
-  NI: {
-    name: "Nicaragua",
-    currency: "NIO",
-    locale: "es-NI",
-    timezone: "America/Managua",
-  },
-  US: {
-    name: "United States",
-    currency: "USD",
-    locale: "en-US",
-    timezone: "America/New_York",
-  },
+ US: { name: "United States", currency: "USD", locale: "en-US", timezone: "America/New_York" },
+ NL: { name: "Netherlands", currency: "EUR", locale: "nl-NL", timezone: "Europe/Amsterdam" },
 } as const;
 export type CountryCode = keyof typeof COUNTRIES;
 export const regionalProfileSchema = z
   .object({
-    country: z.enum(["PH", "NI", "US"]),
+    country: z.enum(["US", "NL"]),
     subdivision: z.string().trim().max(80).default(""),
-    currency: z.enum(["PHP", "NIO", "USD"]),
-    locale: z.enum(["en-PH", "en-US", "es-NI"]),
+    currency: z.enum(["USD", "EUR"]),
+    locale: z.enum(["en-US", "nl-NL", "en-NL"]),
     timezone: z
       .string()
       .max(100)
@@ -46,24 +31,13 @@ export const regionalProfileSchema = z
   })
   .strict()
   .superRefine((value, ctx) => {
-    if (value.country === "US" && !value.subdivision)
-      ctx.addIssue({
-        code: "custom",
-        path: ["subdivision"],
-        message: "Enter the state where employees work.",
-      });
-    const currencies =
-      value.country === "NI"
-        ? ["NIO", "USD"]
-        : value.country === "PH"
-          ? ["PHP"]
-          : ["USD"];
-    if (!currencies.includes(value.currency))
-      ctx.addIssue({
-        code: "custom",
-        path: ["currency"],
-        message: "Choose a supported currency for this country.",
-      });
+    if (value.country === "US" && !US_STATES.includes(value.subdivision))
+      ctx.addIssue({ code: "custom", path: ["subdivision"], message: "Choose a valid US state or District of Columbia." });
+    if (value.currency !== COUNTRIES[value.country].currency)
+      ctx.addIssue({ code: "custom", path: ["currency"], message: "Currency must match the employment country." });
+    const locales = value.country === "US" ? ["en-US"] : ["nl-NL", "en-NL"];
+    if (!locales.includes(value.locale))
+      ctx.addIssue({ code: "custom", path: ["locale"], message: "Choose a supported locale for this country." });
   });
 export type RegionalProfile = z.infer<typeof regionalProfileSchema>;
 export function regionalDefaults(country: CountryCode): RegionalProfile {
@@ -75,7 +49,7 @@ export function regionalDefaults(country: CountryCode): RegionalProfile {
     timezone,
     subdivision: "",
     workDays: [1, 2, 3, 4, 5],
-    payFrequency: "SEMIMONTHLY",
+    payFrequency: country === "NL" ? "MONTHLY" : "BIWEEKLY",
   };
 }
 export function formatRegionalMoney(
@@ -100,7 +74,7 @@ export function formatRegionalDate(
 }
 export const PILOT_READINESS = [
   { title: "Regional profile and format preview", ready: true },
-  { title: "Spanish interface translation", ready: false },
+  { title: "Dutch interface translation", ready: false },
   { title: "Attendance, leave and report time-zone audit", ready: false },
   { title: "Local employment and statutory payroll validation", ready: false },
   { title: "Country-specific reporting and payroll exports", ready: false },
