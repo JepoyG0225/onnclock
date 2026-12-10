@@ -1,3 +1,4 @@
+import { globalSubscriptionEnabled } from '@/lib/feature-gates'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { cookies } from 'next/headers'
@@ -27,11 +28,9 @@ export async function getHrisProEnabled(): Promise<boolean> {
 
   const sub = await prisma.subscription.findUnique({
     where: { companyId },
-    select: { status: true, pricePerSeat: true },
+    select: { status: true, plan: true, trialEndsAt: true, currentPeriodEnd: true },
   })
   if (!sub) return false
 
-  const isTrial = sub.status === 'TRIAL'
-  const pricePerSeat = Number(sub.pricePerSeat ?? 0)
-  return isTrial || pricePerSeat >= 100
+  return globalSubscriptionEnabled(sub)
 }

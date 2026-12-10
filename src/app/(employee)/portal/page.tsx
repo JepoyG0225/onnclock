@@ -74,8 +74,8 @@ export default async function PortalHomePage() {
   const tomorrow = new Date(today)
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
 
-  const sub = await getCompanySubscription(companyId).catch(() => ({ pricePerSeat: 0, isTrial: false }))
-  const tasksEnabled = hasHrisProFeature(sub.pricePerSeat) || sub.isTrial
+  const sub = await getCompanySubscription(companyId).catch(() => ({ pricePerSeat: 0, isTrial: false, hrisPro: false }))
+  const tasksEnabled = sub.hrisPro
 
   // ONE $transaction rather than five parallel awaits.
   //

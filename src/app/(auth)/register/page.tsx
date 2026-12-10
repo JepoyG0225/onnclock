@@ -1,5 +1,5 @@
 'use client'
-import { globalFetch as fetch } from '@/lib/global/paths'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
 
 
 import { COUNTRIES, US_STATES, regionalDefaults, type CountryCode } from '@/lib/international/region'
@@ -65,7 +65,7 @@ export default function RegisterPage() {
       const configuredBaseDomain = process.env.NEXT_PUBLIC_PORTAL_BASE_DOMAIN
       const protocol = typeof window !== 'undefined' ? window.location.protocol : 'https:'
       const host = configuredBaseDomain || (typeof window !== 'undefined' ? window.location.host : '')
-      setSuccess({ portalUrl: `${protocol}//${host}/portal` })
+      setSuccess({ portalUrl: `${protocol}//${host}${globalPath('/portal')}` })
     } catch {
       toast.error('An unexpected error occurred.')
     } finally {

@@ -1,3 +1,5 @@
+import { globalSubscriptionEnabled } from '@/lib/feature-gates'
+import { effectiveSubscriptionStatus } from '@/lib/billing/subscription-status'
 import { CompanySetupJourney } from '@/components/onboarding/CompanySetupJourney'
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
@@ -65,7 +67,7 @@ export default async function DashboardLayout({
     pendingBudgetRequisitions: 0,
     pendingCashAdvances: 0,
   }
-  let sub: { status: string; trialEndsAt: Date | null; currentPeriodEnd: Date | null; pricePerSeat?: unknown } | null = null
+  let sub: { plan: string; status: 'TRIAL'|'ACTIVE'|'PAST_DUE'|'CANCELLED'|'EXPIRED'; trialEndsAt: Date | null; currentPeriodEnd: Date | null; pricePerSeat?: unknown } | null = null
 
   // Wrap each query in a hard 4s timeout — a hung Prisma call (pool
   // exhaustion during a burst, blocked connection from another region)
@@ -90,7 +92,7 @@ export default async function DashboardLayout({
       ? withTimeout(
           prisma.subscription.findUnique({
             where: { companyId },
-            select: { status: true, trialEndsAt: true, currentPeriodEnd: true, pricePerSeat: true },
+            select: { status: true, plan: true, trialEndsAt: true, currentPeriodEnd: true, pricePerSeat: true },
           }),
           4000,
           'subscription',
@@ -121,15 +123,12 @@ export default async function DashboardLayout({
   let expiryNoticeIsTrial = true
   let hrisProEnabled = true // default on for SUPER_ADMIN / no subscription
   if (sub) {
-    const computedStatus =
-      sub.status === 'TRIAL' && sub.trialEndsAt && sub.trialEndsAt < new Date()
-        ? 'EXPIRED'
-        : sub.status
+    const computedStatus = effectiveSubscriptionStatus(sub)
     subStatus = computedStatus
     trialEndsAt = sub.trialEndsAt ? sub.trialEndsAt.toISOString() : null
     const isTrial = sub.status === 'TRIAL'
     const pricePerSeat = Number(sub.pricePerSeat ?? 0)
-    hrisProEnabled = isTrial || pricePerSeat >= 100
+    hrisProEnabled = globalSubscriptionEnabled(sub)
 
     // Pick the relevant expiry date for the in-app warning
     if (isTrial && sub.trialEndsAt) {

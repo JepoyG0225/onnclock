@@ -61,26 +61,12 @@ export function getStoragePlanInfo(
   let isTopTier: boolean
   let upgradePricePerSeat: number | null
 
-  if (pricePerSeat >= PLAN_PRICE.HRIS_PRO) {
-    planName = 'Pro'
-    baseLimitBytes = 20 * GB
-    baseLimitLabel = '20 GB'
-    isTopTier = true
-    upgradePricePerSeat = null
-  } else if (pricePerSeat >= PLAN_PRICE.BASE) {
-    planName = 'Basic'
-    baseLimitBytes = 5 * GB
-    baseLimitLabel = '5 GB'
-    isTopTier = false
-    upgradePricePerSeat = PLAN_PRICE.HRIS_PRO
-  } else {
-    // Trial or no subscription
-    planName = 'Trial'
-    baseLimitBytes = 200 * MB
-    baseLimitLabel = '200 MB'
-    isTopTier = false
-    upgradePricePerSeat = PLAN_PRICE.HRIS_PRO
-  }
+  // Global pilot capacity is independent of Philippine subscription prices.
+  planName = 'Global pilot'
+  baseLimitBytes = 200 * MB
+  baseLimitLabel = '200 MB'
+  isTopTier = true
+  upgradePricePerSeat = null
 
   const limitBytes = baseLimitBytes + addOnBytes
   const limitLabel = addOnGb > 0

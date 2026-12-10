@@ -111,7 +111,7 @@ export async function performClockOut(req: NextRequest, ctx: AuthContext, verifi
 
   const screenCaptureActive =
     (company?.screenCaptureEnabled ?? false) &&
-    hasScreenCaptureFeature(sub.pricePerSeat, sub.isTrial)
+    sub.hrisPro
 
   // Browser clock-out is blocked when screen monitoring is enforced so
   // the desktop app's final capture lands in the audit trail. We only

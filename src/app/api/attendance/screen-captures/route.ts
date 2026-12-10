@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
   if (!employee) return NextResponse.json({ error: 'Employee not found' }, { status: 404 })
 
-  const entitled = hasScreenCaptureFeature(sub.pricePerSeat, sub.isTrial)
+  const entitled = sub.hrisPro
   const enabled  = entitled && (company?.screenCaptureEnabled ?? false)
   if (!enabled) {
     return NextResponse.json({ error: 'Screen capture is not enabled for this company' }, { status: 403 })

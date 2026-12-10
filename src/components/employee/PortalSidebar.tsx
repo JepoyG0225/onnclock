@@ -25,7 +25,7 @@ const ALL_NAV_TABS = [
   { href: '/portal/tasks',               label: 'My Tasks',     icon: ListChecks,      exact: false, pro: false, budgetReq: false, tasks: true },
   { href: '/portal/leaves',              label: 'Leave',        icon: CalendarUserIcon, exact: false, pro: false, budgetReq: false, tasks: false },
   { href: '/portal/time-corrections',    label: 'Time Fixes',   icon: ClipboardEdit,   exact: false, pro: false, budgetReq: false, tasks: false },
-  { href: '/portal/payslips',            label: 'Payslips',     icon: CreditCard,      exact: false, pro: false, budgetReq: false, tasks: false },
+  { href: '/portal/global-payslips',            label: 'Payslips',     icon: CreditCard,      exact: false, pro: false, budgetReq: false, tasks: false },
   { href: '/portal/loans',               label: 'Loans & CA',   icon: Banknote,        exact: false, pro: false, budgetReq: false, tasks: false },
   { href: '/portal/budget-requisitions', label: 'Budget Req.',  icon: ClipboardList,   exact: false, pro: false, budgetReq: true,  tasks: false },
   { href: '/portal/hr-documents', label: 'HR Documents & Data', icon: FileText, exact: false, pro: false, budgetReq: false, tasks: false },

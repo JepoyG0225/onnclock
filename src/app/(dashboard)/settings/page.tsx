@@ -420,7 +420,7 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="storage" className="mt-4">
-          <StorageTab />
+          <GlobalStorageTab />
         </TabsContent>
 
       </Tabs>
@@ -915,4 +915,12 @@ function StorageTab() {
       </Card>
     </div>
   )
+}
+
+function GlobalStorageTab(){
+ const [data,setData]=useState<StorageData|null>(null),[error,setError]=useState(false)
+ useEffect(()=>{fetch('/api/settings/storage').then(async r=>{if(!r.ok)throw Error('Unavailable');setData(await r.json())}).catch(()=>setError(true))},[])
+ if(error)return <p role="alert">Unable to load storage. Refresh and try again.</p>
+ if(!data)return <AppSpinner/>
+ return <section className="rounded-2xl border bg-white p-6 text-[#162d54]"><h2 className="text-xl font-semibold">Company storage</h2><p className="mt-2 text-sm text-slate-500">Private storage for your Global workspace.</p><p className="mt-5 text-2xl font-semibold">{data.usedLabel} <span className="text-sm font-normal">of {data.limitLabel}</span></p><div className="my-4 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-[#ff5900]" style={{width:Math.min(100,data.usedPct)+'%'}}/></div><p className="text-sm">Pilot storage capacity is managed by OnClock. <a className="underline" href="mailto:support@onclockph.com">Contact us</a> for more capacity.</p></section>
 }

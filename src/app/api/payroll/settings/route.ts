@@ -332,7 +332,7 @@ export async function GET() {
     // Surface Pro entitlement so the UI can lock Pro-only toggles like
     // "Include break in ND" without making a separate request.
     const sub = await getCompanySubscription(ctx.companyId)
-    const proEntitled = sub.isTrial || hasHrisProFeature(sub.pricePerSeat)
+    const proEntitled = sub.hrisPro
 
     return NextResponse.json({
       settings: resolved,

@@ -31,6 +31,7 @@ export const PATH_REQUIRED_PERMISSIONS: Array<{
     prefix: "/organization",
     required: ["departments:write", "employees:read"],
   },
+  { prefix: "/global-payroll", required: ["payroll:read"] },
   // Legacy routes, kept as redirects into the tabs above.
   { prefix: "/departments", required: ["departments:write", "employees:read"] },
   { prefix: "/positions", required: ["departments:write", "employees:read"] },

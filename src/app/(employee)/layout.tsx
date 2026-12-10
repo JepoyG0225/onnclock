@@ -38,7 +38,7 @@ export default async function EmployeePortalLayout({
 
   let company: Awaited<ReturnType<typeof getCompanyLite>> | undefined
   let employee: Awaited<ReturnType<typeof getEmployeeLiteByUser>> = null
-  let sub = { pricePerSeat: 0, isTrial: false }
+  let sub = { pricePerSeat: 0, isTrial: false, hrisPro: false }
   let pausedEmployees = { ids: [] as string[], details: [] as Array<{ id: string; firstName: string; lastName: string; employeeNo: string; createdAt: Date }> }
 
   if (session.user.companyId) {
@@ -97,8 +97,8 @@ export default async function EmployeePortalLayout({
   }
 
   // Pro/Trial-only features â€” also available during trial so companies can evaluate them.
-  const isProOrTrial = hasHrisProFeature(sub.pricePerSeat) || sub.isTrial
-  const isProPlan = hasHrisProFeature(sub.pricePerSeat)
+  const isProOrTrial = sub.hrisPro
+  const isProPlan = sub.hrisPro
   const showDisciplinary = isProOrTrial
   const showBudgetReq = isProPlan
   // Task Management is HRIS-Pro (src/lib/tasks/guard.ts enforces it server-side).

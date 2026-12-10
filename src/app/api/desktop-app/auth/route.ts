@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
 
   const { companyId, role, company } = membership
   const sub = await getCompanySubscription(companyId)
-  const screenCaptureEntitled = hasScreenCaptureFeature(sub.pricePerSeat, sub.isTrial)
+  const screenCaptureEntitled = sub.hrisPro
 
   const token = createDesktopToken({
     userId: user.id,

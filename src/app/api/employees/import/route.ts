@@ -88,6 +88,7 @@ export async function POST(req: NextRequest) {
   const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: '' })
 
   // rows[0] = header, rows[1] = sample, rows[2..] = data
+  if (String(rows[0]?.[18] ?? '') !== 'Bank Name' || String(rows[0]?.[19] ?? '') !== 'Bank Account No') return NextResponse.json({ error: 'Download the current Global employee template. This file uses an incompatible column layout.' }, { status: 422 })
   const dataRows = rows.slice(2) // skip header (row 1) and sample (row 2)
 
   // Pre-fetch departments and positions for this company (for name lookup)
@@ -135,12 +136,8 @@ export async function POST(req: NextRequest) {
     // 15 Rate Type
     // 16 Basic Salary *
     // 17 Pay Frequency
-    // 18 SSS No
-    // 19 TIN No
-    // 20 PhilHealth No
-    // 21 Pag-IBIG No
-    // 22 Bank Name
-    // 23 Bank Account No
+    // 18 Bank Name
+    // 19 Bank Account No
 
     const employeeNo = toStr(row[0])
     const lastName = toStr(row[1])
@@ -160,12 +157,9 @@ export async function POST(req: NextRequest) {
     const rateTypeRaw = toStr(row[15])
     const basicSalaryRaw = row[16]
     const payFrequencyRaw = toStr(row[17])
-    const sssNo = toStr(row[18]) || null
-    const tinNo = toStr(row[19]) || null
-    const philhealthNo = toStr(row[20]) || null
-    const pagibigNo = toStr(row[21]) || null
-    const bankName = toStr(row[22]) || null
-    const bankAccountNo = toStr(row[23]) || null
+    const sssNo = null, tinNo = null, philhealthNo = null, pagibigNo = null
+    const bankName = toStr(row[18]) || null
+    const bankAccountNo = toStr(row[19]) || null
 
     // Skip sample row if it slipped through
     if (employeeNo === 'EMP-001') {

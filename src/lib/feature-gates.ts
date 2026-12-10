@@ -1,4 +1,6 @@
 import { prisma } from '@/lib/prisma'
+import { effectiveSubscriptionStatus } from '@/lib/billing/subscription-status'
+export function globalSubscriptionEnabled(sub: {status:'TRIAL'|'ACTIVE'|'PAST_DUE'|'CANCELLED'|'EXPIRED';plan:string;trialEndsAt?:Date|null;currentPeriodEnd?:Date|null}|null){if(!sub)return false;const status=effectiveSubscriptionStatus(sub);return status==='TRIAL'||status==='ACTIVE'&&sub.plan==='PRO'}
 
 export const PLAN_PRICE = {
   BASE: 50,
@@ -14,14 +16,15 @@ export async function getCompanyPricePerSeat(companyId: string): Promise<number>
   return Number(subscription?.pricePerSeat ?? 0)
 }
 
-export async function getCompanySubscription(companyId: string): Promise<{ pricePerSeat: number; isTrial: boolean }> {
+export async function getCompanySubscription(companyId: string): Promise<{ pricePerSeat: number; isTrial: boolean; hrisPro: boolean }> {
   const subscription = await prisma.subscription.findUnique({
     where: { companyId },
-    select: { pricePerSeat: true, status: true },
+    select: { pricePerSeat: true, status: true, plan: true, trialEndsAt: true, currentPeriodEnd: true },
   })
   return {
     pricePerSeat: Number(subscription?.pricePerSeat ?? 0),
-    isTrial: subscription?.status === 'TRIAL',
+    isTrial: !!subscription && effectiveSubscriptionStatus(subscription) === 'TRIAL',
+    hrisPro: globalSubscriptionEnabled(subscription),
   }
 }
 
@@ -61,5 +64,5 @@ export function isDesktopApp(userAgent: string): boolean {
  */
 export async function checkHrisProAccess(companyId: string): Promise<boolean> {
   const sub = await getCompanySubscription(companyId)
-  return sub.isTrial || hasHrisProFeature(sub.pricePerSeat)
+  return sub.hrisPro
 }

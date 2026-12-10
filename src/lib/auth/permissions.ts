@@ -180,6 +180,7 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   // Payroll & finance
   '/payroll/settings': 'settings:write',
   '/payroll': 'payroll:read',
+  '/global-payroll': 'payroll:read',
   '/thirteenth-month': 'payroll:read',
   '/tax-annualization': 'payroll:read',
   '/final-pay': 'payroll:write',
@@ -357,7 +358,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
   {
     group: 'Payroll & Finance',
     pages: [
-      { key: 'payroll',            label: 'Payroll Runs',             permission: 'payroll:read', paths: ["/payroll"] },
+      { key: 'payroll',            label: 'Payroll Runs',             permission: 'payroll:read', paths: ["/payroll", "/global-payroll"] },
       { key: 'pay_operations', label: 'Payroll cost planning & remittance reports', permission: 'payroll:read', paths: ['/payroll/operations'] },
       { key: 'remittance_manage', label: 'Prepare remittances / Record payments & receipts', permission: 'compliance:manage' },
       { key: 'pay_reconciliation', label: 'Payroll Reconciliation', permission: 'payroll:read', paths: ['/payroll/reconciliation'] },

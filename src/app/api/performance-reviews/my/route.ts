@@ -10,7 +10,7 @@ export async function GET() {
   if (error) return error
 
   const sub = await getCompanySubscription(ctx.companyId)
-  if (!hasHrisProFeature(sub.pricePerSeat) && !sub.isTrial) {
+  if (!sub.hrisPro) {
     return NextResponse.json({ reviews: [] })
   }
 

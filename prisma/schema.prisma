@@ -350,6 +350,7 @@ enum DemoStatus {
 }
 
 model Company {
+  globalPayRuns GlobalPayRun[]
   jurisdictionRecords EmployeeJurisdiction[]
   globalPilotProfile Json?
   globalDeductionConfig Json?
@@ -628,6 +629,7 @@ model PayGrade {
 // ─────────────────────────────────────────────
 
 model Employee {
+  globalPayEntries GlobalPayEntry[]
   jurisdictionRecords EmployeeJurisdiction[]
   id         String  @id @default(cuid())
   companyId  String
@@ -3532,4 +3534,48 @@ model EmployeeJurisdiction {
   @@unique([employeeId, effectiveFrom])
   @@index([companyId, employeeId, effectiveFrom])
   @@map("employee_jurisdictions")
+}
+
+
+// Global employer-reviewed payroll, isolated from the Philippine statutory engine.
+model GlobalPayRun {
+ id String @id @default(cuid())
+ companyId String
+ title String
+ periodStart DateTime @db.Date
+ periodEnd DateTime @db.Date
+ payDate DateTime @db.Date
+ frequency String
+ currency String
+ country String
+ timezone String
+ status String @default("DRAFT")
+ version Int @default(0)
+ rules Json
+ companySnapshot Json
+ totals Json @default("{}")
+ createdBy String
+ approvedBy String?
+ approvedAt DateTime?
+ paidAt DateTime?
+ paymentReference String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ company Company @relation(fields:[companyId], references:[id], onDelete:Restrict)
+ entries GlobalPayEntry[]
+ @@index([companyId, periodStart])
+ @@map("global_pay_runs")
+}
+model GlobalPayEntry {
+ id String @id @default(cuid())
+ runId String
+ employeeId String
+ snapshot Json
+ input Json
+ result Json @default("{}")
+ run GlobalPayRun @relation(fields:[runId],references:[id],onDelete:Cascade)
+ employee Employee @relation(fields:[employeeId],references:[id],onDelete:Restrict)
+ @@unique([runId,employeeId])
+ @@index([employeeId])
+ @@map("global_pay_entries")
 }

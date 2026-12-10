@@ -45,11 +45,7 @@ export default auth(async (req) => {
   }
 
   // Only enforce canonical host when explicitly configured.
-  if (isVercelHost && configuredPublicHost) {
-    const canonical = buildRedirectUrl(req.nextUrl.pathname)
-    canonical.search = req.nextUrl.search
-    return NextResponse.redirect(canonical, 308)
-  }
+
 
   const incomingPath = req.nextUrl.pathname
   const logicalPath = GLOBAL_BASE_PATH && (incomingPath === GLOBAL_BASE_PATH || incomingPath.startsWith(GLOBAL_BASE_PATH + '/')) ? incomingPath.slice(GLOBAL_BASE_PATH.length) || '/' : incomingPath
@@ -102,6 +98,7 @@ export default auth(async (req) => {
   }
 
   if (isApi) {
+    if ((logicalPath === '/api/admin' || logicalPath.startsWith('/api/admin/')) && role !== 'SUPER_ADMIN') return NextResponse.json({error:'System administrator access required.'},{status:403})
     const method = req.method.toUpperCase()
     const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(method)
     const isStopPreview = logicalPath === '/api/admin/impersonate' && method === 'DELETE'

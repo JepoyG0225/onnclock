@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   if (!await ctxHasPermission(ctx, 'offboarding:manage')) return NextResponse.json({ error: 'Offboarding management permission required.' }, { status: 403 })
 
   const sub = await getCompanySubscription(ctx.companyId)
-  if (!hasHrisProFeature(sub.pricePerSeat) && !sub.isTrial) {
+  if (!sub.hrisPro) {
     return NextResponse.json({ error: 'Offboarding requires a Pro subscription.' }, { status: 403 })
   }
 
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
   if (!await ctxHasPermission(ctx, 'offboarding:manage')) return NextResponse.json({ error: 'Offboarding management permission required.' }, { status: 403 })
 
   const sub = await getCompanySubscription(ctx.companyId)
-  if (!hasHrisProFeature(sub.pricePerSeat) && !sub.isTrial) {
+  if (!sub.hrisPro) {
     return NextResponse.json({ error: 'Offboarding requires a Pro subscription.' }, { status: 403 })
   }
 

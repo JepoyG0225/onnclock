@@ -21,7 +21,7 @@ export async function getHrisProAccess(companyId: string): Promise<{
 }> {
   const sub = await getCompanySubscription(companyId)
   return {
-    entitled: sub.isTrial || hasHrisProFeature(sub.pricePerSeat),
+    entitled: sub.hrisPro,
     currentPricePerSeat: sub.pricePerSeat,
     requiredPricePerSeat: PLAN_PRICE.HRIS_PRO,
     isTrial: sub.isTrial,
@@ -40,7 +40,7 @@ export async function requireHrisProApi(companyId: string): Promise<NextResponse
 
   return NextResponse.json(
     {
-      error: `Pro features require the Php ${access.requiredPricePerSeat} per employee plan.`,
+      error: 'Your Global pilot access is inactive. Contact OnClock to activate or extend it.',
       feature: {
         entitled: false,
         currentPricePerSeat: access.currentPricePerSeat,
@@ -59,10 +59,10 @@ export async function requireHrisProApi(companyId: string): Promise<NextResponse
  */
 export async function requireHrisProOrTrialApi(companyId: string): Promise<NextResponse | null> {
   const sub = await getCompanySubscription(companyId)
-  if (hasHrisProFeature(sub.pricePerSeat) || sub.isTrial) return null
+  if (sub.hrisPro) return null
   return NextResponse.json(
     {
-      error: `This is a Pro feature. Upgrade to the Php ${PLAN_PRICE.HRIS_PRO}/seat plan to unlock it.`,
+      error: 'Your Global pilot access is inactive. Contact OnClock to activate or extend it.',
       notEntitled: true,
       feature: {
         entitled: false,

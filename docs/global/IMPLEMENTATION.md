@@ -141,3 +141,14 @@ This checkpoint supersedes older storage, dependency, and deduction status above
 - Local real-browser admin login, report navigation, and mobile employee login passed with no root-path requests. The temporary synthetic employee and user were removed after testing.
 - 75 focused tests, 30 permission tests and TypeScript passed. Prefixed protected deployment built successfully. NEXT_PUBLIC_GLOBAL_BASE_PATH=/global is saved for future preview builds.
 - This does not enable PH production rewrites or publish Global application routes on onclockph.com. Production routing still requires the final hosted checks and a controlled PH rewrite. Marketing remains live at /global.
+
+
+### December 10: employer-reviewed payroll and launch preparation
+- Added separate Global payroll tables, run preparation, employee-level review, fixed/percentage/reviewed deductions, employer costs, approval locking, manual payment recording, CSV registers and employee PDF payslips. No Philippine engine is used. Monthly salaries annualize by frequency; hourly/daily pay uses reviewed units; partial periods require explicit adjustments.
+- Server-side tenant/role/department checks, optimistic versions, row locks, overlap prevention, negative-net-pay blocking and frozen calculation inputs are enforced. Approved amounts cannot be edited or voided. No bank transfer or statutory filing is performed.
+- Global-only migration applied; restricted runtime role has zero PH table privileges. Synthetic full payroll lifecycle passed; PDF visually inspected and fits one page for ordinary records.
+- Removed Philippine import identifier fields, made expense payment dates company-local, disabled inherited hard-coded operator/subscription seed routes and added a system-admin API gate.
+- Manual pilot access now depends on active subscription state rather than Philippine seat pricing. Expired access shows a support notice instead of linking to unavailable PH billing. Storage pilot quota is 200 MB plus manually provisioned capacity; no storage checkout is enabled.
+- `scripts/global-pilot.cjs` inspects by default; activation requires explicit company, Global system operator, seats, expiry and reason, and creates an audit record. No invitations, invoices or payments are sent.
+- SMTP remains deferred by the user. Native/offline clients, statutory calculation/filing, and subscription checkout are unavailable. English remains the UI language.
+- Production routing and final hosted verification are in progress; do not infer launch completion from this checkpoint.

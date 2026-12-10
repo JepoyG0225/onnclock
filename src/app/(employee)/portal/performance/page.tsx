@@ -22,10 +22,10 @@ export default async function PortalPerformancePage() {
 
   const companyId = session.user.companyId
   const sub = companyId
-    ? await getCompanySubscription(companyId).catch(() => ({ pricePerSeat: 0, isTrial: false }))
-    : { pricePerSeat: 0, isTrial: false }
+    ? await getCompanySubscription(companyId).catch(() => ({ pricePerSeat: 0, isTrial: false, hrisPro: false }))
+    : { pricePerSeat: 0, isTrial: false, hrisPro: false }
 
-  const showDisciplinary = hasHrisProFeature(sub.pricePerSeat) || sub.isTrial
+  const showDisciplinary = sub.hrisPro
 
   return <PerformanceTabs showDisciplinary={showDisciplinary} />
 }

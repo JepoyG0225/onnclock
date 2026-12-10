@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   const HR_ROLES_SET = new Set(HR_ROLES)
   if (!HR_ROLES_SET.has(ctx.role)) {
     const sub = await getCompanySubscription(ctx.companyId)
-    if (!hasHrisProFeature(sub.pricePerSeat) && !sub.isTrial) {
+    if (!sub.hrisPro) {
       return NextResponse.json(
         { error: 'Disciplinary records require a Pro subscription.', notEntitled: true },
         { status: 403 }

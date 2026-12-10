@@ -19,10 +19,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (c.updatedAt.toISOString() !== a.updatedAt) return NextResponse.json({ error: 'This claim changed. Refresh and review its latest status.' }, { status: 409 })
   const violation = expenseActionError(a.action, { status: c.status, amount: Number(c.amount), hasReceipt: hasExpenseReceipts(c) }, c.employeeId === employeeId, canApprove, a.action === 'APPROVE' ? a.approvedAmount : undefined)
   if (violation) return NextResponse.json({ error: violation }, { status: 403 })
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date())
+  const region = await prisma.company.findUniqueOrThrow({ where: { id: ctx.companyId }, select: { timezone: true } })
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: region.timezone || 'UTC' }).format(new Date())
   if (a.action === 'SUBMIT' && c.expenseDate.toISOString().slice(0,10) > today) return NextResponse.json({ error: 'Expense date cannot be in the future.' }, { status: 422 })
   if (a.action === 'PAY' && c.approvedAmount == null) return NextResponse.json({ error: 'This legacy claim has no approved amount. Resolve its approval amount before settlement.' }, { status: 422 })
-  if (a.action === 'PAY' && (a.paymentDate > today || a.paymentDate < ((c.reviewedAt ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(c.reviewedAt) : null) ?? c.expenseDate.toISOString().slice(0,10)))) return NextResponse.json({ error: 'Payment date must be between approval and today.' }, { status: 422 })
+  if (a.action === 'PAY' && (a.paymentDate > today || a.paymentDate < ((c.reviewedAt ? new Intl.DateTimeFormat('en-CA', { timeZone: region.timezone || 'UTC' }).format(c.reviewedAt) : null) ?? c.expenseDate.toISOString().slice(0,10)))) return NextResponse.json({ error: 'Payment date must be between approval and today.' }, { status: 422 })
   if (a.action === 'APPROVE' && a.approvedAmount < Number(c.amount) && a.note.length < 3) return NextResponse.json({ error: 'Explain the reduced approval amount.' }, { status: 422 })
   if (a.action === 'EDIT' && a.fields.category !== c.category) {
     const company = await prisma.company.findUniqueOrThrow({ where: { id: ctx.companyId }, select: { expenseClaimTypes: true } })

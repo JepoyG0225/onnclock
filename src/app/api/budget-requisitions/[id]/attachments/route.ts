@@ -12,7 +12,7 @@ const HR_ROLES = new Set(['COMPANY_ADMIN', 'HR_MANAGER', 'PAYROLL_OFFICER', 'SUP
 async function checkBudgetReqAccess(ctx: { role?: string | null; companyId?: string | null }): Promise<NextResponse | null> {
   if (HR_ROLES.has(ctx.role ?? '')) return null
   const sub = await getCompanySubscription(ctx.companyId ?? '')
-  if (hasHrisProFeature(sub.pricePerSeat) || sub.isTrial) return null
+  if (sub.hrisPro) return null
   return NextResponse.json(
     { error: 'Budget Requisitions require a Pro or Trial subscription.', notEntitled: true },
     { status: 403 }

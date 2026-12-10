@@ -1,3 +1,4 @@
+import { globalSubscriptionEnabled } from '@/lib/feature-gates'
 import { globalPublicOrigin } from '@/lib/global/account-security'
 import { faceBetaAvailable } from '@/lib/face/availability'
 import { NextRequest, NextResponse } from 'next/server'
@@ -210,13 +211,13 @@ export async function PATCH(req: NextRequest) {
     // would see the save silently downgrade the value to false.
     const subscription = await prisma.subscription.findUnique({
       where: { companyId: ctx.companyId },
-      select: { pricePerSeat: true, status: true },
+      select: { pricePerSeat: true, status: true, plan: true, trialEndsAt: true, currentPeriodEnd: true },
     })
     const isTrialSub = subscription?.status === 'TRIAL'
-    const isScreenCaptureEntitled = isTrialSub || Number(subscription?.pricePerSeat ?? 0) >= 70
+    const isScreenCaptureEntitled = globalSubscriptionEnabled(subscription)
     if ((parsed.data.screenCaptureEnabled ?? false) && !isScreenCaptureEntitled) {
       return NextResponse.json(
-        { error: 'Screen capture security requires the Php 70 per employee plan.' },
+        { error: 'Screen capture requires active Global pilot access.' },
         { status: 403 }
       )
     }

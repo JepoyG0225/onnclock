@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
     getCompanySubscription(ctx.companyId),
   ])
 
-  const entitled = hasScreenCaptureFeature(sub.pricePerSeat, sub.isTrial)
+  const entitled = sub.hrisPro
   const enabled  = entitled && (company?.screenCaptureEnabled ?? false)
   // The browser clock block (desktop-app required to clock in/out when
   // screen monitoring is on) is enforced only on PAID Pro tiers — the

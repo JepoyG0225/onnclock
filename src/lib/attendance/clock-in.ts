@@ -139,7 +139,7 @@ export async function performClockIn(req: NextRequest, ctx: AuthContext, officeK
 
   const screenCaptureActive =
     (companyPolicy?.screenCaptureEnabled ?? false) &&
-    hasScreenCaptureFeature(sub.pricePerSeat, sub.isTrial)
+    sub.hrisPro
 
   // Browser clock-in is blocked when screen monitoring is enforced so
   // capture starts at the very beginning of the shift. TRIAL companies

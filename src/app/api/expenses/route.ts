@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
     const rows = [['Claim ID','Employee','Employee number','Category','Expense date','Currency','Claimed','Approved','Advance','Settlement due (+ reimbursement / - return)','Status','Method','Reference','Payment date','Item breakdown'], ...claims.map(c => [c.id, `${c.employee.firstName} ${c.employee.lastName}`, c.employee.employeeNo, c.category, c.expenseDate.toISOString().slice(0,10), c.currency, c.amount, c.approvedAmount, c.cashAdvanceAmount, c.approvedAmount == null ? '' : settlementAmount(Number(c.approvedAmount), c.isLiquidation, Number(c.cashAdvanceAmount)), c.status, c.paymentMethod, c.paymentReference, c.paidAt?.toISOString().slice(0,10), storedItems(c.items).map((item, index) => `${index + 1}. ${item.name}: ${item.description} | ${c.currency} ${item.amount.toFixed(2)}`).join('\n')])]
     return new NextResponse('\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="expense-claims.csv"', 'Cache-Control': 'no-store' } })
   }
-  return NextResponse.json({ claims: claims.map(c => ({ ...publicExpense(c), isOwner: c.employeeId === employeeId })), total, page, pageSize: 25, groups, expenseTypes: companyExpenseTypes(company?.expenseClaimTypes), canManageTypes: canManageExpenseTypes(ctx.role), canApprove, canReadAll, canSubmit: Boolean(employeeId), currency: company?.payrollCurrency || 'PHP' })
+  return NextResponse.json({ claims: claims.map(c => ({ ...publicExpense(c), isOwner: c.employeeId === employeeId })), total, page, pageSize: 25, groups, expenseTypes: companyExpenseTypes(company?.expenseClaimTypes), canManageTypes: canManageExpenseTypes(ctx.role), canApprove, canReadAll, canSubmit: Boolean(employeeId), currency: company?.payrollCurrency || 'USD' })
 }
 
 export async function POST(req: NextRequest) {
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
   const { requestKey, fields } = parsed.data
   const company = await prisma.company.findUniqueOrThrow({ where: { id: ctx.companyId }, select: { payrollCurrency: true, expenseClaimTypes: true } })
   if (!companyExpenseTypes(company.expenseClaimTypes).includes(fields.category)) return NextResponse.json({ error: 'Select a current expense type. Refresh the page to load the latest types.' }, { status: 422 })
-  const data = { ...fields, expenseDate: new Date(`${fields.expenseDate}T00:00:00Z`), cashAdvanceAmount: fields.isLiquidation ? fields.cashAdvanceAmount : null, companyId: ctx.companyId, employeeId, requestKey, currency: company.payrollCurrency || 'PHP', status: 'DRAFT' as const, history: [{ action: 'CREATED', at: new Date().toISOString(), actor: ctx.email }] }
+  const data = { ...fields, expenseDate: new Date(`${fields.expenseDate}T00:00:00Z`), cashAdvanceAmount: fields.isLiquidation ? fields.cashAdvanceAmount : null, companyId: ctx.companyId, employeeId, requestKey, currency: company.payrollCurrency || 'USD', status: 'DRAFT' as const, history: [{ action: 'CREATED', at: new Date().toISOString(), actor: ctx.email }] }
   try {
     const claim = await prisma.expenseClaim.create({ data })
     return NextResponse.json({ claim: publicExpense(claim) }, { status: 201 })

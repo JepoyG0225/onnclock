@@ -39,7 +39,7 @@ test('settings middleware defers to permission enforcement without granting rest
 test('expired subscriptions show a stable notice for roles without billing access',()=>{
  const {SubscriptionGate}=loader({'next/navigation':{usePathname:()=>'/tasks',useRouter:()=>({replace:()=>{throw Error('Unexpected redirect')}})}})('src/components/layout/SubscriptionGate.tsx')
  const html=renderToStaticMarkup(React.createElement(SubscriptionGate,{status:'EXPIRED',trialEndsAt:null,canManageBilling:false},'Restricted content'))
- assert.match(html,/Company subscription inactive/);assert.match(html,/settings\/profile/);assert.ok(!html.includes('Restricted content'))
+ assert.match(html,/Global pilot access is inactive/);assert.match(html,/mailto:support@onclockph.com/);assert.ok(!html.includes('Restricted content'))
 })
 
 for (const role of ['COMPANY_ADMIN','HR_MANAGER','EMPLOYEE','SUPER_ADMIN']) test(`signup stays accessible with an existing ${role} session`,async()=>{

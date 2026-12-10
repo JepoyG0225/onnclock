@@ -14,7 +14,7 @@ export async function POST(
   const { id } = await params
 
   const sub = await getCompanySubscription(ctx.companyId)
-  if (!hasHrisProFeature(sub.pricePerSeat) && !sub.isTrial) {
+  if (!sub.hrisPro) {
     return NextResponse.json({ error: 'Performance Reviews require the Pro plan.' }, { status: 403 })
   }
 
