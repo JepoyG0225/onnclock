@@ -60,6 +60,8 @@ export default function LandingPage() {
       <LandingNav />
       <main id="main-content">
         <section className={styles.hero}>
+          <Image src="/images/philippine-hr-hero.webp" alt="" fill priority sizes="100vw" className={styles.heroPhoto} />
+          <div className={styles.heroOverlay} aria-hidden="true" />
           <div className={styles.container}>
             <div className={styles.heroGrid}>
               <div>

@@ -597,3 +597,10 @@
 @media(max-width:900px){.heroGrid{grid-template-columns:1fr;gap:40px}.hero{padding:112px 0 56px}.preview{max-width:700px;width:100%;margin:auto}}
 @media(max-width:640px){.page{font-size:14px}.page h1{font-size:39px;letter-spacing:-1.5px}.heroNotes{font-size:12px}.productCaption{padding:14px}.feature p{font-size:14px}.feature small{font-size:11px}.actions{gap:12px}.actions>a{flex:1;white-space:nowrap;padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){.feature{transition:none}}
+/* Original Philippine office photography, with clear space for the headline. */
+.hero{position:relative;isolation:isolate;background:#f8f6f1;overflow:hidden}
+.heroPhoto{object-fit:cover;object-position:center top;height:800px!important;z-index:-2}
+.heroOverlay{position:absolute;inset:0 0 auto;height:802px;z-index:-1;background:linear-gradient(0deg,#f8f6f1 0%,transparent 25%),linear-gradient(90deg,#f8f6f1f5 0%,#f8f6f1e8 30%,#f8f6f199 48%,transparent 73%)}
+.heroGrid{grid-template-columns:1fr;gap:56px}.heroGrid>div:first-child{max-width:560px}.hero .preview{width:min(960px,100%);margin:16px auto 0;transform:none}.hero .realPreview img{max-height:590px;object-fit:cover;object-position:top}
+@media(max-width:900px){.heroPhoto{height:740px!important;object-position:65% top}.heroOverlay{height:742px;background:linear-gradient(0deg,#f8f6f1 0%,transparent 25%),linear-gradient(90deg,#f8f6f1f5,#f8f6f1d9 55%,#f8f6f155)}.heroGrid{gap:36px}}
+@media(max-width:640px){.heroPhoto{height:680px!important;object-position:72% top}.heroOverlay{height:682px;background:linear-gradient(0deg,#f8f6f1,transparent 30%),linear-gradient(90deg,#f8f6f1f5,#f8f6f1d9 65%,#f8f6f199)}.hero .preview{margin-top:0}}
