@@ -13,7 +13,7 @@ import { TodaySchedule } from '@/components/employee/TodaySchedule'
  * layout: a slow or failing query degrades that one card to an empty state
  * rather than 500ing the first screen an employee sees.
  */
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 import Link from 'next/link'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'

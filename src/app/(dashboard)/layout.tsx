@@ -2,7 +2,7 @@ import { globalSubscriptionEnabled } from '@/lib/feature-gates'
 import { effectiveSubscriptionStatus } from '@/lib/billing/subscription-status'
 import { CompanySetupJourney } from '@/components/onboarding/CompanySetupJourney'
 import { cache } from 'react'
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 import { auth } from '@/lib/auth'
 
 const getSession = cache(auth)

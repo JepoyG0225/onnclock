@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 
 /**
  * /portal/attendance is retired — the month-by-month history it held now lives

@@ -2,7 +2,7 @@ import { timezone, zonedParts } from '@/lib/attendance/timezone'
 import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
+import { redirect } from '@/lib/global/navigation'
 import { resolveEffectiveCompanyId } from "@/lib/effective-company";
 
 const getSession = cache(auth);

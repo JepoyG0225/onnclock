@@ -2,7 +2,7 @@
  * Moved into the tabbed /loans page. Kept as a redirect rather than deleted so
  * bookmarks, notification deep-links and in-app cross-links keep working.
  */
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 
 export default async function Page({
   searchParams,

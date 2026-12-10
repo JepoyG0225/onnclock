@@ -6,7 +6,7 @@
  * here, and any of those 404-ing would be a worse regression than the
  * duplicate route.
  */
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 
 export default async function Page({
   searchParams,

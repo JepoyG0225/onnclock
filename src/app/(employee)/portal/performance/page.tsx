@@ -9,7 +9,7 @@
  * same rule the standalone route was behind. Resolved here on the server so a
  * non-entitled company is never offered the tab.
  */
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 import { auth } from '@/lib/auth'
 import { getCompanySubscription, hasHrisProFeature } from '@/lib/feature-gates'
 import { PerformanceTabs } from '@/components/employee/PerformanceTabs'

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 import { ClipboardList, Receipt } from 'lucide-react'
 import { auth } from '@/lib/auth'
 import { resolveEffectiveCompanyId } from '@/lib/effective-company'

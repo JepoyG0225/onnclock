@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 import { requireAuth } from '@/lib/api-auth'
 import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 import { getHrisProEnabled } from '@/lib/hris-pro-access'

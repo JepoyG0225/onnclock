@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 import { headers } from 'next/headers'
 import { auth } from '@/lib/auth'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
@@ -19,7 +19,7 @@ export default async function AdminLayout({
   }
 
   const session = await auth()
-  if (!session?.user) redirect('/admin/login')
+  if (!session?.user) redirect('/login')
   if (session.user.role !== 'SUPER_ADMIN') redirect('/dashboard')
 
   return (

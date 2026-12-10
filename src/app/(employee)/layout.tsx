@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 import { auth } from '@/lib/auth'
 import { getCompanyLite } from '@/lib/data/company'
 import { getEmployeeLiteByUser } from '@/lib/data/employee'

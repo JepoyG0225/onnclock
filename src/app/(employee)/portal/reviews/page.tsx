@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/lib/global/navigation'
 
 /** Merged into /portal/performance. Kept so notification deep-links survive. */
 export default function LegacyReviewsPage() {
