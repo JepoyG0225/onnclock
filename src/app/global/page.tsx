@@ -18,7 +18,7 @@ export default function GlobalLanding() {
   <header className={styles.header}>
    <Link href="/global" className={styles.brand} aria-label="OnClock Global home"><Image src="/onclock-logo.png" width={128} height={42} alt="OnClock" priority /><span>GLOBAL</span></Link>
    <nav aria-label="Global navigation" className={styles.nav}><a href="#workspace">The workspace</a><a href="#pricing">Pricing</a><a href="#questions">FAQs</a></nav>
-   <a href={contact} className={styles.navCta}>Let&apos;s talk <ArrowUpRight size={17}/></a>
+   <a href="/global/login" className={styles.navCta}>Sign in <ArrowUpRight size={17}/></a>
   </header>
   <main id="main">
    <section className={styles.hero} aria-labelledby="hero-title">
@@ -28,7 +28,7 @@ export default function GlobalLanding() {
      <p className={styles.eyebrow}><span/> INTRODUCING ONCLOCK GLOBAL</p>
      <h1 id="hero-title">Less admin.<br/>More <em>human.</em></h1>
      <p className={styles.heroText}>Great teams deserve more of your time.<br className={styles.desktopBreak}/> Meet a more connected way to manage people, schedules and everyday HR.</p>
-     <div className={styles.heroActions}><a className={styles.primary} href={contact}>Request a preview <ArrowUpRight size={19}/></a><a className={styles.textLink} href="#workspace">Explore the vision <ArrowRight size={17}/></a></div>
+     <div className={styles.heroActions}><a className={styles.primary} href="/global/register">Request pilot access <ArrowUpRight size={19}/></a><a className={styles.textLink} href="#workspace">Explore the vision <ArrowRight size={17}/></a></div>
      <p className={styles.heroNote}>Built on OnClock. Reimagined for international teams.</p>
     </div>
     <div className={styles.photoNote}><span className={styles.noteIcon}><Globe2 size={22}/></span><div><strong>People first. Wherever you work.</strong><span>One connected HR workspace.</span></div></div>

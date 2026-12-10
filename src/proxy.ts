@@ -18,6 +18,8 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
 }
 
 export default auth(async (req) => {
+  // The Global zone performs its own authentication. PH sessions cannot grant access.
+  if (req.nextUrl.pathname.startsWith('/global/')) return NextResponse.next()
   const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').toLowerCase()
   const configuredPublicHost = (process.env.PORTAL_BASE_DOMAIN || '').toLowerCase()
   const publicHost =

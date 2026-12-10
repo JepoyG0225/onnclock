@@ -55,3 +55,5 @@ test('Global marketing route does not expose similarly named private routes',asy
  const req=request('/global-admin');req.auth=null;
  assert.match((await proxy(req)).headers.get('location'),/login/);
 });
+
+test('Global zone delegates authentication without accepting a PH session',async()=>{for(const role of ['EMPLOYEE','COMPANY_ADMIN']){const result=await proxy(request('/global/login',role));assert.equal(result.headers.get('location'),null)}});

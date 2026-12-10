@@ -4,6 +4,11 @@ process.env.TZ = process.env.TZ || 'Asia/Manila'
 
 const nextConfig: NextConfig = {
   compress: true,
+  async rewrites() {
+    // /global itself remains the public marketing page; application routes live
+    // in an isolated Vercel project with its own database role and auth cookies.
+    return { beforeFiles: [{ source: '/global/:path+', destination: 'https://onclock-global.vercel.app/global/:path+' }], afterFiles: [], fallback: [] }
+  },
   turbopack: {
     root: process.cwd(),
   },
