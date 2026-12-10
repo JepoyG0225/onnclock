@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -74,7 +76,7 @@ function useCandidates() {
   const updateStage = useCallback(async (candidate: Candidate, pipelineStage: PipelineStage) => {
     if (pipelineStage.category === 'HIRED' && !candidate.hiredEmployeeId) {
       toast.info('Complete the employee details to finish hiring this candidate')
-      window.location.assign(`/recruitment/${candidate.jobPost.id}?applicationId=${candidate.id}&hire=1`)
+      window.location.assign(globalPath(`/recruitment/${candidate.jobPost.id}?applicationId=${candidate.id}&hire=1`))
       return
     }
     const previous = candidate
@@ -267,7 +269,7 @@ export function InterviewsTab() {
                   <p className="mt-0.5 truncate text-xs font-semibold text-slate-500">{candidate.jobPost.title}</p>
                   <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2 py-1"><Clock3 className="h-3 w-3" /> {daysInStage(candidate)}d in stage</span>
-                    <a href={`mailto:${candidate.email}`} className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-1 font-semibold text-[var(--brand-primary)]"><Mail className="h-3 w-3" /> Email candidate</a>
+                    <a href={globalPath(`mailto:${candidate.email}`)} className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-1 font-semibold text-[var(--brand-primary)]"><Mail className="h-3 w-3" /> Email candidate</a>
                   </div>
                 </div>
                 <Link href={`/recruitment/${candidate.jobPost.id}?applicationId=${candidate.id}`} className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-blue-50 hover:text-[var(--brand-primary)]" aria-label={`Open ${candidate.firstName} ${candidate.lastName}`}><ChevronRight className="h-4 w-4" /></Link>

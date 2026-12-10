@@ -1,4 +1,6 @@
 ﻿'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -220,7 +222,7 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-lg border bg-white flex items-center justify-center overflow-hidden">
                     {form.logoUrl
-                      ? <img src={form.logoUrl} alt="Company logo" className="w-full h-full object-contain" />
+                      ? <img src={globalPath(form.logoUrl)} alt="Company logo" className="w-full h-full object-contain" />
                       : <span className="text-xs text-gray-400">No logo</span>
                     }
                   </div>

@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 /**
  * My Tasks — the employee-facing view of the Task Management module.

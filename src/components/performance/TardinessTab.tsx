@@ -1,4 +1,6 @@
 ﻿'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useState, useMemo, useCallback } from 'react'
 import { format, parseISO, startOfMonth, endOfMonth } from 'date-fns'

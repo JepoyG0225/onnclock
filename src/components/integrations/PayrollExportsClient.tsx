@@ -1,4 +1,6 @@
 "use client";
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -177,7 +179,7 @@ export function PayrollExportsClient() {
                 {integration.id === "bank" ? (
                   <Landmark className="h-7 w-7 text-primary" />
                 ) : (
-                  <Image src={integration.id === "quickbooks" ? "/integrations/quickbooks.png" : "/integrations/xero.webp"} alt={integration.name} width={56} height={56} className="h-14 w-14 rounded-full object-contain" />
+                  <Image src={globalPath(integration.id === "quickbooks" ? "/integrations/quickbooks.png" : "/integrations/xero.webp")} alt={integration.name} width={56} height={56} className="h-14 w-14 rounded-full object-contain" />
                 )}
               </div>
               <div className="mt-5 flex items-start justify-between gap-2">

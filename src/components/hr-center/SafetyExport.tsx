@@ -1,4 +1,6 @@
  'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

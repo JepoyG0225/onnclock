@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { useEffect, useState } from 'react'
 import { AppSpinner } from '@/components/ui/AppSpinner'
 import { Badge } from '@/components/ui/badge'

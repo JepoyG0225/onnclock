@@ -1,4 +1,6 @@
 "use client";
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -446,7 +448,7 @@ export default function DocumentWorkflow({
             ) && (
               <>
                 <a
-                  href={preview.url}
+                  href={globalPath(preview.url)}
                   target="_blank"
                   rel="noreferrer"
                   className="text-sm text-blue-700"
@@ -456,13 +458,13 @@ export default function DocumentWorkflow({
                 {/\.pdf$/i.test(preview.name) ? (
                   <iframe
                     title="Document preview"
-                    src={preview.url}
+                    src={globalPath(preview.url)}
                     className="mt-3 h-[60vh] w-full rounded-xl border"
                   />
                 ) : /\.(png|jpe?g|webp)$/i.test(preview.name) ? (
                   <img
                     alt={preview.name}
-                    src={preview.url}
+                    src={globalPath(preview.url)}
                     className="mt-3 max-h-[60vh] w-full object-contain"
                   />
                 ) : (

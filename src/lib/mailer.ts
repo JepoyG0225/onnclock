@@ -1,3 +1,4 @@
+import { globalPublicOrigin } from '@/lib/global/account-security'
 import nodemailer from 'nodemailer'
 import { prisma } from '@/lib/prisma'
 
@@ -101,7 +102,7 @@ export async function sendSubscriptionExpiryNotice({
   senderName?: string | null
 }) {
   const from = buildFromIdentity({ senderEmail, senderName })
-  const billingUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://onclockph.com'}/settings/billing`
+  const billingUrl = `${globalPublicOrigin()}/settings/billing`
   const formattedDate = expiryDate.toLocaleDateString('en-PH', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
@@ -208,7 +209,7 @@ export async function sendExpiredTrialNotice({
   senderName?: string | null
 }) {
   const from = buildFromIdentity({ senderEmail, senderName })
-  const billingUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://onclockph.com'}/settings/billing`
+  const billingUrl = `${globalPublicOrigin()}/settings/billing`
   const formattedDate = expiredAt.toLocaleDateString('en-PH', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
@@ -260,7 +261,7 @@ export async function sendDemoOutreachEmail({
   demoBookingUrl?: string
 }) {
   const from = buildFromIdentity({ senderName: 'Onclock Team' })
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://onclockph.com'
+  const appUrl = globalPublicOrigin()
   const bookingLink = demoBookingUrl ?? 'https://onclockph.com/demo'
   const loginUrl = `${appUrl}/login`
 
@@ -426,7 +427,7 @@ export async function sendNoEmployeeSetupEmail({
   senderName?: string | null
 }) {
   const from = buildFromIdentity({ senderEmail, senderName })
-  const setupUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://onclockph.com'}/employees`
+  const setupUrl = `${globalPublicOrigin()}/employees`
   const trialBit = trialEndsAt
     ? `Your trial ends on <strong>${trialEndsAt.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })}</strong>. `
     : ''

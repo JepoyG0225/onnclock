@@ -1,4 +1,6 @@
 "use client";
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 import { useEffect, useState } from "react";
@@ -178,7 +180,7 @@ export function CourseBuilderClient({ courseId }: { courseId: string }) {
           <CardTitle className="text-base">Course settings</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-3">
-          <div className="md:col-span-3"><CourseCoverEditor courseId={course.id} title={course.title} src={course.thumbnailUrl} onSaved={url => setCourse(current => current ? { ...current, thumbnailUrl: url } : current)} /></div>
+          <div className="md:col-span-3"><CourseCoverEditor courseId={course.id} title={course.title} src={globalPath(course.thumbnailUrl)} onSaved={url => setCourse(current => current ? { ...current, thumbnailUrl: url } : current)} /></div>
           <Input
             defaultValue={course.title}
             onBlur={(e) =>
@@ -242,7 +244,7 @@ export function CourseBuilderClient({ courseId }: { courseId: string }) {
                     {l.resourceUrl && (
                       <a
                         className="mt-2 block text-xs text-blue-600 underline"
-                        href={l.resourceUrl}
+                        href={globalPath(l.resourceUrl)}
                         target="_blank"
                       >
                         Open resource

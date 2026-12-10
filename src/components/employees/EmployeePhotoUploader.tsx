@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { usePermissions } from '@/components/auth/PermissionsProvider'
 import { useRef, useState } from 'react'
@@ -33,7 +35,7 @@ export function EmployeePhotoUploader({ employeeId, photoUrl, initials }: { empl
     }
   }
 
-  if (!canEdit) return <div className="mx-auto h-32 w-32 overflow-hidden rounded-2xl">{currentPhoto ? <img src={currentPhoto} alt="Employee profile" className="h-full w-full object-cover"/> : <span className="flex h-full w-full items-center justify-center bg-blue-100 text-3xl font-semibold text-[#162d54]">{initials}</span>}</div>
+  if (!canEdit) return <div className="mx-auto h-32 w-32 overflow-hidden rounded-2xl">{currentPhoto ? <img src={globalPath(currentPhoto)} alt="Employee profile" className="h-full w-full object-cover"/> : <span className="flex h-full w-full items-center justify-center bg-blue-100 text-3xl font-semibold text-[#162d54]">{initials}</span>}</div>
 
   return (
     <>
@@ -44,7 +46,7 @@ export function EmployeePhotoUploader({ employeeId, photoUrl, initials }: { empl
         aria-label="Upload employee profile picture"
       >
         {currentPhoto ? (
-          <img src={currentPhoto} alt="Employee profile" className="h-full w-full object-cover" />
+          <img src={globalPath(currentPhoto)} alt="Employee profile" className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full w-full items-center justify-center bg-blue-100 text-3xl font-black text-blue-700">{initials}</span>
         )}

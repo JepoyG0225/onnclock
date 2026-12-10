@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -179,7 +183,7 @@ export default function JobPostViewPage() {
               </Button>
             </Link>
             {job.visibility === 'PUBLIC' && (
-              <a href={publicUrl} target="_blank" rel="noopener noreferrer">
+              <a href={globalPath(publicUrl)} target="_blank" rel="noopener noreferrer">
                 <Button variant="outline" size="sm">
                   <ExternalLink className="mr-2 h-4 w-4" />
                   Public page
@@ -293,7 +297,7 @@ export default function JobPostViewPage() {
                   {copied ? <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-600" /> : <Copy className="mr-2 h-4 w-4" />}
                   {copied ? 'Copied' : 'Copy link'}
                 </Button>
-                <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                <a href={globalPath(publicUrl)} target="_blank" rel="noopener noreferrer" className="flex-1">
                   <Button size="sm" variant="outline" className="w-full">
                     <ExternalLink className="mr-2 h-4 w-4" />
                     Open

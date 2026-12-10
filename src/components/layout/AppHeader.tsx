@@ -1,4 +1,9 @@
 ﻿'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { portalCookie } from '@/lib/global/paths'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { NotificationSoundControl } from '@/components/NotificationSoundControl'
 import { useLiveNotifications } from '@/components/notifications-live'
@@ -46,7 +51,7 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
   }>>([])
   const [dismissed, setDismissed] = useState<string[]>(() => {
     if (typeof window === 'undefined') return []
-    try { return JSON.parse(localStorage.getItem('admin_dismissed_notifs') ?? '[]') } catch { return [] }
+    try { return JSON.parse(localStorage.getItem(globalStorageKey('admin_dismissed_notifs')) ?? '[]') } catch { return [] }
   })
 
   // Persistent personal notifications (in-app bell — backed by the
@@ -76,14 +81,14 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
   function handleClearAll() {
     const ids = [...dismissed, ...allItems.map(i => i.id)]
     setDismissed(ids)
-    try { localStorage.setItem(DISMISSED_KEY, JSON.stringify(ids)) } catch { /* */ }
+    try { localStorage.setItem(globalStorageKey(DISMISSED_KEY), JSON.stringify(ids)) } catch { /* */ }
   }
 
   function markAsRead(id: string) {
     if (dismissed.includes(id)) return
     const ids = [...dismissed, id]
     setDismissed(ids)
-    try { localStorage.setItem(DISMISSED_KEY, JSON.stringify(ids)) } catch { /* */ }
+    try { localStorage.setItem(globalStorageKey(DISMISSED_KEY), JSON.stringify(ids)) } catch { /* */ }
   }
 
   const displayName = user?.name || user?.email || 'User'
@@ -91,10 +96,10 @@ export function AppHeader({ user, companyName }: AppHeaderProps) {
 
   async function handleSignOut() {
     const target = '/login'
-    document.cookie = 'portal_session=; path=/; Max-Age=0; SameSite=Lax'
+    document.cookie = portalCookie(false)
     await signOut({ redirect: false, callbackUrl: target }).catch(() => null)
     toast.info('Signed out successfully')
-    window.location.assign(target)
+    window.location.assign(globalPath(target))
   }
 
   useEffect(() => {

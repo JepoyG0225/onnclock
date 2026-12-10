@@ -4,6 +4,7 @@ process.env.TZ = process.env.TZ || 'UTC'
 
 const nextConfig: NextConfig = {
   compress: true,
+  basePath: process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH === '/global' ? '/global' : '',
   turbopack: {
     root: process.cwd(),
   },

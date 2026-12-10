@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { PermissionGate } from '@/components/auth/PermissionGate'
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'

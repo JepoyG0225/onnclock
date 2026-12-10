@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useCallback, useEffect, useState } from 'react'
 import { Wallet, Plus, Save, Trash2, Loader2, ToggleLeft, ToggleRight } from 'lucide-react'

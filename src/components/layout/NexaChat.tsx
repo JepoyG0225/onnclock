@@ -1,4 +1,8 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -32,7 +36,7 @@ export function NexaChat() {
   useEffect(() => {
     setMounted(true)
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY)
+      const raw = window.localStorage.getItem(globalStorageKey(STORAGE_KEY))
       if (raw) {
         const parsed = JSON.parse(raw) as Message[]
         if (Array.isArray(parsed)) setMessages(parsed)
@@ -52,7 +56,7 @@ export function NexaChat() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
+      window.localStorage.setItem(globalStorageKey(STORAGE_KEY), JSON.stringify(messages))
     } catch { /* ignore */ }
   }, [messages])
 
@@ -87,7 +91,7 @@ export function NexaChat() {
 
   function clearChat() {
     setMessages([])
-    try { window.localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
+    try { window.localStorage.removeItem(globalStorageKey(STORAGE_KEY)) } catch { /* ignore */ }
   }
 
   if (!mounted) return null
@@ -109,7 +113,7 @@ export function NexaChat() {
         {/* Header */}
         <div className="flex items-center gap-3 px-4 py-2 shrink-0" style={{ background: 'var(--brand-highlight)' }}>
           <div className="w-10 h-10 rounded-full overflow-hidden bg-white/20 shrink-0 flex items-center justify-center">
-            <img src="/nexa.png" alt="Nexa" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
+            <img src={globalPath("/nexa.png")} alt="Nexa" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white leading-tight">Nexa</p>
@@ -204,7 +208,7 @@ export function NexaChat() {
           {sending && (
             <div className="flex gap-2.5 justify-start">
               <div className="w-7 h-7 rounded-full overflow-hidden shrink-0" style={{ background: 'rgba(255,89,0,0.1)' }}>
-                <img src="/nexa.png" alt="Nexa" className="w-full h-full object-cover" onError={e => { const el = e.target as HTMLImageElement; el.style.display='none'; el.parentElement!.innerHTML='<svg class=\'w-4 h-4 m-1.5\' style=\'color:var(--brand-highlight)\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\'><path d=\'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z\'/></svg>' }} />
+                <img src={globalPath("/nexa.png")} alt="Nexa" className="w-full h-full object-cover" onError={e => { const el = e.target as HTMLImageElement; el.style.display='none'; el.parentElement!.innerHTML='<svg class=\'w-4 h-4 m-1.5\' style=\'color:var(--brand-highlight)\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\'><path d=\'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z\'/></svg>' }} />
               </div>
               <div className="bg-gray-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-gray-500 flex items-center gap-2">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -267,7 +271,7 @@ export function NexaChat() {
         title="Chat with Nexa"
       >
         <div className="w-6 h-6 rounded-full overflow-hidden bg-white/20 shrink-0">
-          <img src="/nexa.png" alt="Nexa" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
+          <img src={globalPath("/nexa.png")} alt="Nexa" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
         </div>
         <span className="hidden sm:inline">Ask Nexa</span>
       </button>

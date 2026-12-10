@@ -1,5 +1,6 @@
 /** Copied Philippine financial flows are unavailable until country adapters are validated. */
 const UNAVAILABLE = [
+ '/sw.js', '/manifest.webmanifest', '/portal-offline.html', '/portal-offline.js', '/api/offline',
  '/download', '/desktop', '/api/desktop-app', '/api/admin/payroll', '/api/admin/disbursement-topups',
  '/payroll', '/payroll-reconciliation', '/thirteenth-month', '/13th-month', '/final-pay',
  '/leaves/encashment', '/leaves/encashments', '/leave-encashment', '/settings/payroll', '/settings/payroll-rules', '/settings/billing',

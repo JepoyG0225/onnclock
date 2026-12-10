@@ -1,3 +1,4 @@
+import { globalPath, GLOBAL_BASE_PATH } from '@/lib/global/paths'
 import { isGlobalRouteAvailable } from '@/lib/global/access'
 import { mutationPermissions } from '@/lib/auth/mutation-permissions'
 import { getEffectivePermissions } from '@/lib/auth/effective-permissions'
@@ -26,8 +27,8 @@ export default auth(async (req) => {
       ? (configuredPublicHost || host)
       : host
   const buildRedirectUrl = (pathname: string, search = '') => {
-    const url = req.nextUrl.clone()
-    url.pathname = pathname
+    const url = new URL(req.url)
+    url.pathname = globalPath(pathname)
     url.search = search
     if (publicHost) {
       if (process.env.NODE_ENV === 'production') url.protocol = 'https'
@@ -50,7 +51,8 @@ export default auth(async (req) => {
     return NextResponse.redirect(canonical, 308)
   }
 
-  const logicalPath = req.nextUrl.pathname
+  const incomingPath = req.nextUrl.pathname
+  const logicalPath = GLOBAL_BASE_PATH && (incomingPath === GLOBAL_BASE_PATH || incomingPath.startsWith(GLOBAL_BASE_PATH + '/')) ? incomingPath.slice(GLOBAL_BASE_PATH.length) || '/' : incomingPath
   if (!isGlobalRouteAvailable(logicalPath + (req.nextUrl.search || ''))) {
     if (logicalPath.startsWith('/api/')) return NextResponse.json({
       error: 'This financial workflow is not available in OnClock Global until country-specific payroll validation is complete.',
@@ -62,7 +64,7 @@ export default auth(async (req) => {
   const legacyJourneyTab = req.nextUrl.searchParams.get('tab')
   if (logicalPath === '/recruitment' && (legacyJourneyTab === 'onboarding' || legacyJourneyTab === 'offboarding')) {
     const destination = req.nextUrl.clone()
-    destination.pathname = '/employee-journeys'
+    destination.pathname = globalPath('/employee-journeys')
     return NextResponse.redirect(destination)
   }
 
@@ -79,7 +81,7 @@ export default auth(async (req) => {
 
   const isLoggedIn = !!req.auth?.user
   const role = req.auth?.user?.role
-  const impersonateToken = req.cookies.get('__impersonate')?.value
+  const impersonateToken = req.cookies.get('onclock-global-impersonate')?.value
   const impersonatePayload =
     role === 'SUPER_ADMIN' && impersonateToken
       ? decodeJwtPayload(impersonateToken)
@@ -89,7 +91,7 @@ export default auth(async (req) => {
   const isPreviewMode = role === 'SUPER_ADMIN' && !!impersonatedRole
   const effectiveRole = impersonatedRole ?? role
   const isEmployee = effectiveRole === 'EMPLOYEE'
-  const hasPortalSession = req.cookies.get('portal_session')?.value === '1'
+  const hasPortalSession = req.cookies.get('onclock-global-portal')?.value === '1'
 
   const publicPaths = ['/login', '/register', '/forgot-password', '/reset-password', '/portal/login', '/admin/login', '/download', '/api/auth', '/api/companies', '/quotation', '/api/quotation', '/apply', '/api/public', '/desktop', '/office-kiosk', '/api/desktop-app/download']
   const isPublic = logicalPath === '/' || logicalPath === '/global' || logicalPath === '/global/' || publicPaths.some((p) => logicalPath.startsWith(p))
@@ -170,6 +172,6 @@ export default auth(async (req) => {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

@@ -1,4 +1,7 @@
 'use client'
+import { portalCookie } from '@/lib/global/paths'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { NotificationSoundControl } from '@/components/NotificationSoundControl'
 import { usePortalNotifications } from './usePortalNotifications'
@@ -22,10 +25,9 @@ export function PortalHeader({ companyName, companyLogoUrl, employeeName, employ
 
   async function handlePortalSignOut() {
     const target = '/portal/login'
-    document.cookie = 'portal_session=; path=/; Max-Age=0; SameSite=Lax'
-    document.cookie = 'portal_session=; path=/portal; Max-Age=0; SameSite=Lax'
+    document.cookie = portalCookie(false)
     await signOut({ redirect: false, callbackUrl: target }).catch(() => null)
-    window.location.assign(target)
+    window.location.assign(globalPath(target))
   }
 
   return (
@@ -42,13 +44,13 @@ export function PortalHeader({ companyName, companyLogoUrl, employeeName, employ
       <div className="flex items-center gap-3 min-w-0">
         {companyLogoUrl ? (
           <img
-            src={companyLogoUrl}
+            src={globalPath(companyLogoUrl)}
             alt="Company logo"
             className="h-8 w-auto"
           />
         ) : (
           <Image
-            src="/onclock-logo.png"
+            src={globalPath("/onclock-logo.png")}
             alt="Onclock"
             width={100}
             height={33}
@@ -101,7 +103,7 @@ export function PortalHeader({ companyName, companyLogoUrl, employeeName, employ
                   {items.map(item => (
                     <a
                       key={item.id}
-                      href={item.href ?? '#'}
+                      href={globalPath(item.href ?? '#')}
                       onClick={() => markAsRead(item.id)}
                       className="block px-4 py-3 border-b border-gray-100 last:border-b-0"
                     >

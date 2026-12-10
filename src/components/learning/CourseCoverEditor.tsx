@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -31,7 +33,7 @@ export function CourseCoverEditor({ courseId, title, src, onSaved }: { courseId:
     finally { setBusy(false) }
   }
   return <div className="flex flex-col gap-4 rounded-lg border bg-slate-50 p-4 sm:flex-row">
-    <div className="w-full shrink-0 overflow-hidden rounded-lg sm:w-64"><CourseCover src={src} title={title}/></div>
+    <div className="w-full shrink-0 overflow-hidden rounded-lg sm:w-64"><CourseCover src={globalPath(src)} title={title}/></div>
     <div className="space-y-3"><div><h3 className="text-sm font-semibold">Course cover</h3><p className="mt-1 text-xs text-gray-500">Shown on course tiles for HR and employees. Use a landscape image, ideally 1280 × 720. JPG, PNG, WebP or GIF, up to 4 MB.</p></div>
       <input ref={input} aria-label="Choose course cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" disabled={busy} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if(file) void upload(file) }}/>
       <div className="flex gap-2"><Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Saving…' : src ? 'Change cover' : 'Upload cover'}</Button>{src && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); try { await save('') } catch (err) { toast.error(err instanceof Error ? err.message : 'Could not remove cover.') } finally { setBusy(false) } }}>Remove</Button>}</div>

@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { PayslipQuestion } from '@/components/payroll/PayslipQuestion'
 import { AppSpinner } from '@/components/ui/AppSpinner'
 

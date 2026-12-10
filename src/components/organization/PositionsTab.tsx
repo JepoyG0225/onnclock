@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { ModuleHelp } from "@/components/ui/module-help";
 import { KpiCard } from '@/components/ui/kpi-card'
 import { PermissionGate } from '@/components/auth/PermissionGate'

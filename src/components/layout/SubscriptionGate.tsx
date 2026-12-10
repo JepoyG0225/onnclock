@@ -1,4 +1,6 @@
 'use client'
+import { globalPath, globalStorageKey } from '@/lib/global/paths'
+
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -43,7 +45,7 @@ export function SubscriptionGate({ status, children, bypassGate, canManageBillin
     }
   }, [isExpired, isAllowed, canManageBilling, router])
 
-  if (isExpired && !isAllowed) return canManageBilling ? null : <div role="alert" className="rounded-xl border bg-white p-6"><h1 className="font-semibold">Company subscription inactive</h1><p className="mt-2 text-sm text-slate-600">Please contact your company administrator to renew the subscription.</p><a href="/settings/profile" className="mt-3 inline-block text-sm text-blue-600 underline">Open my profile</a></div>
+  if (isExpired && !isAllowed) return canManageBilling ? null : <div role="alert" className="rounded-xl border bg-white p-6"><h1 className="font-semibold">Company subscription inactive</h1><p className="mt-2 text-sm text-slate-600">Please contact your company administrator to renew the subscription.</p><a href={globalPath("/settings/profile")} className="mt-3 inline-block text-sm text-blue-600 underline">Open my profile</a></div>
 
   return (
     <>
@@ -78,7 +80,7 @@ function UnpaidSeatsModal({ count }: { count: number }) {
   useEffect(() => {
     setMounted(true)
     if (typeof window !== 'undefined') {
-      setDismissed(window.sessionStorage.getItem(storageKey) === '1')
+      setDismissed(window.sessionStorage.getItem(globalStorageKey(storageKey)) === '1')
     }
   }, [storageKey])
 
@@ -87,13 +89,13 @@ function UnpaidSeatsModal({ count }: { count: number }) {
   // the user gets a fresh evaluation when they navigate).
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setDismissed(window.sessionStorage.getItem(storageKey) === '1')
+      setDismissed(window.sessionStorage.getItem(globalStorageKey(storageKey)) === '1')
     }
   }, [pathname, storageKey])
 
   function dismiss() {
     if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem(storageKey, '1')
+      window.sessionStorage.setItem(globalStorageKey(storageKey), '1')
     }
     setDismissed(true)
   }

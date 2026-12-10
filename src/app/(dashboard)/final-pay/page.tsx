@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { EmployeeJourneys } from '@/components/onboarding/EmployeeJourneys'
 import { FinalPayPayroll } from '@/components/payroll/FinalPayPayroll'
 import { useState, useEffect, useMemo } from 'react'

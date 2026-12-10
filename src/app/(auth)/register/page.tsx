@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { COUNTRIES, US_STATES, regionalDefaults, type CountryCode } from '@/lib/international/region'
 import { useState } from 'react'

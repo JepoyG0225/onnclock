@@ -1,3 +1,4 @@
+import { globalPath, GLOBAL_COOKIE_PATH } from '@/lib/global/paths'
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import { compare } from 'bcryptjs'
@@ -6,11 +7,16 @@ import { allowAuthAttempt, sessionVersion } from '@/lib/global/account-security'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
+  basePath: globalPath('/api/auth'),
+  cookies: Object.fromEntries(['sessionToken', 'callbackUrl', 'csrfToken', 'pkceCodeVerifier', 'state', 'nonce'].map(key => [key, {
+    name: `onclock-global-${key}`,
+    options: { httpOnly: true, sameSite: 'lax' as const, path: GLOBAL_COOKIE_PATH, secure: process.env.NODE_ENV === 'production' },
+  }])),
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
   pages: {
-    signIn: '/login',
-    error: '/login',
+    signIn: globalPath('/login'),
+    error: globalPath('/login'),
   },
   callbacks: {
     async redirect({ url, baseUrl }) {
@@ -21,7 +27,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           : baseUrl
 
       // Allow relative redirects and any host under the configured portal base domain.
-      if (url.startsWith('/')) return new URL(url, effectiveBaseUrl).toString()
+      if (url.startsWith('/')) return new URL(globalPath(url), effectiveBaseUrl).toString()
       try {
         const target = new URL(url)
         const base = new URL(effectiveBaseUrl)

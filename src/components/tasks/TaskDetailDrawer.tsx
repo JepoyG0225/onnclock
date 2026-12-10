@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 /**
  * Slide-over panel for a single task: description, assignees, labels, dates,
@@ -576,7 +580,7 @@ export function TaskDetailDrawer({
                           </span>
                         </span>
                         <a
-                          href={a.fileUrl}
+                          href={globalPath(a.fileUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="shrink-0 text-muted-foreground hover:text-foreground"

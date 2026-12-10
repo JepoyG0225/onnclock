@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { PermissionGate } from '@/components/auth/PermissionGate'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Plus, Trash2, ChevronLeft, ChevronRight, RefreshCw, CalendarDays, Flag, Clock, Search } from 'lucide-react'

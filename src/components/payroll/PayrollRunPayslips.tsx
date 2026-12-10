@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { usePermissions } from '@/components/auth/PermissionsProvider'
 
 import { BasicPayComputationDialog } from './BasicPayComputationDialog'
@@ -288,7 +292,7 @@ export function PayrollRunPayslips({ anomalies = [], payslips: initial, runStatu
   const actions = (ps: PayslipRow) => <div className="flex flex-wrap items-center gap-2">
     {canEdit && <><button type="button" onClick={() => openEdit(ps)} className="min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 text-sm hover:bg-blue-50" aria-label={`Adjust pay for ${ps.employee.firstName} ${ps.employee.lastName}`}><Pencil className="h-4 w-4" />Adjust</button>
     <button type="button" onClick={() => setPendingDelete(ps)} disabled={deletingId === ps.id} className="min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700 inline-flex items-center justify-center" aria-label={`Remove ${ps.employee.firstName} ${ps.employee.lastName} from payroll`}>{deletingId === ps.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}</button></>}
-    {showPdf && <a href={`/api/payroll/payslip/${ps.id}/pdf`} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center px-2 underline text-sm" aria-label={`Download payslip for ${ps.employee.firstName} ${ps.employee.lastName}`}>PDF</a>}
+    {showPdf && <a href={globalPath(`/api/payroll/payslip/${ps.id}/pdf`)} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center px-2 underline text-sm" aria-label={`Download payslip for ${ps.employee.firstName} ${ps.employee.lastName}`}>PDF</a>}
   </div>
   const flags = (ps: PayslipRow) => <div className="flex flex-wrap gap-1 text-xs">
     {issuesFor(ps).length > 0 && <span className="rounded bg-amber-100 px-2 py-1 text-amber-900">{issuesFor(ps).length} check(s)</span>}

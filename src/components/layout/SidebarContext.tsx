@@ -1,4 +1,6 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 
 interface SidebarCtx {
@@ -22,7 +24,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   // Read from localStorage on mount (after hydration)
   useEffect(() => {
     try {
-      setCollapsed(localStorage.getItem('sidebar-collapsed') === 'true')
+      setCollapsed(localStorage.getItem(globalStorageKey('sidebar-collapsed')) === 'true')
     } catch {}
   }, [])
 
@@ -36,7 +38,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     setCollapsed(c => {
       const next = !c
-      try { localStorage.setItem('sidebar-collapsed', String(next)) } catch {}
+      try { localStorage.setItem(globalStorageKey('sidebar-collapsed'), String(next)) } catch {}
       return next
     })
   }, [])

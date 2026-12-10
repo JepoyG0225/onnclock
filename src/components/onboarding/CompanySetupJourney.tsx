@@ -1,4 +1,8 @@
 "use client"
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { CheckCircle2, Circle, Compass, ArrowRight, RefreshCw, X } from 'lucide-react'
@@ -30,12 +34,12 @@ export function CompanySetupJourney({ companyId }: { companyId: string }) {
     const timer = active || open ? setInterval(refresh, 30000) : null
     return () => { window.removeEventListener('focus', refresh); if (timer) clearInterval(timer) }
   }, [load, active, open])
-  useEffect(() => { try { setActive(sessionStorage.getItem(`setup-step:${companyId}`)) } catch {} }, [companyId])
-  function select(id: string | null) { setActive(id); try { if (id) sessionStorage.setItem(`setup-step:${companyId}`, id); else sessionStorage.removeItem(`setup-step:${companyId}`) } catch {} }
+  useEffect(() => { try { setActive(sessionStorage.getItem(globalStorageKey(`setup-step:${companyId}`))) } catch {} }, [companyId])
+  function select(id: string | null) { setActive(id); try { if (id) sessionStorage.setItem(globalStorageKey(`setup-step:${companyId}`), id); else sessionStorage.removeItem(globalStorageKey(`setup-step:${companyId}`)) } catch {} }
   const steps = data?.steps ?? [];
   const {done,percent,complete}=setupProgress(steps)
   const current = steps.find(s => s.id === active), next = steps.find(s => !s.done)
-  useEffect(()=>{if(complete){setOpen(false);setActive(null);try{sessionStorage.removeItem(`setup-step:${companyId}`)}catch{}}},[complete,companyId])
+  useEffect(()=>{if(complete){setOpen(false);setActive(null);try{sessionStorage.removeItem(globalStorageKey(`setup-step:${companyId}`))}catch{}}},[complete,companyId])
   function guide(step: Step) { select(step.id); setOpen(false); router.push(step.href) }
   async function mark(step: Step, complete: boolean) {
     if (saving || !data?.canEdit || step.automatic) return

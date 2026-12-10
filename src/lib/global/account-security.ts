@@ -1,3 +1,4 @@
+import { GLOBAL_BASE_PATH } from './paths'
 import { createHash, createHmac } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 
@@ -12,7 +13,7 @@ export function globalPublicOrigin() {
   const url = new URL(value)
   if (url.username || url.password || (url.protocol !== 'https:' && process.env.NODE_ENV === 'production')) throw new Error('Configure a secure Global app URL.')
   if (url.search || url.hash) throw new Error('Global app URL must not contain a query or fragment.')
-  const pathname = url.pathname.replace(/\/+$/, '')
+  const pathname = url.pathname.replace(/\/+$/, '') || GLOBAL_BASE_PATH
   return `${url.origin}${pathname}`
 }
 /** Shared counter: atomic across serverless instances; no plaintext email addresses. */

@@ -1,3 +1,5 @@
+
+import { globalPath } from '@/lib/global/paths'
 import { macSiliconRelease } from '@/lib/desktop-download'
 import { Metadata } from 'next'
 import Image from 'next/image'
@@ -66,7 +68,7 @@ export default function DownloadPage() {
                           aria-disabled="true"
                         >
                           <span className="inline-flex items-center gap-2">
-                            <Image src={platform.icon} alt={platform.label} width={18} height={18} />
+                            <Image src={globalPath(platform.icon)} alt={platform.label} width={18} height={18} />
                             {platform.label}
                           </span>
                           <span className="text-xs text-amber-600 font-bold">Release pending</span>
@@ -76,11 +78,11 @@ export default function DownloadPage() {
                     return (
                       <a
                         key={platform.key}
-                        href={`/api/desktop-app/download/${section.role}/${platform.key === 'mac-arm64' ? 'mac?arch=arm64' : platform.key}`}
+                        href={globalPath(`/api/desktop-app/download/${section.role}/${platform.key === 'mac-arm64' ? 'mac?arch=arm64' : platform.key}`)}
                         className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 hover:border-[var(--brand-primary)] hover:bg-white transition-all"
                       >
                         <span className="inline-flex items-center gap-2">
-                          <Image src={platform.icon} alt={platform.label} width={18} height={18} />
+                          <Image src={globalPath(platform.icon)} alt={platform.label} width={18} height={18} />
                           {platform.label}
                         </span>
                         <span className="text-xs text-slate-500">{platform.key === 'mac-arm64' && silicon ? `v${silicon.version}` : 'Download'}</span>
@@ -106,7 +108,7 @@ export default function DownloadPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
             <div className="md:col-span-2">
-              <Image src="/onclock-logo.png" alt="Onclock" width={120} height={40} className="object-contain h-8 w-auto mb-4 brightness-0 invert opacity-80" />
+              <Image src={globalPath("/onclock-logo.png")} alt="Onclock" width={120} height={40} className="object-contain h-8 w-auto mb-4 brightness-0 invert opacity-80" />
               <p className="text-sm leading-relaxed max-w-xs mb-5">
                 The complete HR & Payroll platform built exclusively for Philippine businesses — from fingerprint attendance to BIR filing.
               </p>

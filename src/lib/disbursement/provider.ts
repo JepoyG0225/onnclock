@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 export class ProviderError extends Error {
   constructor(message: string, public status: number) { super(message) }
 }

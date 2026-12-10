@@ -1,4 +1,8 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { useState, useRef, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -31,7 +35,7 @@ export default function AiAssistantPage() {
   // Restore previous conversation from localStorage
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY)
+      const raw = window.localStorage.getItem(globalStorageKey(STORAGE_KEY))
       if (raw) {
         const parsed = JSON.parse(raw) as Message[]
         if (Array.isArray(parsed)) setMessages(parsed)
@@ -42,7 +46,7 @@ export default function AiAssistantPage() {
   // Persist conversation
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
+      window.localStorage.setItem(globalStorageKey(STORAGE_KEY), JSON.stringify(messages))
     } catch { /* ignore */ }
   }, [messages])
 
@@ -88,7 +92,7 @@ export default function AiAssistantPage() {
     if (!messages.length) return
     if (!confirm('Clear the conversation?')) return
     setMessages([])
-    try { window.localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
+    try { window.localStorage.removeItem(globalStorageKey(STORAGE_KEY)) } catch { /* ignore */ }
   }
 
   return (

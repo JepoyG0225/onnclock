@@ -1,3 +1,4 @@
+import { GLOBAL_COOKIE_PATH } from '@/lib/global/paths'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth, requireSuperAdmin } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
   res.cookies.set(IMPERSONATE_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    path: '/',
+    path: GLOBAL_COOKIE_PATH,
     secure: process.env.NODE_ENV === 'production',
     maxAge: 60 * 60 * 8, // 8 hours
   })
@@ -68,7 +69,7 @@ export async function DELETE() {
   res.cookies.set(IMPERSONATE_COOKIE, '', {
     httpOnly: true,
     sameSite: 'lax',
-    path: '/',
+    path: GLOBAL_COOKIE_PATH,
     secure: process.env.NODE_ENV === 'production',
     maxAge: 0,
   })

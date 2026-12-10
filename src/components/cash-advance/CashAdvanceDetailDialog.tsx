@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { LoanPaymentAction } from '@/components/loans/LoanPaymentAction'
 import { employeePeriodDivisor } from '@/lib/payroll/cutoff-frequency'
 import { PermissionGate } from '@/components/auth/PermissionGate'

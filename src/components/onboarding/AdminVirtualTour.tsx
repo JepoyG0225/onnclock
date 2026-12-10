@@ -1,4 +1,8 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
@@ -213,7 +217,7 @@ export function AdminVirtualTour({
 
     // Resume mid-tour after a navigation click (location.assign reloads the page).
     let restoreId: number | undefined
-    const savedProgressRaw = window.sessionStorage.getItem(progressKey)
+    const savedProgressRaw = window.sessionStorage.getItem(globalStorageKey(progressKey))
     if (savedProgressRaw) {
       try {
         const saved = JSON.parse(savedProgressRaw) as { active?: boolean; stepIndex?: number }
@@ -246,11 +250,11 @@ export function AdminVirtualTour({
     if (!userId) return
     const progressKey = `onclock_admin_tour_progress_${userId}`
     if (!active) {
-      window.sessionStorage.removeItem(progressKey)
+      window.sessionStorage.removeItem(globalStorageKey(progressKey))
       return
     }
     window.sessionStorage.setItem(
-      progressKey,
+      globalStorageKey(progressKey),
       JSON.stringify({ active: true, stepIndex })
     )
   }, [active, stepIndex, userId])
@@ -297,11 +301,11 @@ export function AdminVirtualTour({
   }, [active, step, pathname])
 
   function completeTour() {
-    window.localStorage.setItem(seenKey, '1')
+    window.localStorage.setItem(globalStorageKey(seenKey), '1')
     // Also record it against the user, so "seen" survives a different device
     // or a cleared browser.
     void markTourSeen('admin-tour')
-    window.sessionStorage.removeItem(progressKey)
+    window.sessionStorage.removeItem(globalStorageKey(progressKey))
     setActive(false)
   }
 
@@ -322,7 +326,7 @@ export function AdminVirtualTour({
 
     if (next.href) {
       const clicked = clickSidebarHref(next.href)
-      if (!clicked) window.location.assign(next.href)
+      if (!clicked) window.location.assign(globalPath(next.href))
     } else if (next.clickSelector) {
       clickBySelector(next.clickSelector)
     }
@@ -336,7 +340,7 @@ export function AdminVirtualTour({
     setStepIndex(prevIndex)
     if (prev.href) {
       const clicked = clickSidebarHref(prev.href)
-      if (!clicked) window.location.assign(prev.href)
+      if (!clicked) window.location.assign(globalPath(prev.href))
     } else if (prev.clickSelector) {
       clickBySelector(prev.clickSelector)
     }

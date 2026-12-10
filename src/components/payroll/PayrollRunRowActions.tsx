@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'

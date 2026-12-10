@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useState, useEffect } from 'react'
 import { Clock, FileText, Calendar, MapPin, Fingerprint, Shield, ChevronLeft, ChevronRight, Wifi, Battery } from 'lucide-react'
@@ -250,7 +252,7 @@ export default function AuthLeftPanel() {
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/onclock-login.png" alt="Onclock" style={{ height: 40 }} />
+          <img src={globalPath("/onclock-login.png")} alt="Onclock" style={{ height: 40 }} />
         </div>
 
         {/* Headline */}
@@ -432,7 +434,7 @@ export default function AuthLeftPanel() {
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.src} alt={item.alt} className="w-full h-full object-contain" />
+              <img src={globalPath(item.src)} alt={item.alt} className="w-full h-full object-contain" />
             </div>
           ))}
         </div>

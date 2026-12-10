@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { format } from 'date-fns'
@@ -656,7 +658,7 @@ export default function BillingPage() {
             </div>
             <div className="flex flex-col justify-between gap-4">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-center flex flex-col items-center gap-3">
-                <img src="/qrph-logo.svg" alt="QR Ph" className="h-10 w-auto" />
+                <img src={globalPath("/qrph-logo.svg")} alt="QR Ph" className="h-10 w-auto" />
                 <div>
                   <p className="font-medium text-slate-700 text-sm">Pay via QR Ph</p>
                   <p className="text-xs text-slate-500 mt-1">
@@ -804,7 +806,7 @@ export default function BillingPage() {
           {/* Right — payment info + CTA */}
           <div className="flex flex-col justify-between gap-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-center flex flex-col items-center gap-3">
-              <img src="/qrph-logo.svg" alt="QR Ph" className="h-10 w-auto" />
+              <img src={globalPath("/qrph-logo.svg")} alt="QR Ph" className="h-10 w-auto" />
               <div>
                 <p className="font-medium text-slate-700 text-sm">Pay via QR Ph</p>
                 <p className="text-xs text-slate-500 mt-1">Supports GCash, Maya, and any QR Ph-enabled bank app. Scan and confirm payment instantly.</p>
@@ -922,7 +924,7 @@ export default function BillingPage() {
                 <div className="flex justify-center px-6">
                   {qr.qrImage ? (
                     <img
-                      src={qr.qrImage}
+                      src={globalPath(qr.qrImage)}
                       alt="QR Ph payment code"
                       className="w-56 h-56 rounded-2xl border-2 border-slate-200 bg-white p-1"
                     />

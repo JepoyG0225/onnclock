@@ -1,3 +1,5 @@
+
+import { globalPath } from '@/lib/global/paths'
 import Image from 'next/image'
 import AuthLeftPanel from './auth-left-panel'
 
@@ -14,7 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           {/* Mobile-only logo */}
           <div className="lg:hidden mb-8 text-center">
-            <Image src="/onclock-login.png" alt="Onclock" width={180} height={58} className="mx-auto" />
+            <Image src={globalPath("/onclock-login.png")} alt="Onclock" width={180} height={58} className="mx-auto" />
             <p className="text-xs text-slate-400 mt-2">Philippine HR &amp; Payroll Management</p>
           </div>
 

@@ -1,4 +1,7 @@
 'use client'
+import { portalCookie } from '@/lib/global/paths'
+import { globalPath } from '@/lib/global/paths'
+
 
 /**
  * Portal-level error boundary. Catches any uncaught exception thrown by
@@ -57,9 +60,9 @@ export default function PortalError({
           </button>
           <button
             onClick={() => {
-              document.cookie = 'portal_session=; path=/; Max-Age=0; SameSite=Lax'
+              document.cookie = portalCookie(false)
               void signOut({ redirect: false }).catch(() => null)
-              window.location.assign('/portal/login')
+              window.location.assign(globalPath('/portal/login'))
             }}
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-white border border-slate-200 transition-colors"
           >

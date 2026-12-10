@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useState, useRef, useEffect } from 'react'
 import { Activity, X, Loader2 } from 'lucide-react'

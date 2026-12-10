@@ -1,3 +1,4 @@
+import { globalPath } from '@/lib/global/paths'
 import { NextRequest, NextResponse } from 'next/server'
 import { hash } from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
           timezone: region.timezone,
           payrollCurrency: region.currency,
           globalPilotProfile: region,
-          portalUrl: `${protocol}://${baseDomain}/portal`,
+          portalUrl: `${protocol}://${baseDomain}${globalPath('/portal')}`,
         },
       })
 

@@ -1,4 +1,8 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 /**
  * First-visit, per-page guided tour. Mounted once in the dashboard layout; it
  * watches the pathname, and the first time a user opens a page that has a tour
@@ -23,8 +27,8 @@ const offKey = (uid: string) => `onclock_tours_off_${uid}`
  * behaviour degrades sensibly if the request fails.
  */
 async function persistSeen(uid: string, key: string, off = false) {
-  try { window.localStorage.setItem(seenKey(uid, key), '1') } catch {}
-  if (off) { try { window.localStorage.setItem(offKey(uid), '1') } catch {} }
+  try { window.localStorage.setItem(globalStorageKey(seenKey(uid, key)), '1') } catch {}
+  if (off) { try { window.localStorage.setItem(globalStorageKey(offKey(uid)), '1') } catch {} }
   try {
     await fetch('/api/tours', {
       method: 'POST',
@@ -63,12 +67,12 @@ export function PageTour({ userId, role, actorRole, enabled = false }: { userId:
   // Decide whether to start a tour when the path changes.
   useEffect(() => {
     if (!allowed || typeof window === 'undefined' || !remote) return
-    const off = remote.off || !!window.localStorage.getItem(offKey(userId))
+    const off = remote.off || !!window.localStorage.getItem(globalStorageKey(offKey(userId)))
     const t = off ? null : resolvePageTour(pathname)
     // Seen if EITHER store says so - the server is authoritative across
     // devices, localStorage covers the gap before the fetch resolves.
     const shouldStart =
-      !!t && !remote.seen[t.key] && !window.localStorage.getItem(seenKey(userId, t.key))
+      !!t && !remote.seen[t.key] && !window.localStorage.getItem(globalStorageKey(seenKey(userId, t.key)))
     // Defer all state updates out of the effect body. A short delay also lets
     // the page DOM mount before we anchor the spotlight.
     const id = window.setTimeout(() => {

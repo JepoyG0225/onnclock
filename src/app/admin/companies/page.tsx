@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { getStatusColor } from '@/lib/utils'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'

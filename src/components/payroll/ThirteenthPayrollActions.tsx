@@ -1,4 +1,8 @@
 "use client"
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -30,5 +34,5 @@ export function ThirteenthDeadlineCountdown({year,entries,loading}:{year:number;
  const deadline=now?thirteenthDeadline(year,now):null
  const payable=entries.filter(e=>Number(e.thirteenthAmount)>0)
  const allPaid=!loading&&payable.length>0&&payable.every(e=>e.isPaid)
- return <span className="block space-y-1"><span className={`block font-semibold ${!allPaid&&deadline&&deadline.days<0?'text-red-700':'text-primary'}`}>{allPaid?'All computed payments recorded':deadline?.label??'Loading countdown...'}</span><span className="block text-xs">Philippine time</span><a href={DOLE_THIRTEENTH_SOURCE} target="_blank" rel="noopener noreferrer" className="block text-xs text-secondary underline">DOLE payment guidelines</a></span>
+ return <span className="block space-y-1"><span className={`block font-semibold ${!allPaid&&deadline&&deadline.days<0?'text-red-700':'text-primary'}`}>{allPaid?'All computed payments recorded':deadline?.label??'Loading countdown...'}</span><span className="block text-xs">Philippine time</span><a href={globalPath(DOLE_THIRTEENTH_SOURCE)} target="_blank" rel="noopener noreferrer" className="block text-xs text-secondary underline">DOLE payment guidelines</a></span>
 }

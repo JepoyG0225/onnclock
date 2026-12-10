@@ -1,4 +1,6 @@
 ﻿'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -124,7 +126,7 @@ export default function RecruitmentSettingsPage() {
 
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-[#071d3b] shadow-sm">
         <div className="relative min-h-[360px]">
-          {form.careerBannerUrl && <img src={form.careerBannerUrl} alt="Career page hero preview" className="absolute inset-0 h-full w-full object-cover" />}
+          {form.careerBannerUrl && <img src={globalPath(form.careerBannerUrl)} alt="Career page hero preview" className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(7,29,59,0.82)_0%,rgba(7,91,212,0.58)_48%,rgba(11,111,251,0.34)_100%)]" />
           <div className="relative z-10 flex min-h-[360px] max-w-2xl flex-col justify-center px-8 py-12 sm:px-12">
             <span className="mb-5 text-xs font-bold uppercase tracking-[0.22em] text-white">Careers at {settings?.name ?? 'Your company'}</span>
@@ -143,7 +145,7 @@ export default function RecruitmentSettingsPage() {
         <div>
           <div className="mb-2 flex items-start justify-between gap-4"><div><p className="text-xs font-semibold text-slate-600">Hero image</p><p className="mt-1 text-xs text-slate-400">Recommended: 1600 &times; 900px · JPG, PNG or WebP · Max 4MB</p></div>{form.careerBannerUrl && <button type="button" onClick={() => bannerInputRef.current?.click()} className="shrink-0 text-xs font-bold text-blue-600 hover:text-blue-700">Replace image</button>}</div>
           <div className="relative h-44 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-            {form.careerBannerUrl ? <><img src={form.careerBannerUrl} alt="Career banner" className="h-full w-full object-cover" /><button type="button" onClick={() => { setForm(p => ({ ...p, careerBannerUrl: null })); if (bannerInputRef.current) bannerInputRef.current.value = '' }} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/60 text-white hover:bg-slate-950/80" aria-label="Remove hero image"><X className="h-4 w-4" /></button></> : <button type="button" onClick={() => bannerInputRef.current?.click()} className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400 transition hover:bg-slate-50 hover:text-blue-600"><ImageIcon className="h-8 w-8" /><span className="text-sm font-semibold">Upload hero image</span></button>}
+            {form.careerBannerUrl ? <><img src={globalPath(form.careerBannerUrl)} alt="Career banner" className="h-full w-full object-cover" /><button type="button" onClick={() => { setForm(p => ({ ...p, careerBannerUrl: null })); if (bannerInputRef.current) bannerInputRef.current.value = '' }} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/60 text-white hover:bg-slate-950/80" aria-label="Remove hero image"><X className="h-4 w-4" /></button></> : <button type="button" onClick={() => bannerInputRef.current?.click()} className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400 transition hover:bg-slate-50 hover:text-blue-600"><ImageIcon className="h-8 w-8" /><span className="text-sm font-semibold">Upload hero image</span></button>}
           </div>
           <input ref={bannerInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleBannerFile} className="sr-only" />
         </div>
@@ -153,7 +155,7 @@ export default function RecruitmentSettingsPage() {
           <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
               {settings.logoUrl ? (
-                <img src={settings.logoUrl} alt={settings.name} className="w-full h-full object-contain" />
+                <img src={globalPath(settings.logoUrl)} alt={settings.name} className="w-full h-full object-contain" />
               ) : (
                 <Building2 className="w-5 h-5 text-slate-400" />
               )}
@@ -251,7 +253,7 @@ export default function RecruitmentSettingsPage() {
                 <Globe className="w-4 h-4 text-slate-600" />
               </div>
               <p className="text-sm text-slate-500 flex-1">
-                Website: <a href={settings.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">{settings.website}</a>
+                Website: <a href={globalPath(settings.website)} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">{settings.website}</a>
                 <span className="ml-1 text-xs text-slate-400">(edit in Company Settings)</span>
               </p>
             </div>

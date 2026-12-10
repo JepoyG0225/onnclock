@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 
@@ -107,7 +111,7 @@ export function CertificateTemplateManager({ courses, onSaved }: { courses: Cour
               {t.fields.map(f => { const width = f.width / 100 * t.width; return <text key={f.id} x={f.x / 100 * t.width + (f.align === 'center' ? width / 2 : f.align === 'right' ? width : 0)} y={f.y / 100 * t.height + f.fontSize} fontFamily={certificateFont(f.fontFamily).family} fontSize={f.fontSize} fontWeight={f.bold && certificateFont(f.fontFamily).bold ? 700 : 400} textAnchor={f.align === 'center' ? 'middle' : f.align === 'right' ? 'end' : 'start'} fill={f.color}>{fillCertificateText(f.text, sampleValues)}</text> })}
             </svg></div>
             <div className="space-y-3 p-4"><h4 className="break-words font-semibold">{t.name}</h4><div className="space-y-1 text-xs text-slate-500"><p>{t.fields.length} text field{t.fields.length === 1 ? '' : 's'} | {linked.length} linked course{linked.length === 1 ? '' : 's'}</p><p className="line-clamp-2">{linked.map(c => c.title).join(', ') || 'Not linked to a course'}</p><p>Updated {new Date(t.updatedAt).toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric' })}</p></div>
-              <div className="flex gap-2"><Button size="sm" disabled={busy} aria-label={`Edit ${t.name}`} onClick={() => { setDraft(t); setSelected(''); setCourseId(''); setDirty(false) }}><Pencil className="mr-1 h-3.5 w-3.5"/>Edit template</Button><Button asChild size="sm" variant="outline"><a href={`/api/learning/certificate-templates/${t.id}/preview`} target="_blank" rel="noreferrer" aria-label={`Preview ${t.name} PDF`}>PDF preview</a></Button></div>
+              <div className="flex gap-2"><Button size="sm" disabled={busy} aria-label={`Edit ${t.name}`} onClick={() => { setDraft(t); setSelected(''); setCourseId(''); setDirty(false) }}><Pencil className="mr-1 h-3.5 w-3.5"/>Edit template</Button><Button asChild size="sm" variant="outline"><a href={globalPath(`/api/learning/certificate-templates/${t.id}/preview`)} target="_blank" rel="noreferrer" aria-label={`Preview ${t.name} PDF`}>PDF preview</a></Button></div>
             </div>
           </article>
         })}</div>
@@ -170,7 +174,7 @@ export function CertificateTemplateManager({ courses, onSaved }: { courses: Cour
           </> : <p className="text-sm text-gray-500">Add or select a field to change its size and position. Drag fields to move them. Drag the left or right handle to adjust width.</p>}</div>
         </div>
         <p className="text-xs text-gray-500">Select a field and drag either side handle to adjust its width. Arrow keys also resize a focused handle. The editor uses sample values. Date issued is filled automatically when a certificate is issued and remains fixed on later downloads. PDF downloads fill in the employee’s details and shrink long text to fit its field. Save and open PDF preview to check the final layout.</p>
-        <div className="flex flex-wrap items-center gap-2"><label className="text-sm">Use for course <select className={`${input} max-w-full`} value={courseId} onChange={e => setCourseId(e.target.value)}><option value="">Save layout only</option>{courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label><Button disabled={busy || !draft.name.trim()} onClick={() => void save()}>{busy ? 'Saving…' : 'Save template'}</Button>{dirty || courseId ? <Button variant="ghost" disabled={busy} onClick={() => { setDraft(templates.find(t => t.id === draft.id) ?? null); setDirty(false); setSelected(''); setCourseId('') }}>Discard changes</Button> : <Button asChild variant="outline"><a href={`/api/learning/certificate-templates/${draft.id}/preview`} target="_blank" rel="noreferrer">PDF preview</a></Button>}</div>
+        <div className="flex flex-wrap items-center gap-2"><label className="text-sm">Use for course <select className={`${input} max-w-full`} value={courseId} onChange={e => setCourseId(e.target.value)}><option value="">Save layout only</option>{courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label><Button disabled={busy || !draft.name.trim()} onClick={() => void save()}>{busy ? 'Saving…' : 'Save template'}</Button>{dirty || courseId ? <Button variant="ghost" disabled={busy} onClick={() => { setDraft(templates.find(t => t.id === draft.id) ?? null); setDirty(false); setSelected(''); setCourseId('') }}>Discard changes</Button> : <Button asChild variant="outline"><a href={globalPath(`/api/learning/certificate-templates/${draft.id}/preview`)} target="_blank" rel="noreferrer">PDF preview</a></Button>}</div>
         <p className="text-xs text-gray-500">Linked courses: {courses.filter(c => c.certificateTemplateId === draft.id).map(c => c.title).join(', ') || 'None'}. Templates apply to newly issued certifications. Existing certificates keep their original layout.</p>
       </>}
     </CardContent>

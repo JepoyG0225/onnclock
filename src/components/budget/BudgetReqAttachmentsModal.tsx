@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useState } from 'react'
 import { Paperclip, X, Download, FileText, FileImage, FileSpreadsheet, File } from 'lucide-react'
@@ -83,7 +85,7 @@ export function BudgetReqAttachmentsModal({ attachments, requisitionTitle }: Pro
               <div className="border-b bg-gray-950 relative flex items-center justify-center" style={{ minHeight: 200, maxHeight: 300 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={preview.fileUrl}
+                  src={globalPath(preview.fileUrl)}
                   alt={preview.fileName}
                   className="object-contain max-h-[300px] max-w-full"
                 />
@@ -121,7 +123,7 @@ export function BudgetReqAttachmentsModal({ attachments, requisitionTitle }: Pro
                       {isImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={att.fileUrl}
+                          src={globalPath(att.fileUrl)}
                           alt={att.fileName}
                           className="w-full h-full object-cover"
                         />
@@ -147,7 +149,7 @@ export function BudgetReqAttachmentsModal({ attachments, requisitionTitle }: Pro
                         </button>
                       )}
                       <a
-                        href={att.fileUrl}
+                        href={globalPath(att.fileUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         download={att.fileName}

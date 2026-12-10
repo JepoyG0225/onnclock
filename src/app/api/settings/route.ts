@@ -1,3 +1,4 @@
+import { globalPublicOrigin } from '@/lib/global/account-security'
 import { faceBetaAvailable } from '@/lib/face/availability'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
@@ -159,7 +160,7 @@ export async function GET() {
   if (!company) return NextResponse.json({ error: 'No company' }, { status: 403 })
 
   const baseDomain = process.env.PORTAL_BASE_DOMAIN
-  const derivedPortalUrl = baseDomain ? `https://${baseDomain}/portal` : null
+  const derivedPortalUrl = `${globalPublicOrigin()}/portal`
   const defaultBreakMinutes = await readCompanyDefaultBreakMinutes(ctx.companyId)
 
   const faceAvailable = await faceBetaAvailable(ctx.companyId)
@@ -170,7 +171,7 @@ export async function GET() {
     defaultBreakMinutes,
     tinNo: company.tin ?? null,
     sssNo: company.sssRegistrationNo ?? null,
-    portalUrl: company.portalUrl ?? derivedPortalUrl,
+    portalUrl: derivedPortalUrl,
     portalSubdomain: company.portalSubdomain ?? null,
   }, {
     headers: {

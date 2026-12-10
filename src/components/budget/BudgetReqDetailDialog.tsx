@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { Building2, User, FileText, Calendar, ClipboardList, Paperclip, Download } from 'lucide-react'
 import { RequestDetailDialog, DetailRow } from '@/components/ui/request-detail-dialog'
@@ -159,7 +161,7 @@ export function BudgetReqDetailDialog({
                 {request.attachments.map(a => (
                   <li key={a.id}>
                     <a
-                      href={a.fileUrl}
+                      href={globalPath(a.fileUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-2.5 py-2 hover:bg-slate-50"

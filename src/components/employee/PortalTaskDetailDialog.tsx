@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useCallback, useEffect, useState } from 'react'
 import {
@@ -335,7 +339,7 @@ export function PortalTaskDetailDialog({
                         <p className="truncate text-xs font-medium text-slate-700">{file.fileName}</p>
                         <p className="text-[10px] text-slate-400">{formatBytes(file.fileSize)} · {file.uploadedByName}</p>
                       </div>
-                      <a href={file.fileUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-slate-400 hover:text-slate-700" aria-label={`Download ${file.fileName}`}>
+                      <a href={globalPath(file.fileUrl)} target="_blank" rel="noopener noreferrer" className="p-1.5 text-slate-400 hover:text-slate-700" aria-label={`Download ${file.fileName}`}>
                         <Download className="h-4 w-4" />
                       </a>
                       {canEdit && file.uploadedByUserId === viewerUserId && (

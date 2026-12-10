@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { usePermissions } from '@/components/auth/PermissionsProvider'
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'

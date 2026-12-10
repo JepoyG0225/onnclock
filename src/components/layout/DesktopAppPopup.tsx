@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useState, useRef, useEffect } from 'react'
 import { Monitor, X, Download } from 'lucide-react'
@@ -57,7 +59,7 @@ export function DesktopAppPopup() {
             {PLATFORMS.map(platform => (
               <a
                 key={platform.key}
-                href={platform.href}
+                href={globalPath(platform.href)}
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-gray-100 hover:bg-orange-50 hover:border-orange-100 transition-colors group"
               >

@@ -1,4 +1,6 @@
 "use client"
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FaceMeshScanner } from '@/components/employee/FaceMeshScanner'
 import { FACE_MODEL_ID, warmFaceApi } from '@/lib/face/face-api'
@@ -95,7 +97,7 @@ export default function OfficeKioskPage() {
   }, [speak])
   if (!loading && company && !active) return <main className="kiosk-wallpaper kiosk-idle">
     <header className="kiosk-idle-brand">
-      {logo && !logoFailed ? <img src={logo} alt={`${company} logo`} onError={() => setLogoFailed(true)} className="kiosk-idle-logo" /> : <ScanFace className="mx-auto h-16 w-16" aria-hidden="true" />}
+      {logo && !logoFailed ? <img src={globalPath(logo)} alt={`${company} logo`} onError={() => setLogoFailed(true)} className="kiosk-idle-logo" /> : <ScanFace className="mx-auto h-16 w-16" aria-hidden="true" />}
       <h1>{company}</h1>
       <div className="kiosk-idle-clock" suppressHydrationWarning>{clock}</div>
       <p className="kiosk-idle-date" suppressHydrationWarning>{date}</p>

@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { ADJUSTABLE_FIELDS, readCalculatedValues, type AdjustableField } from '@/lib/payroll/review'
 import { allocateDeductions, readDeductionCarryover } from '@/lib/payroll/deduction-carryover'

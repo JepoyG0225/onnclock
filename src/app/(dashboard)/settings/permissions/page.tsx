@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import { toast } from 'sonner'

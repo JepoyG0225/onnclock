@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useRef, useState, useCallback } from 'react'
 import {
@@ -147,7 +151,7 @@ export function EmployeeImportModal({ open, onClose, onSuccess }: Props) {
                   Fill in the Excel template with your employee data.
                 </p>
               </div>
-              <a href="/api/employees/import/template" download>
+              <a href={globalPath("/api/employees/import/template")} download>
                 <Button
                   size="sm"
                   variant="outline"

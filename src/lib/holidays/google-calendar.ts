@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 import { HolidayType, Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { createNotificationsForUsers } from '@/lib/notifications'

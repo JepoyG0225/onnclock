@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 import { NextRequest,NextResponse } from 'next/server'
 import { z } from 'zod'
 import { accountingAccess } from '@/lib/accounting/access'

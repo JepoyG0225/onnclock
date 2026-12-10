@@ -1,4 +1,7 @@
 'use client'
+import { portalCookie } from '@/lib/global/paths'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 /**
  * Employee portal sign-in.
@@ -122,7 +125,7 @@ export default function PortalLoginPage() {
         toast.error('Invalid email or password')
         return
       }
-      document.cookie = 'portal_session=1; path=/; SameSite=Lax'
+      document.cookie = portalCookie(true)
       // Hard redirect — ensures the browser sends the new session cookie in a
       // full HTTP request so the server-side auth() call in the layout can
       // read it. router.push() with router.refresh() can race against the
@@ -130,7 +133,7 @@ export default function PortalLoginPage() {
       //
       // Lands on /portal (the home screen) rather than /portal/clock, which is
       // what this redirected to before there was a home.
-      window.location.assign('/portal')
+      window.location.assign(globalPath('/portal'))
     } catch {
       toast.error('An unexpected error occurred.')
     } finally {
@@ -162,13 +165,13 @@ export default function PortalLoginPage() {
           {hasCompanyLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={company!.logoUrl!}
+              src={globalPath(company!.logoUrl!)}
               alt={company!.name}
               className="h-11 w-auto mx-auto mb-3 object-contain"
             />
           ) : (
             <Image
-              src="/onclock-login.png"
+              src={globalPath("/onclock-login.png")}
               alt="Onclock"
               width={168}
               height={58}
@@ -291,11 +294,11 @@ export default function PortalLoginPage() {
             <div className="px-6 sm:px-8 py-4 bg-slate-50 border-t border-slate-100">
               {!isIos && !isAndroid && (
                 <a
-                  href="/download#employee"
+                  href={globalPath("/download#employee")}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[12px] font-bold text-slate-600 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] transition-colors"
                 >
-                  <Image src="/platform-icons/windows.svg" alt="" width={14} height={14} />
-                  <Image src="/platform-icons/mac-21.png" alt="" width={14} height={14} />
+                  <Image src={globalPath("/platform-icons/windows.svg")} alt="" width={14} height={14} />
+                  <Image src={globalPath("/platform-icons/mac-21.png")} alt="" width={14} height={14} />
                   Download the desktop app
                 </a>
               )}
@@ -323,7 +326,7 @@ export default function PortalLoginPage() {
               Powered by
             </p>
             <Image
-              src="/onclock-login.png"
+              src={globalPath("/onclock-login.png")}
               alt="Onclock"
               width={112}
               height={38}

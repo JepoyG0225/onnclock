@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { Montserrat } from "next/font/google"
 import "./globals.css"
 import { Toaster } from "@/components/ui/sonner"
-import { PortalPwaRegister } from "@/components/employee/PortalPwaRegister"
+import { GlobalAuthProvider } from '@/components/GlobalAuthProvider'
+import { globalPath } from '@/lib/global/paths'
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -13,7 +14,7 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   title: "OnClock Global",
   description: "OnClock Global HR workspace for international teams.",
-  manifest: "/manifest.webmanifest",
+
   applicationName: "OnClock Global Portal",
   appleWebApp: {
     capable: true,
@@ -21,10 +22,10 @@ export const metadata: Metadata = {
     title: "Onclock",
   },
   icons: {
-    apple: "/icons/apple-touch-icon.png",
+    apple: globalPath("/icons/apple-touch-icon.png"),
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: globalPath("/icons/icon-192.png"), sizes: "192x192", type: "image/png" },
+      { url: globalPath("/icons/icon-512.png"), sizes: "512x512", type: "image/png" },
     ],
   },
 }
@@ -37,8 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${montserrat.variable} font-sans antialiased`}>
-        <PortalPwaRegister />
-        {children}
+        <GlobalAuthProvider>{children}</GlobalAuthProvider>
         <Toaster richColors position="top-right" />
       </body>
     </html>

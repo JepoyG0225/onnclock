@@ -1,4 +1,6 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
 /**
  * First-login experience for brand-new company accounts.
  *  - 0 employees + never welcomed → a Welcome modal that guides them to set up
@@ -30,14 +32,14 @@ export function WelcomeOnboarding({
 
   useEffect(() => {
     if (!allowed || typeof window === 'undefined') return
-    const welcomed = window.localStorage.getItem(welcomeKey(userId))
+    const welcomed = window.localStorage.getItem(globalStorageKey(welcomeKey(userId)))
     let kind: 'welcome' | 'next' | null = null
     if (!welcomed) {
       if (employeeCount === 0) kind = 'welcome'
-      else window.localStorage.setItem(welcomeKey(userId), '1') // existing account — never nag
+      else window.localStorage.setItem(globalStorageKey(welcomeKey(userId)), '1') // existing account — never nag
     }
     if (kind !== 'welcome' && employeeCount >= 1 && pathname === '/dashboard'
-        && !window.localStorage.getItem(nextKey(userId))) {
+        && !window.localStorage.getItem(globalStorageKey(nextKey(userId)))) {
       kind = 'next'
     }
     if (!kind) return
@@ -50,7 +52,7 @@ export function WelcomeOnboarding({
   }, [allowed, userId, employeeCount, pathname])
 
   const dismissWelcome = useCallback(() => {
-    window.localStorage.setItem(welcomeKey(userId), '1')
+    window.localStorage.setItem(globalStorageKey(welcomeKey(userId)), '1')
     void markTourSeen(WELCOME_TOUR_KEY)
     setShowWelcome(false)
   }, [userId])
@@ -71,7 +73,7 @@ export function WelcomeOnboarding({
   }, [dismissWelcome])
 
   const dismissNext = useCallback(() => {
-    window.localStorage.setItem(nextKey(userId), '1')
+    window.localStorage.setItem(globalStorageKey(nextKey(userId)), '1')
     setShowNext(false)
   }, [userId])
 

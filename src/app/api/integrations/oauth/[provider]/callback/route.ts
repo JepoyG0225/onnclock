@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 import { NextRequest, NextResponse } from "next/server";
 import { accountingAccess } from "@/lib/accounting/access";
 import { prisma } from "@/lib/prisma";

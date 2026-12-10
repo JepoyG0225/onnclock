@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -65,7 +67,7 @@ export default function FeatureShowcase() {
             const depth = (index - active + features.length) % features.length
             return <div key={`${item.screen}-${outgoing?.index === index ? outgoing.sequence : 'rest'}`} className={`${styles.card} ${outgoing?.index === index ? styles.cycleBack : ''}`} aria-hidden={index !== active} style={{ '--back-offset': `${-(features.length - 1) * 16}px`, '--back-scale': 1 - (features.length - 1) * .045, zIndex: features.length - depth, transform: `translateY(${-depth * 16}px) scale(${1 - depth * .045})`, opacity: depth > 2 ? .4 : 1 } as CSSProperties}>
               <div className={styles.browser}><i/><i/><i/><span>onclock / workspace</span><b>{(item.image === 'payroll' || item.image === 'gps') ? 'PH EDITION' : 'GLOBAL'}</b></div>
-              <div className={styles.capture}><Image src={`/images/global/features/${item.image}${(item.image === 'payroll' || item.image === 'gps') ? '' : '-v2'}.webp`} alt={`${item.screen} in the actual OnClock ${(item.image === 'payroll' || item.image === 'gps') ? 'Philippine' : 'Global'} app with demo records`} fill sizes="(max-width: 800px) 95vw, 60vw"/></div>
+              <div className={styles.capture}><Image src={globalPath(`/images/global/features/${item.image}${(item.image === 'payroll' || item.image === 'gps') ? '' : '-v2'}.webp`)} alt={`${item.screen} in the actual OnClock ${(item.image === 'payroll' || item.image === 'gps') ? 'Philippine' : 'Global'} app with demo records`} fill sizes="(max-width: 800px) 95vw, 60vw"/></div>
               <div className={styles.caption}><span>0{index + 1} / {(item.image === 'payroll' || item.image === 'gps') ? 'PHILIPPINE EDITION' : 'GLOBAL WORKSPACE'}</span><span>Actual app / Demo data</span></div>
             </div>
           })}

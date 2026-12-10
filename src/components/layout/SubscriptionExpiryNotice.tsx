@@ -1,4 +1,6 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
 
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
@@ -34,13 +36,13 @@ export function SubscriptionExpiryNotice({ expiresAt, isTrial }: Props) {
 
     // Banner: show for ≤7 days, dismissible per session
     if (daysLeft <= BANNER_THRESHOLD_DAYS) {
-      const dismissed = sessionStorage.getItem(BANNER_SESSION_KEY)
+      const dismissed = sessionStorage.getItem(globalStorageKey(BANNER_SESSION_KEY))
       if (!dismissed) setBannerVisible(true)
     }
 
     // Popup: show for ≤3 days, once per session
     if (daysLeft <= POPUP_THRESHOLD_DAYS) {
-      const dismissed = sessionStorage.getItem(POPUP_SESSION_KEY)
+      const dismissed = sessionStorage.getItem(globalStorageKey(POPUP_SESSION_KEY))
       if (!dismissed) {
         const id = setTimeout(() => setPopupOpen(true), 800)
         return () => clearTimeout(id)
@@ -49,12 +51,12 @@ export function SubscriptionExpiryNotice({ expiresAt, isTrial }: Props) {
   }, [daysLeft, pathname])
 
   function dismissBanner() {
-    sessionStorage.setItem(BANNER_SESSION_KEY, '1')
+    sessionStorage.setItem(globalStorageKey(BANNER_SESSION_KEY), '1')
     setBannerVisible(false)
   }
 
   function dismissPopup() {
-    sessionStorage.setItem(POPUP_SESSION_KEY, '1')
+    sessionStorage.setItem(globalStorageKey(POPUP_SESSION_KEY), '1')
     setPopupOpen(false)
   }
 

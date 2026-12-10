@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 /**
  * Helpers for triggering payroll recomputes after data changes.
  *

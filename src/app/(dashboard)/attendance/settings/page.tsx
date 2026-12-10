@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { AppSpinner } from '@/components/ui/AppSpinner'
 import { Switch } from '@/components/ui/switch'
@@ -406,7 +410,7 @@ export default function AttendanceSettingsPage() {
                   </div>
 
                   <a
-                    href={DESKTOP_DOWNLOAD_URL}
+                    href={globalPath(DESKTOP_DOWNLOAD_URL)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"

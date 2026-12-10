@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -399,7 +403,7 @@ export default function BudgetRequisitionsPage() {
                               <p className="text-[10px] text-gray-400">{fmtBytes(att.fileSize)}</p>
                             </div>
                             <a
-                              href={att.fileUrl}
+                              href={globalPath(att.fileUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
                               download={att.fileName}

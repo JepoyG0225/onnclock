@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -38,11 +40,11 @@ export function ActivityItems({ activities, zone = 'UTC' }: { activities: Activi
     <ActivityLocation activity={a} />
     <div className="grid grid-cols-2 gap-2">{(a.photoUrls ?? (a.photoUrl ? [a.photoUrl] : [])).map((url,index)=><button key={url} type="button" onClick={()=>setPhoto(url)} className="mt-3 block w-full" aria-label={`Enlarge activity photo ${index+1}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt={`Activity photo ${index+1}`} loading="lazy" className="max-h-56 w-full rounded-lg object-contain bg-slate-50"/>
+      <img src={globalPath(url)} alt={`Activity photo ${index+1}`} loading="lazy" className="max-h-56 w-full rounded-lg object-contain bg-slate-50"/>
     </button>)}</div>
   </article>)}</div><Dialog open={!!photo} onOpenChange={open => { if (!open) setPhoto(null) }}><DialogContent><DialogHeader><DialogTitle>Activity photo</DialogTitle></DialogHeader>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    {photo && <img src={photo} alt="Activity attachment" className="max-h-[70vh] w-full object-contain" />}
+    {photo && <img src={globalPath(photo)} alt="Activity attachment" className="max-h-[70vh] w-full object-contain" />}
   </DialogContent></Dialog></>
 }
 export default function ActivityLog({ dtrRecordId, readOnly = false, showMonthFilter = true, compact = false }: { dtrRecordId?: string; readOnly?: boolean; showMonthFilter?: boolean; compact?: boolean }) {
@@ -131,7 +133,7 @@ export default function ActivityLog({ dtrRecordId, readOnly = false, showMonthFi
       </div></div>
       <div className="grid grid-cols-2 gap-2">{photos.map((image,index)=><div key={index}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt={`Activity photo ${index+1}`} className="h-36 w-full rounded-xl object-contain bg-slate-50"/><Button type="button" size="sm" variant="outline" className="mt-1 w-full" disabled={busy} onClick={()=>setPhotos(current=>current.filter((_,i)=>i!==index))}>Remove {index+1}</Button></div>)}</div>
+        <img src={globalPath(image)} alt={`Activity photo ${index+1}`} className="h-36 w-full rounded-xl object-contain bg-slate-50"/><Button type="button" size="sm" variant="outline" className="mt-1 w-full" disabled={busy} onClick={()=>setPhotos(current=>current.filter((_,i)=>i!==index))}>Remove {index+1}</Button></div>)}</div>
       {!photo && <p className="text-sm text-slate-500">Take a photo to enable Log activity.</p>}
       <Button type="button" className="w-full min-h-12 text-base" disabled={!canLog || busy || !description.trim() || !photo} onClick={() => void save()}>{busy ? 'Saving…' : 'Log activity'}</Button>
     </>}

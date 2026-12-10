@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
@@ -70,5 +72,5 @@ export function PortalPwaRegister() {
   // This component mounts globally, but the attendance link belongs only in the employee portal.
   if (pathname !== '/portal' && !pathname?.startsWith('/portal/')) return null
 
-  return <a href="/portal-offline.html" className="block bg-blue-50 px-4 py-2 text-center text-xs font-medium text-blue-800">Offline attendance: set up or unlock this device</a>
+  return <a href={globalPath("/portal-offline.html")} className="block bg-blue-50 px-4 py-2 text-center text-xs font-medium text-blue-800">Offline attendance: set up or unlock this device</a>
 }

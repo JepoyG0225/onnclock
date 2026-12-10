@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Receipt, Loader2, CheckCircle, XCircle, Clock, ExternalLink, Plus, X } from 'lucide-react'
@@ -240,7 +242,7 @@ export default function AdminPaymentsPage() {
                       onClick={() => setPreviewUrl(payment.proofOfPaymentDataUrl)}
                       className="flex-shrink-0 w-20 h-20 rounded-xl border border-slate-700 overflow-hidden bg-slate-950 hover:border-[var(--brand-primary)]/50 transition-colors relative group"
                     >
-                      <img src={payment.proofOfPaymentDataUrl} alt="Proof" className="w-full h-full object-cover" />
+                      <img src={globalPath(payment.proofOfPaymentDataUrl)} alt="Proof" className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <ExternalLink className="w-4 h-4 text-white" />
                       </div>
@@ -350,7 +352,7 @@ export default function AdminPaymentsPage() {
           onClick={() => setPreviewUrl(null)}
         >
           <div className="relative max-w-2xl w-full" onClick={e => e.stopPropagation()}>
-            <img src={previewUrl} alt="Proof of payment" className="w-full rounded-2xl border border-slate-700 shadow-2xl" />
+            <img src={globalPath(previewUrl)} alt="Proof of payment" className="w-full rounded-2xl border border-slate-700 shadow-2xl" />
             <button
               onClick={() => setPreviewUrl(null)}
               className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm"

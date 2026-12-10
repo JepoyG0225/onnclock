@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { ModuleHelp } from "@/components/ui/module-help";
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
@@ -242,7 +244,7 @@ export function DepartmentsTab() {
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
                                   key={emp.id}
-                                  src={emp.photoUrl}
+                                  src={globalPath(emp.photoUrl)}
                                   alt={emp.firstName}
                                   className="w-7 h-7 rounded-full border-2 border-white object-cover"
                                 />
@@ -317,7 +319,7 @@ export function DepartmentsTab() {
                               {emp.photoUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
-                                  src={emp.photoUrl}
+                                  src={globalPath(emp.photoUrl)}
                                   alt=""
                                   className="w-8 h-8 rounded-full object-cover shrink-0"
                                 />

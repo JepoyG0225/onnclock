@@ -1,3 +1,5 @@
+
+import { globalPath } from '@/lib/global/paths'
 ﻿import { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -61,7 +63,7 @@ export default function DesktopDownloadPage() {
           {/* Download button */}
           {hasInstaller ? (
             <a
-              href="/api/desktop-app/download"
+              href={globalPath("/api/desktop-app/download")}
               className="flex items-center justify-center gap-2.5 w-full bg-accent hover:bg-[#c44d00] text-white font-bold text-sm py-3.5 rounded-xl transition-colors shadow-md"
             >
               {/* Download icon */}

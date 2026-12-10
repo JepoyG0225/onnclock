@@ -1,4 +1,6 @@
 "use client"
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import {useEffect,useState} from 'react'
 import Link from 'next/link'
 import {CheckCircle2,Clock3,RefreshCw,Users} from 'lucide-react'

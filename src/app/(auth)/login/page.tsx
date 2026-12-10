@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
@@ -29,7 +31,7 @@ export default function LoginPage() {
         return
       }
       // Hard redirect  middleware will route EMPLOYEE ? /portal, others ? /dashboard
-      window.location.href = '/dashboard'
+      window.location.href = globalPath('/dashboard')
     } catch {
       toast.error('An unexpected error occurred.')
       setLoading(false)
@@ -137,11 +139,11 @@ export default function LoginPage() {
       <div className="rounded-xl border border-slate-200 p-3 space-y-2">
         <p className="text-xs font-semibold text-slate-500 text-center uppercase tracking-wide">Download Desktop App</p>
         <a
-          href="/download"
+          href={globalPath("/download")}
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:border-[var(--brand-primary)] hover:text-primary transition-colors"
         >
-          <Image src="/platform-icons/windows.svg" alt="Windows" width={14} height={14} />
-          <Image src="/platform-icons/mac-21.png" alt="macOS" width={14} height={14} />
+          <Image src={globalPath("/platform-icons/windows.svg")} alt="Windows" width={14} height={14} />
+          <Image src={globalPath("/platform-icons/mac-21.png")} alt="macOS" width={14} height={14} />
           Download Desktop Apps
         </a>
       </div>

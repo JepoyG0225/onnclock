@@ -1,4 +1,8 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useMemo, useState } from 'react'
 
@@ -22,7 +26,7 @@ function storageKey(companyId: string, userId: string) {
 
 function getReadIds(key: string): string[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(key) ?? '[]')
+    const parsed = JSON.parse(localStorage.getItem(globalStorageKey(key)) ?? '[]')
     return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []
   } catch {
     return []
@@ -30,7 +34,7 @@ function getReadIds(key: string): string[] {
 }
 
 function setReadIds(key: string, ids: string[]) {
-  localStorage.setItem(key, JSON.stringify(ids))
+  localStorage.setItem(globalStorageKey(key), JSON.stringify(ids))
 }
 
 export function PortalAnnouncementPopup({ userId, companyId }: PortalAnnouncementPopupProps) {

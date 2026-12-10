@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { useState, useEffect, useCallback, type ComponentType } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -531,7 +535,7 @@ export default function ApprovalWorkflowsPage() {
           <p className="text-sm text-gray-600">
             Approvals are processed in order — the <strong>1st Approver</strong> must approve before the 2nd, and so on.
             Only users with <strong>Company Admin</strong>, <strong>HR Manager</strong>, or <strong>Payroll Officer</strong> roles are eligible.
-            Manage roles in <a href="/settings/users" className="text-orange-600 font-medium hover:underline">User Management</a>.
+            Manage roles in <a href={globalPath("/settings/users")} className="text-orange-600 font-medium hover:underline">User Management</a>.
           </p>
         </CardContent>
       </Card>

@@ -1,4 +1,6 @@
 "use client";
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { isGlobalRouteAvailable } from "@/lib/global/access";
 import Link from "next/link";
@@ -432,7 +434,7 @@ export function AppSidebar({
             <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 overflow-hidden">
               {logoUrl ? (
                 <img
-                  src={logoUrl}
+                  src={globalPath(logoUrl)}
                   alt="Company logo"
                   className="w-full h-full object-contain"
                 />
@@ -444,7 +446,7 @@ export function AppSidebar({
             </div>
           ) : (
             <img
-              src={logoUrl || "/onclock-logo.png"}
+              src={globalPath(logoUrl || "/onclock-logo.png")}
               alt="Company logo"
               className="h-8 w-auto"
               style={{ filter: logoUrl ? undefined : undefined }}

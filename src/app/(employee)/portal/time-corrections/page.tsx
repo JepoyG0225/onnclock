@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import {RequestStatusTabs} from '@/components/employee/RequestStatusTabs'
 import {PortalOvertimeRequests} from '@/components/employee/PortalOvertimeRequests'
 import { getStatusColor } from '@/lib/utils'

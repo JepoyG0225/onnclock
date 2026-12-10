@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from 'jose'
 
-const COOKIE_NAME = '__impersonate'
+const COOKIE_NAME = 'onclock-global-impersonate'
 const secret = new TextEncoder().encode(
   process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || 'onclock-dev-secret'
 )

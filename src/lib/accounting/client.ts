@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 import { prisma } from '@/lib/prisma'
 import { decryptAccountingToken, encryptAccountingToken } from './crypto'
 import { accountingOAuthConfig, quickbooksBase, type AccountingProvider } from './oauth'

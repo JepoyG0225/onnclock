@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 /**
  * POST /api/admin/payroll/recompute/[runId]?key=<MIGRATION_APPLY_KEY>
  *

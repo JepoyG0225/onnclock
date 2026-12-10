@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { employeePeriodDivisor } from '@/lib/payroll/cutoff-frequency'
 import { ManualCashAdvance } from '@/components/cash-advance/ManualCashAdvance'
 import { useState, useEffect } from 'react'

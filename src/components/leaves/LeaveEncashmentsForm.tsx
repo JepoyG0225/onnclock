@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { BulkEncashmentForm, type EncashmentBalance } from './BulkEncashmentForm'
 import { KpiCard } from '@/components/ui/kpi-card'
 import { AppSpinner } from '@/components/ui/AppSpinner'

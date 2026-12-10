@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 
@@ -331,7 +333,7 @@ export default function ProfilePage() {
               <div className="relative">
                 {profile.photoUrl ? (
                   <img
-                    src={profile.photoUrl}
+                    src={globalPath(profile.photoUrl)}
                     alt={fullName}
                     className="w-24 h-24 rounded-full object-cover border-4 border-white shadow"
                   />
@@ -705,7 +707,7 @@ function SignatureTab({ initialDataUrl, capturedAt, onSaved }: SignatureTabProps
           <div className="space-y-3">
             <div className="border rounded-lg bg-white p-4 inline-block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={initialDataUrl} alt="Your signature" className="h-24 object-contain" />
+              <img src={globalPath(initialDataUrl)} alt="Your signature" className="h-24 object-contain" />
             </div>
             <p className="text-[11px] text-gray-400 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3 text-green-600" />

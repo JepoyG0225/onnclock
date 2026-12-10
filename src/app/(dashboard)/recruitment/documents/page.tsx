@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'

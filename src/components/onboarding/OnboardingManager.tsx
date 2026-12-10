@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 
@@ -286,7 +288,7 @@ function ProcessCard({
           {/* Avatar */}
           <div className={`w-11 h-11 rounded-xl ${color} flex items-center justify-center text-white font-black text-sm shrink-0`}>
             {emp.photoUrl ? (
-              <img src={emp.photoUrl} alt={emp.firstName} className="w-full h-full object-cover rounded-xl" />
+              <img src={globalPath(emp.photoUrl)} alt={emp.firstName} className="w-full h-full object-cover rounded-xl" />
             ) : initials(emp)}
           </div>
 
@@ -448,7 +450,7 @@ function StepAttachmentPanel({
       {/* Template resource URL */}
       {resourceUrl && (
         <a
-          href={resourceUrl}
+          href={globalPath(resourceUrl)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 text-[11px] text-blue-600 hover:text-blue-800 hover:underline"
@@ -464,7 +466,7 @@ function StepAttachmentPanel({
           {existingAttachments.map((att, i) => (
             <a
               key={i}
-              href={att.url}
+              href={globalPath(att.url)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-[11px] text-slate-600 hover:text-slate-900 hover:underline"
@@ -594,7 +596,7 @@ function ProcessDrawer({
             <div className="flex items-start gap-3">
               <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center text-white font-black text-sm shrink-0`}>
                 {emp.photoUrl
-                  ? <img src={emp.photoUrl} alt={emp.firstName} className="w-full h-full object-cover rounded-xl" />
+                  ? <img src={globalPath(emp.photoUrl)} alt={emp.firstName} className="w-full h-full object-cover rounded-xl" />
                   : initials(emp)}
               </div>
               <div>

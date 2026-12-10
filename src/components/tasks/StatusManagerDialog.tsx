@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 /**
  * Workflow configuration: the company's task statuses and labels.

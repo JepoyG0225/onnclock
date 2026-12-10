@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 /**
  * Client helpers for guided-tour progress.
  *

@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 type MayaCheckoutItem = {
   name: string
   quantity: number

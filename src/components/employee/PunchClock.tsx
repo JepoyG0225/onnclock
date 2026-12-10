@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { geofenceStatus as evaluateGeofence, type EffectiveGeofence } from '@/lib/attendance/location-policy'
 
@@ -947,7 +951,7 @@ export function PunchClock() {
             </p>
             {process.env.NEXT_PUBLIC_DESKTOP_APP_URL && (
               <a
-                href={process.env.NEXT_PUBLIC_DESKTOP_APP_URL}
+                href={globalPath(process.env.NEXT_PUBLIC_DESKTOP_APP_URL)}
                 download
                 className="inline-flex items-center gap-1.5 mt-2.5 text-xs font-semibold text-white rounded-lg px-3 py-1.5 no-underline"
                 style={{ background: 'var(--brand-primary)' }}
@@ -963,7 +967,7 @@ export function PunchClock() {
 
       {!desktopRequired && !!screenCaptureFeature?.enabled && process.env.NEXT_PUBLIC_DESKTOP_APP_URL && (
         <a
-          href={process.env.NEXT_PUBLIC_DESKTOP_APP_URL}
+          href={globalPath(process.env.NEXT_PUBLIC_DESKTOP_APP_URL)}
           download
           className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors no-underline"
         >

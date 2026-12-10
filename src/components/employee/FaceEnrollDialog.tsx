@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 /**
  * Face enrolment — captures several descriptors and stores the average.

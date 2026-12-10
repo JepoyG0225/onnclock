@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useRouter } from 'next/navigation'
 import { Eye, X } from 'lucide-react'

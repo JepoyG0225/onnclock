@@ -1,4 +1,6 @@
 "use client";
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useState } from "react";
 import Image from "next/image";
@@ -19,7 +21,7 @@ export function LandingNav() {
             className="flex items-center gap-2"
           >
             <Image
-              src="/onclock-logo.png"
+              src={globalPath("/onclock-logo.png")}
               alt="Onclock"
               width={120}
               height={40}

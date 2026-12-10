@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useState, useCallback, useEffect } from 'react'
 import Image from 'next/image'
@@ -157,7 +159,7 @@ export default function QuotationPage() {
       {/* Standalone header with logo */}
       <div className="flex items-center justify-between border-b border-slate-200 pb-6">
         <div className="flex items-center gap-4">
-          <Image src="/onclock-logo.png" alt="Onclock" width={120} height={36} className="object-contain h-8 w-auto" />
+          <Image src={globalPath("/onclock-logo.png")} alt="Onclock" width={120} height={36} className="object-contain h-8 w-auto" />
           <div className="h-6 w-px bg-slate-200" />
           <div>
             <h1 className="text-lg font-black text-slate-900 flex items-center gap-2">

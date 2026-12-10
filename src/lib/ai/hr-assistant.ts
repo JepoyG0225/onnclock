@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 /**
  * AI HR Assistant — Nexa (Pro feature)
  *

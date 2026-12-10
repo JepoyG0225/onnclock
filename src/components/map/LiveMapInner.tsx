@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useEffect, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
@@ -221,7 +223,7 @@ export default function LiveMapInner({
                 <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
                   {loc.employee.photoUrl ? (
                     <img
-                      src={loc.employee.photoUrl}
+                      src={globalPath(loc.employee.photoUrl)}
                       alt={`${loc.employee.firstName} ${loc.employee.lastName}`}
                       style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', border: '2px solid #d4d4d4', flexShrink: 0 }}
                     />
@@ -276,7 +278,7 @@ export default function LiveMapInner({
                     </p>
                     <div style={{ position: 'relative', borderRadius: 6, overflow: 'hidden', border: '1px solid #d4d4d4' }}>
                       <img
-                        src={capture.imageDataUrl}
+                        src={globalPath(capture.imageDataUrl)}
                         alt="Latest screenshot"
                         style={{ width: '100%', height: 110, objectFit: 'cover', objectPosition: 'top', display: 'block' }}
                       />

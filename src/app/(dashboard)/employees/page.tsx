@@ -1,3 +1,5 @@
+
+import { globalPath } from '@/lib/global/paths'
 import { PermissionGate } from '@/components/auth/PermissionGate'
 import { EmployeeSearchForm } from '@/components/employees/EmployeeSearchForm'
 import { auth } from '@/lib/auth'
@@ -180,7 +182,7 @@ export default async function EmployeesPage({
                         <div className="flex items-center gap-3">
                           {emp.photoUrl ? (
                             <img
-                              src={emp.photoUrl}
+                              src={globalPath(emp.photoUrl)}
                               alt={`${emp.firstName} ${emp.lastName}`}
                               className="w-9 h-9 rounded-full object-cover border border-gray-200 flex-shrink-0"
                             />

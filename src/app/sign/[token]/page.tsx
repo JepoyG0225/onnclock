@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { use, useEffect, useRef, useState } from 'react'
 import { Building2, CheckCircle2, FileSignature, Loader2, ShieldCheck } from 'lucide-react'
@@ -46,7 +48,7 @@ export default function CandidateSigningPage({ params }: { params: Promise<{ tok
   return <main className="min-h-screen bg-slate-100 px-4 py-8 sm:px-6">
     <div className="mx-auto max-w-4xl">
       <header className="mb-5 flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-        <div className="flex items-center gap-3">{data.company.logoUrl ? <img src={data.company.logoUrl} alt="" className="h-10 w-10 rounded-xl object-contain" /> : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Building2 className="h-5 w-5" /></span>}<div><p className="font-bold text-slate-900">{data.company.tradeName || data.company.name}</p><p className="text-xs text-slate-500">Secure document signing</p></div></div>
+        <div className="flex items-center gap-3">{data.company.logoUrl ? <img src={globalPath(data.company.logoUrl)} alt="" className="h-10 w-10 rounded-xl object-contain" /> : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Building2 className="h-5 w-5" /></span>}<div><p className="font-bold text-slate-900">{data.company.tradeName || data.company.name}</p><p className="text-xs text-slate-500">Secure document signing</p></div></div>
         <ShieldCheck className="h-5 w-5 text-emerald-600" />
       </header>
       <article className="mx-auto rounded-sm border border-slate-200 bg-white shadow-lg" style={{ maxWidth: data.document.paperSize === 'A4' ? 794 : 816, minHeight: data.document.paperSize === 'LEGAL' ? 1344 : data.document.paperSize === 'A4' ? 1123 : 1056 }}>

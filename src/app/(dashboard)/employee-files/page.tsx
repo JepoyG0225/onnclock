@@ -1,4 +1,6 @@
 "use client";
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { useEffect, useState } from "react";
 import DocumentWorkflow from "@/components/documents/DocumentWorkflow";
 import { type Checklist, checklistSchema, prepareChecklistInput, checklistValidationMessage } from "@/lib/documents/policy";
@@ -631,13 +633,13 @@ export default function EmployeeFiles() {
               {/\.(png|jpe?g|webp)$/i.test(preview.fileName) ? (
                 <img
                   alt={preview.documentType}
-                  src={preview.fileUrl}
+                  src={globalPath(preview.fileUrl)}
                   className="max-h-[65vh] w-full object-contain"
                 />
               ) : /\.pdf$/i.test(preview.fileName) ? (
                 <iframe
                   title="Document preview"
-                  src={preview.fileUrl}
+                  src={globalPath(preview.fileUrl)}
                   className="h-[65vh] w-full rounded-xl border"
                 />
               ) : (
@@ -647,7 +649,7 @@ export default function EmployeeFiles() {
                 </p>
               )}
               <a
-                href={preview.fileUrl}
+                href={globalPath(preview.fileUrl)}
                 target="_blank"
                 rel="noreferrer"
                 className="text-sm text-[#0054d7]"

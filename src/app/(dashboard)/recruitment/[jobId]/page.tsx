@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -413,7 +417,7 @@ function ResumeTab({ applicationId, resumeUrl }: { applicationId: string; resume
       {/* Action buttons — always use the auth-gated proxy */}
       <div className="flex gap-2 flex-wrap">
         <a
-          href={proxyUrl}
+          href={globalPath(proxyUrl)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/90 transition-colors"
@@ -421,7 +425,7 @@ function ResumeTab({ applicationId, resumeUrl }: { applicationId: string; resume
           <ExternalLink className="w-4 h-4" /> Open in New Tab
         </a>
         <a
-          href={proxyUrl}
+          href={globalPath(proxyUrl)}
           download={fileName}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
         >
@@ -445,7 +449,7 @@ function ResumeTab({ applicationId, resumeUrl }: { applicationId: string; resume
               <p className="text-sm font-semibold text-slate-600 mb-1">Preview unavailable</p>
               <p className="text-xs text-slate-400 mb-4">Your browser couldn&apos;t render the PDF inline.</p>
               <a
-                href={proxyUrl}
+                href={globalPath(proxyUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/90"
@@ -473,7 +477,7 @@ function ResumeTab({ applicationId, resumeUrl }: { applicationId: string; resume
                 <FileText className="w-10 h-10 text-slate-400 mx-auto mb-3" />
                 <p className="text-sm font-semibold text-slate-600 mb-1">Your browser can&apos;t display PDFs inline.</p>
                 <a
-                  href={proxyUrl}
+                  href={globalPath(proxyUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/90"
@@ -491,7 +495,7 @@ function ResumeTab({ applicationId, resumeUrl }: { applicationId: string; resume
           <p className="text-sm font-semibold text-slate-700 mb-1">{fileName}</p>
           <p className="text-xs text-slate-400 mb-4">Word documents can&apos;t be previewed inline. Download to view.</p>
           <a
-            href={proxyUrl}
+            href={globalPath(proxyUrl)}
             download={fileName}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/90"
           >
@@ -697,7 +701,7 @@ function ApplicationDrawer({
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] text-slate-400">Email</p>
-                        <a href={`mailto:${app.email}`} className="text-sm text-slate-800 hover:text-blue-600 hover:underline truncate block">
+                        <a href={globalPath(`mailto:${app.email}`)} className="text-sm text-slate-800 hover:text-blue-600 hover:underline truncate block">
                           {app.email}
                         </a>
                       </div>

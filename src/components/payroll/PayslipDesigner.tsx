@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 import { useEffect, useRef, useState } from 'react'
@@ -50,7 +52,7 @@ export default function PayslipDesigner() {
       {design[region].map(e=><g key={e.id} tabIndex={0} role="button" aria-label={`Select ${e.kind} element`} style={{cursor:canEdit?'move':'default',touchAction:'none'}}
        onKeyDown={event=>{if(!canEdit)return;const step=event.shiftKey?10:1;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();update(e.id,{x:e.x+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),y:e.y+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0)})}}}
        onPointerDown={event=>{setSelected(e.id);if(!canEdit||saving)return;event.preventDefault();svg.current!.setPointerCapture(event.pointerId);drag.current={id:e.id,x:e.x,y:e.y,width:e.width,height:e.height,clientX:event.clientX,clientY:event.clientY,scale:PAGE_WIDTH/svg.current!.getBoundingClientRect().width,resize:false}}}>
-       <foreignObject x={e.x} y={e.y} width={e.width} height={e.height} style={{pointerEvents:'none'}}>{e.kind==='logo'?<img alt="Logo" src={e.image} style={{width:'100%',height:'100%',objectFit:'contain',objectPosition:e.align}}/>:<div style={{fontFamily:fonts[e.font],fontSize:e.fontSize,lineHeight:1.3,fontWeight:e.bold?700:400,fontStyle:e.italic?'italic':'normal',textDecoration:e.underline?'underline':undefined,textAlign:e.align,color:e.color,whiteSpace:'pre-wrap',overflowWrap:'anywhere',height:'100%',overflow:'hidden'}}>{elementText(e,company)||`[${e.kind}]`}</div>}</foreignObject>
+       <foreignObject x={e.x} y={e.y} width={e.width} height={e.height} style={{pointerEvents:'none'}}>{e.kind==='logo'?<img alt="Logo" src={globalPath(e.image)} style={{width:'100%',height:'100%',objectFit:'contain',objectPosition:e.align}}/>:<div style={{fontFamily:fonts[e.font],fontSize:e.fontSize,lineHeight:1.3,fontWeight:e.bold?700:400,fontStyle:e.italic?'italic':'normal',textDecoration:e.underline?'underline':undefined,textAlign:e.align,color:e.color,whiteSpace:'pre-wrap',overflowWrap:'anywhere',height:'100%',overflow:'hidden'}}>{elementText(e,company)||`[${e.kind}]`}</div>}</foreignObject>
        <rect x={e.x} y={e.y} width={e.width} height={e.height} fill="transparent" stroke={selected===e.id?'#38bdf8':'transparent'} strokeWidth={1} strokeDasharray="3 2"/>
        {canEdit&&selected===e.id&&<rect x={e.x+e.width-5} y={e.y+e.height-5} width={8} height={8} fill="#38bdf8" style={{cursor:'nwse-resize'}} onPointerDown={event=>{event.stopPropagation();event.preventDefault();svg.current!.setPointerCapture(event.pointerId);drag.current={id:e.id,x:e.x,y:e.y,width:e.width,height:e.height,clientX:event.clientX,clientY:event.clientY,scale:PAGE_WIDTH/svg.current!.getBoundingClientRect().width,resize:true}}}/>}
       </g>)}

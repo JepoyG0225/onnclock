@@ -1,4 +1,6 @@
 "use client"
+import { globalPath } from '@/lib/global/paths'
+
 import { useRef, useState } from 'react'
 import { ImagePlus, Upload, Trash2, Loader2 } from 'lucide-react'
 import { DocumentImageCrop } from './DocumentImageCrop'
@@ -12,7 +14,7 @@ export function DocumentHeader({ value, position = 'header' }: { value: unknown;
   return <header className={`my-6 break-inside-avoid border-slate-200 ${position === 'footer' ? 'border-t pt-5' : 'border-b pb-5'}`} style={{ textAlign: header.alignment }}>
     {/* Uploaded raster images are stored with the document snapshot. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    {header.image && <img src={header.image} alt={`Company ${position}`} className="inline-block max-h-40 max-w-full object-contain" />}
+    {header.image && <img src={globalPath(header.image)} alt={`Company ${position}`} className="inline-block max-h-40 max-w-full object-contain" />}
     {header.text && <div className="mt-2 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed">{header.text}</div>}
   </header>
 }
@@ -38,7 +40,7 @@ export function DocumentHeaderEditor({ value, onChange, onBusy, position = 'head
         <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-orange-200 bg-white p-5 sm:flex-row sm:flex-wrap">
           <div className="flex h-20 w-full shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 p-2 sm:w-28">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {header.image ? <img src={header.image} alt={`Selected company ${position} image`} className="max-h-full max-w-full object-contain" /> : <ImagePlus className="h-7 w-7 text-accent" aria-hidden="true" />}
+            {header.image ? <img src={globalPath(header.image)} alt={`Selected company ${position} image`} className="max-h-full max-w-full object-contain" /> : <ImagePlus className="h-7 w-7 text-accent" aria-hidden="true" />}
           </div>
           <div className="min-w-0 flex-1 space-y-1 text-center sm:text-left">
             <p className="text-sm font-semibold text-primary">{header.image ? 'Your image is ready' : 'Add your company branding'}</p>

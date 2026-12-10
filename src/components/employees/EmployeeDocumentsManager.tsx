@@ -1,4 +1,8 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 import { PermissionGate } from '@/components/auth/PermissionGate'
@@ -134,7 +138,7 @@ export function EmployeeDocumentsManager({ employeeId }: { employeeId: string })
                 <tr key={doc.id} className="border-b">
                   <td className="px-3 py-2">{doc.documentType}</td>
                   <td className="px-3 py-2">
-                    <a href={doc.fileUrl} target="_blank" rel="noreferrer" className="text-[var(--brand-primary)] hover:underline">
+                    <a href={globalPath(doc.fileUrl)} target="_blank" rel="noreferrer" className="text-[var(--brand-primary)] hover:underline">
                       {doc.fileName}
                     </a>
                   </td>

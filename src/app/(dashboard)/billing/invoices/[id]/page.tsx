@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import { useEffect, useState, useCallback } from 'react'
 import { useParams } from 'next/navigation'
@@ -167,7 +169,7 @@ export default function InvoicePage() {
           <div className="px-10 pt-10 pb-8" style={{ background: 'linear-gradient(135deg, #000000, #000000)' }}>
             <div className="flex items-start justify-between">
               <div>
-                <Image src="/onclock-logo.png" alt="Onclock" width={140} height={46} className="object-contain brightness-0 invert mb-4" />
+                <Image src={globalPath("/onclock-logo.png")} alt="Onclock" width={140} height={46} className="object-contain brightness-0 invert mb-4" />
                 <p className="text-[#C0C8CA] text-xs font-semibold">Philippine HR & Payroll Platform</p>
                 <p className="text-[#C0C8CA] text-xs mt-1">hello@onclock.ph · onclock.ph</p>
               </div>
@@ -290,7 +292,7 @@ export default function InvoicePage() {
               <div>
                 <p className="font-bold text-slate-700 mb-1">QR Payment</p>
                 {selectedMethod?.qrImageUrl ? (
-                  <img src={selectedMethod.qrImageUrl} alt={`${selectedMethod.label} QR`} className="w-24 h-24 rounded border border-slate-200 bg-white" />
+                  <img src={globalPath(selectedMethod.qrImageUrl)} alt={`${selectedMethod.label} QR`} className="w-24 h-24 rounded border border-slate-200 bg-white" />
                 ) : (
                   <p>No QR configured</p>
                 )}
@@ -300,7 +302,7 @@ export default function InvoicePage() {
               <div className="mt-4">
                 <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Proof of Payment</p>
                 <img
-                  src={parsedNotes.proofOfPaymentDataUrl}
+                  src={globalPath(parsedNotes.proofOfPaymentDataUrl)}
                   alt="Uploaded proof of payment"
                   className="w-28 h-28 rounded border border-slate-200 bg-white object-cover"
                 />

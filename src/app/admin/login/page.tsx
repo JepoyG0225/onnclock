@@ -1,4 +1,6 @@
 'use client'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
@@ -27,7 +29,7 @@ export default function AdminLoginPage() {
         setError('Invalid credentials or account role. This page is for Super Admin only. Company Admin accounts should use /login.')
         return
       }
-      window.location.href = '/admin/companies'
+      window.location.href = globalPath('/admin/companies')
     } finally {
       setLoading(false)
     }

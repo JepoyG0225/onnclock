@@ -1,4 +1,6 @@
 "use client";
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { AppSpinner } from '@/components/ui/AppSpinner'
 
 import { useEffect, useState } from "react";
@@ -216,7 +218,7 @@ export function CoursePlayerClient({ courseId }: { courseId: string }) {
                 <div className="aspect-video overflow-hidden rounded-lg bg-black">
                   <iframe
                     className="h-full w-full"
-                    src={active.resourceUrl}
+                    src={globalPath(active.resourceUrl)}
                     title={active.title}
                     allowFullScreen
                   />
@@ -225,14 +227,14 @@ export function CoursePlayerClient({ courseId }: { courseId: string }) {
               {active.type === "PDF" && active.resourceUrl && (
                 <iframe
                   className="h-[600px] w-full rounded border"
-                  src={active.resourceUrl}
+                  src={globalPath(active.resourceUrl)}
                   title={active.title}
                 />
               )}{" "}
               {active.type === "LINK" && active.resourceUrl && (
                 <a
                   className="text-blue-600 underline"
-                  href={active.resourceUrl}
+                  href={globalPath(active.resourceUrl)}
                   target="_blank"
                 >
                   Open learning resource

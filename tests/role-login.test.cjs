@@ -23,7 +23,7 @@ function loader(overrides = {}) {
 
 const access=loader()('src/lib/auth/page-access.ts')
 const proxy=loader({'@/lib/auth':{auth:handler=>handler}})('src/proxy.ts').default
-function request(path,role){const url=new URL('https://onclockph.com'+path);url.clone=()=>new URL(url);return {auth:{user:{id:'user',role}},nextUrl:url,headers:new Headers({host:'onclockph.com'}),cookies:{get:()=>undefined},method:'GET'}}
+function request(path,role){const url=new URL('https://onclockph.com'+path);url.clone=()=>new URL(url);return {url:url.href,auth:{user:{id:'user',role}},nextUrl:url,headers:new Headers({host:'onclockph.com'}),cookies:{get:()=>undefined},method:'GET'}}
 test('empty custom role reaches its profile without a middleware redirect loop',async()=>{
  const target=access.findFirstAccessiblePath([]);assert.equal(target,'/settings/profile');assert.equal(access.canAccessPath(target,[]),true)
  const result=await proxy(request(target,'HR_MANAGER'));assert.equal(result.headers.get('location'),null);assert.equal(result.headers.get('x-middleware-request-x-pathname'),target)
@@ -55,3 +55,13 @@ test('Global marketing route does not expose similarly named private routes',asy
  const req=request('/global-admin');req.auth=null;
  assert.match((await proxy(req)).headers.get('location'),/login/);
 });
+
+test('prefixed Global routes enforce permissions and redirect within Global',async()=>{
+ const old=process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH;process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH='/global'
+ try{const scoped=loader({'@/lib/auth':{auth:handler=>handler}})('src/proxy.ts').default;
+ const req=request('/global/tasks');req.auth=null;assert.equal(new URL((await scoped(req)).headers.get('location')).pathname,'/global/login');
+ const publicReq=request('/global/register');publicReq.auth=null;assert.equal((await scoped(publicReq)).headers.get('location'),null);
+ const employee=request('/global/portal','EMPLOYEE');employee.cookies={get:name=>name==='portal_session'?{value:'1'}:undefined};assert.equal(new URL((await scoped(employee)).headers.get('location')).pathname,'/global/portal/login');
+ const finance=request('/global/api/payroll','COMPANY_ADMIN');assert.equal((await scoped(finance)).status,403);
+ }finally{if(old===undefined)delete process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH;else process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH=old}
+})

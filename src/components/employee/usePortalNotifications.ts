@@ -1,4 +1,8 @@
 'use client'
+import { globalStorageKey } from '@/lib/global/paths'
+
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useLiveNotifications } from '@/components/notifications-live'
 import { useEffect, useRef, useState } from 'react'
@@ -9,8 +13,8 @@ const eventName = 'portal-notifications-read'
 const empty: ReadState = { ids: [], through: 0 }
 function read(key: string): ReadState {
   try {
-    const value = JSON.parse(localStorage.getItem(key) ?? 'null')
-    const legacy = JSON.parse(localStorage.getItem('portal_dismissed_notifs') ?? '[]')
+    const value = JSON.parse(localStorage.getItem(globalStorageKey(key)) ?? 'null')
+    const legacy = JSON.parse(localStorage.getItem(globalStorageKey('portal_dismissed_notifs')) ?? '[]')
     const previous = value && Array.isArray(value.ids) && typeof value.through === 'number' ? value : empty
     return { ids: [...new Set([...previous.ids, ...(Array.isArray(legacy) ? legacy.filter(id => typeof id === 'string') : [])])], through: previous.through }
   } catch { return empty }
@@ -60,7 +64,7 @@ export function usePortalNotifications() {
       const previous = read(key)
       const next = { ids: [...new Set([...previous.ids, ...seen.ids, ...(id ? [id] : all.map(n => n.id))])], through: id ? Math.max(previous.through, seen.through) : through }
       // Legacy HR notifications have no server read flag; retain their read state on this device.
-      try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* In-memory read state still works. */ }
+      try { localStorage.setItem(globalStorageKey(key), JSON.stringify(next)) } catch { /* In-memory read state still works. */ }
       setSeen(next)
       window.dispatchEvent(new Event(eventName))
     } catch { setError('Unable to mark notifications as read. Please try again.') }

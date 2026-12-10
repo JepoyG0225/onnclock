@@ -1,4 +1,7 @@
 'use client'
+import { portalCookie } from '@/lib/global/paths'
+import { globalPath } from '@/lib/global/paths'
+
 
 import { isGlobalRouteAvailable } from '@/lib/global/access'
 
@@ -67,10 +70,9 @@ export function PortalSidebar({
 
   async function handleSignOut() {
     const target = '/portal/login'
-    document.cookie = 'portal_session=; path=/; Max-Age=0; SameSite=Lax'
-    document.cookie = 'portal_session=; path=/portal; Max-Age=0; SameSite=Lax'
+    document.cookie = portalCookie(false)
     await signOut({ redirect: false }).catch(() => null)
-    window.location.assign(target)
+    window.location.assign(globalPath(target))
   }
 
   return (
@@ -87,10 +89,10 @@ export function PortalSidebar({
         style={{ height: '4rem', borderBottom: '1px solid #dfe7f1' }}
       >
         {companyLogoUrl ? (
-          <img src={companyLogoUrl} alt="Company logo" className="h-8 w-auto max-w-[120px] object-contain" />
+          <img src={globalPath(companyLogoUrl)} alt="Company logo" className="h-8 w-auto max-w-[120px] object-contain" />
         ) : (
           <Image
-            src="/onclock-logo.png"
+            src={globalPath("/onclock-logo.png")}
             alt="Onclock"
             width={100}
             height={33}
@@ -192,7 +194,7 @@ export function PortalSidebar({
                       return (
                         <a
                           key={item.id}
-                          href={item.href ?? '#'}
+                          href={globalPath(item.href ?? '#')}
                           onClick={() => markAsRead(item.id)}
                           className="block px-4 py-3 hover:bg-gray-50 transition-colors"
                         >

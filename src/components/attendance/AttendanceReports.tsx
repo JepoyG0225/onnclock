@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { zonedParts } from '@/lib/attendance/timezone'
 import { useReportPeriod } from '@/components/reports/ReportPeriod'
 import { useEffect, useState } from 'react'
@@ -91,7 +93,7 @@ export default function AttendanceReports({ standalone = false }: { standalone?:
           <label className="min-w-0 text-xs font-medium text-slate-600">Report<select value={type} onChange={e => setType(e.target.value as ReportType)} className="mt-1.5 block h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-[#162d54] outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100">{Object.entries(reportTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
           <label className="min-w-0 text-xs font-medium text-slate-600">Employee<select value={employeeId} onChange={e => setEmployeeId(e.target.value)} className="mt-1.5 block h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-[#162d54] outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100"><option value="">All employees</option>{employees.map(e => <option key={e.id} value={e.id}>{e.employeeNo} · {e.lastName}, {e.firstName}</option>)}</select></label>
           <label className="min-w-0 text-xs font-medium text-slate-600">Department<select value={departmentId} onChange={e => setDepartmentId(e.target.value)} className="mt-1.5 block h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-[#162d54] outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100"><option value="">All departments</option>{departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
-        </div>{type === 'activities' && period !== 'date' && !employeeId && <p className="text-sm text-amber-700">Select an employee to generate their daily activity report for this period.</p>}<div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button variant="outline" disabled={busy || !valid} onClick={() => setRefresh(v => v + 1)}><RefreshCw className="mr-2 h-4 w-4" />Refresh preview</Button><Button className="bg-[#ff5900] text-white hover:bg-[#e65000]" disabled={busy || !reportReady} onClick={() => window.open(`/attendance-report?${query()}`, '_blank', 'noopener,noreferrer')}><Printer className="mr-2 h-4 w-4" />Print / Save PDF</Button><Button variant="outline" disabled={busy || !reportReady} onClick={csv}><Download className="mr-2 h-4 w-4" />Download CSV</Button></div></div></>}
+        </div>{type === 'activities' && period !== 'date' && !employeeId && <p className="text-sm text-amber-700">Select an employee to generate their daily activity report for this period.</p>}<div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button variant="outline" disabled={busy || !valid} onClick={() => setRefresh(v => v + 1)}><RefreshCw className="mr-2 h-4 w-4" />Refresh preview</Button><Button className="bg-[#ff5900] text-white hover:bg-[#e65000]" disabled={busy || !reportReady} onClick={() => window.open(globalPath(`/attendance-report?${query()}`), '_blank', 'noopener,noreferrer')}><Printer className="mr-2 h-4 w-4" />Print / Save PDF</Button><Button variant="outline" disabled={busy || !reportReady} onClick={csv}><Download className="mr-2 h-4 w-4" />Download CSV</Button></div></div></>}
       {standalone && data && <div className="flex gap-3 mb-5">{standalone && <Button disabled={busy || printing} onClick={() => void print()}>Print / Save as PDF</Button>}<Button variant="outline" disabled={busy} onClick={csv}>Download CSV</Button></div>}
       {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
     </div>
@@ -124,7 +126,7 @@ export function ReportPages({ data, type, printAll = false }: { data: Attendance
           {shift.activities.map(activity => <article key={activity.id} className="activity-entry border rounded-lg p-3 mb-3"><p className="font-semibold mb-1">Activity #{activity.dailyNumber}</p><p className="text-xs text-gray-500">{new Date(activity.loggedAt).toLocaleString('en', { timeZone: data.timezone ?? 'UTC' })}</p><p className="whitespace-pre-wrap break-words mt-1">{activity.description}</p>{activity.notes && <p className="whitespace-pre-wrap break-words mt-2 text-sm"><strong>Notes: </strong>{activity.notes}</p>}
             <ActivityLocation activity={activity} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {(activity.photoUrls ?? (activity.photoUrl ? [activity.photoUrl] : [])).map((url,index) => <img key={url} src={url} alt={`Employee activity photo ${index+1}`} className="mt-3 max-h-64 max-w-full object-contain" />)}
+            {(activity.photoUrls ?? (activity.photoUrl ? [activity.photoUrl] : [])).map((url,index) => <img key={url} src={globalPath(url)} alt={`Employee activity photo ${index+1}`} className="mt-3 max-h-64 max-w-full object-contain" />)}
           </article>)}
         </div>)}<footer className="text-xs text-gray-500 mt-4">Activity day {index + 1} of {activityDays.length} · {data.reportDate ? 'Activities logged on the selected company-local calendar date, including overnight shifts.' : 'Activities belong to the shift date, including overnight shifts.'}</footer></section>
     })
@@ -219,7 +221,7 @@ export function EvidenceReport({ data, type, printAll = false }: { data: Attenda
       {part === 0 && <>{item.description && <p className="whitespace-pre-wrap break-words text-sm mb-3">{item.description}</p>}{item.notes && <p className="whitespace-pre-wrap break-words text-sm mb-3"><strong>Notes: </strong>{item.notes}</p>}{item.activity && <ActivityLocation activity={item.activity} />}</>}
       <div className="space-y-3 my-3">{photos.map((url, i) => <figure key={url} className="activity-entry rounded-lg border border-slate-200 p-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={item.label + ' photo ' + (part * 2 + i + 1)} className="w-full object-contain" style={{height:group.length === 2 ? '2.6in' : '2.7in'}} />
+        <img src={globalPath(url)} alt={item.label + ' photo ' + (part * 2 + i + 1)} className="w-full object-contain" style={{height:group.length === 2 ? '2.6in' : '2.7in'}} />
         <figcaption className="text-[10px] text-slate-500 mt-1">{item.label} / Image {part * 2 + i + 1} of {item.photos.length}</figcaption>
       </figure>)}</div>
       </div>)}

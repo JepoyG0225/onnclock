@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 import { PermissionGate } from '@/components/auth/PermissionGate'
 
 import { attendanceReviewStatus } from '@/lib/attendance/review'
@@ -2122,7 +2124,7 @@ export function TimesheetsTab() {
                                                     >
                                                       <div className="relative overflow-hidden rounded">
                                                         <img
-                                                          src={sc.imageDataUrl}
+                                                          src={globalPath(sc.imageDataUrl)}
                                                           alt={`${sc.label ?? 'Screenshot'} $<span className="block font-semibold">{sc.label ?? 'Screenshot'}</span>
                                                         {format(new Date(sc.capturedAt), 'hh:mm a')}`}
                                                           className="w-full h-20 object-cover object-top rounded"
@@ -2176,7 +2178,7 @@ export function TimesheetsTab() {
             <X className="w-4 h-4" />
           </button>
           <img
-            src={lightbox.src}
+            src={globalPath(lightbox.src)}
             alt="Screenshot enlarged"
             className="max-w-[calc(100%-48px)] max-h-[calc(100vh-120px)] rounded-xl shadow-2xl object-contain"
             onClick={e => e.stopPropagation()}

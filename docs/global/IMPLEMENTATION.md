@@ -132,3 +132,12 @@ This checkpoint supersedes older storage, dependency, and deduction status above
 3. Complete employer-configured Global payroll workflows and validate calculations, rounding, periods, earnings, deductions, net pay, payslips and exports. No fallback to PH statutory rules.
 4. Finish country/locale auditing for attendance beyond this activity/report fix, employee imports, recruitment, expenses, leave policies and holidays; review production privacy/retention settings.
 5. Run full hosted company-admin and employee end-to-end launch checks before opening pilot activation publicly.
+
+
+### December 10 continuation: same-domain isolation groundwork
+- SMTP work deferred at the user's request. Password-reset/invitation delivery remains unavailable until provider authentication is repaired.
+- Implemented opt-in /global basePath. Scoped browser API fetches, native navigation, assets, event streams, auth action handlers, portal markers, impersonation cookies and browser preference keys. Auth cookies use distinct onclock-global names and /global paths.
+- Public URL construction and company portal links now honor the Global application prefix. The legacy PH service worker/offline shell and native-app upgrade prompts are unavailable in Global pending dedicated replacements.
+- Local real-browser admin login, report navigation, and mobile employee login passed with no root-path requests. The temporary synthetic employee and user were removed after testing.
+- 75 focused tests, 30 permission tests and TypeScript passed. Prefixed protected deployment built successfully. NEXT_PUBLIC_GLOBAL_BASE_PATH=/global is saved for future preview builds.
+- This does not enable PH production rewrites or publish Global application routes on onclockph.com. Production routing still requires the final hosted checks and a controlled PH rewrite. Marketing remains live at /global.

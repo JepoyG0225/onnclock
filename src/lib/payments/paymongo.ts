@@ -1,3 +1,5 @@
+
+import { globalFetch as fetch } from '@/lib/global/paths'
 /**
  * PayMongo QR Ph (QR Code) payment helper.
  * Docs: https://developers.paymongo.com/docs/qr-ph-api

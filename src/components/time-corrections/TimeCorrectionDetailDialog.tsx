@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 
 import { useEffect, useState } from 'react'
 import { Calendar, Clock, FileText, User, WandSparkles, Undo2 } from 'lucide-react'

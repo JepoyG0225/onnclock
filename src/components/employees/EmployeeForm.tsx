@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch } from '@/lib/global/paths'
+
 import styles from './EmployeeForm.module.css'
 import { AppSpinner } from '@/components/ui/AppSpinner'
 

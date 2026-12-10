@@ -1,4 +1,7 @@
 'use client'
+import { portalCookie } from '@/lib/global/paths'
+import { globalPath } from '@/lib/global/paths'
+
 
 /**
  * App-root error boundary. Unlike segment-level error.tsx files, this
@@ -56,9 +59,9 @@ export default function GlobalError({
               </button>
               <button
                 onClick={() => {
-                  document.cookie = 'portal_session=; path=/; Max-Age=0; SameSite=Lax'
+                  document.cookie = portalCookie(false)
                   void signOut({ redirect: false }).catch(() => null)
-                  window.location.assign('/login')
+                  window.location.assign(globalPath('/login'))
                 }}
                 style={{ padding: '10px 16px', borderRadius: 8, fontSize: 14, fontWeight: 600, color: '#343434', background: 'transparent', border: '1px solid #d4d4d4', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
               >

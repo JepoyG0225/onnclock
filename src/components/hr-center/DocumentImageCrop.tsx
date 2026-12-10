@@ -1,4 +1,6 @@
 "use client"
+import { globalPath } from '@/lib/global/paths'
+
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -16,7 +18,7 @@ export function DocumentImageCrop({ file, onApply, onCancel }: { file: File; onA
   <div className="flex justify-center overflow-hidden rounded-lg bg-slate-100 p-2">
    <div className="relative max-w-full touch-none select-none overflow-hidden" onPointerDown={e=>{if(!ready||busy)return;e.currentTarget.setPointerCapture(e.pointerId);start.current=point(e)}} onPointerMove={e=>{if(!start.current)return;const p=point(e),a=start.current;setCrop({x:Math.min(a.x,p.x,99),y:Math.min(a.y,p.y,99),w:Math.max(1,Math.abs(p.x-a.x)),h:Math.max(1,Math.abs(p.y-a.y))})}} onPointerUp={()=>{start.current=null}} onPointerCancel={()=>{start.current=null}}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    {src&&<img ref={image} src={src} alt="Image to crop" draggable={false} onLoad={()=>setReady(true)} onError={()=>toast.error('Unable to read image. Choose another PNG or JPEG.')} className="block max-h-72 max-w-full object-contain"/>}
+    {src&&<img ref={image} src={globalPath(src)} alt="Image to crop" draggable={false} onLoad={()=>setReady(true)} onError={()=>toast.error('Unable to read image. Choose another PNG or JPEG.')} className="block max-h-72 max-w-full object-contain"/>}
     {ready&&<div className="pointer-events-none absolute border-2 border-orange-500" style={{left:`${crop.x}%`,top:`${crop.y}%`,width:`${crop.w}%`,height:`${crop.h}%`,boxShadow:'0 0 0 9999px rgba(22,45,84,.5)'}}/>}
    </div>
   </div>

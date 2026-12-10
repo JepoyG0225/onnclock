@@ -1,4 +1,6 @@
 'use client'
+import { globalFetch as fetch, globalPath } from '@/lib/global/paths'
+
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -202,7 +204,7 @@ export default function PublicApplyPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5"><Link href={`/careers/${job.company.id}`} className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">{job.company.logoUrl ? <img src={job.company.logoUrl} alt="" className="h-full w-full object-contain" /> : <Building2 className="h-4 w-4 text-blue-600" />}</span><span className="text-sm font-black text-slate-900">{job.company.name}</span></Link><Link href={`/careers/${job.company.id}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600"><ArrowLeft className="h-3.5 w-3.5" />All jobs</Link></div></header>
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5"><Link href={`/careers/${job.company.id}`} className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">{job.company.logoUrl ? <img src={globalPath(job.company.logoUrl)} alt="" className="h-full w-full object-contain" /> : <Building2 className="h-4 w-4 text-blue-600" />}</span><span className="text-sm font-black text-slate-900">{job.company.name}</span></Link><Link href={`/careers/${job.company.id}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600"><ArrowLeft className="h-3.5 w-3.5" />All jobs</Link></div></header>
       <section className="bg-[linear-gradient(135deg,#071d3b_0%,#075bd4_62%,#0b6ffb_100%)] text-white"><div className="mx-auto max-w-6xl px-5 py-14 sm:py-20"><p className="text-xs font-bold uppercase tracking-[.2em] text-blue-100">{job.company.name}</p><h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">{job.title}</h1><div className="mt-6 flex flex-wrap gap-2">{job.department && <JobMeta icon={Briefcase} text={job.department} />}{job.location && <JobMeta icon={MapPin} text={job.location} />}{job.employmentType && <JobMeta icon={Clock3} text={job.employmentType} />}{job.workSetup && <JobMeta icon={Monitor} text={job.workSetup} />}</div></div></section>
       <main className="mx-auto grid max-w-6xl gap-6 px-5 py-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"><section><h2 className="text-xl font-black text-slate-950">About this role</h2><div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-600">{job.description}</div></section>{job.requirements.length > 0 && <section className="border-t border-slate-100 pt-6"><h2 className="text-xl font-black text-slate-950">Requirements</h2><ul className="mt-4 space-y-3">{job.requirements.map((item, index) => <li key={index} className="flex items-start gap-3 text-sm leading-6 text-slate-600"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />{item}</li>)}</ul></section>}{job.benefits.length > 0 && <section className="border-t border-slate-100 pt-6"><h2 className="text-xl font-black text-slate-950">Benefits</h2><ul className="mt-4 grid gap-3 sm:grid-cols-2">{job.benefits.map((item, index) => <li key={index} className="flex items-start gap-3 rounded-xl bg-blue-50/60 p-3 text-sm text-slate-700"><Gift className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />{item}</li>)}</ul></section>}</article>
@@ -216,7 +218,7 @@ export default function PublicApplyPage() {
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
               {job.company.logoUrl ? (
-                <img src={job.company.logoUrl} alt={job.company.name} className="w-full h-full object-contain" />
+                <img src={globalPath(job.company.logoUrl)} alt={job.company.name} className="w-full h-full object-contain" />
               ) : (
                 <Building2 className="w-4 h-4 text-slate-500" />
               )}
@@ -230,14 +232,14 @@ export default function PublicApplyPage() {
       {/* Career landing-page hero */}
       {(job.company.careerBannerUrl || job.company.careerTagline || careerHero.subtext) && (
         <section className="relative isolate min-h-[420px] overflow-hidden bg-slate-950 text-white">
-          {job.company.careerBannerUrl && <img src={job.company.careerBannerUrl} alt={`${job.company.name} careers`} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
+          {job.company.careerBannerUrl && <img src={globalPath(job.company.careerBannerUrl)} alt={`${job.company.name} careers`} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(7,29,59,0.82)_0%,rgba(7,91,212,0.58)_48%,rgba(11,111,251,0.34)_100%)]" />
           <div className="mx-auto flex min-h-[420px] max-w-7xl items-center px-5 py-16 sm:px-8">
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-blue-300">Careers at {job.company.name}</p>
               <h1 className="mt-5 text-4xl font-black leading-tight sm:text-6xl">{job.company.careerTagline || `Do your best work at ${job.company.name}.`}</h1>
               {careerHero.subtext && <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">{careerHero.subtext}</p>}
-              <a href={careerHero.ctaUrl || '#job-details'} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400">{careerHero.ctaLabel || 'View open positions'}<ArrowRight className="h-4 w-4" /></a>
+              <a href={globalPath(careerHero.ctaUrl || '#job-details')} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400">{careerHero.ctaLabel || 'View open positions'}<ArrowRight className="h-4 w-4" /></a>
             </div>
           </div>
         </section>
@@ -264,7 +266,7 @@ export default function PublicApplyPage() {
           <div className="flex items-start gap-4">
             <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
               {job.company.logoUrl ? (
-                <img src={job.company.logoUrl} alt={job.company.name} className="w-full h-full object-contain" />
+                <img src={globalPath(job.company.logoUrl)} alt={job.company.name} className="w-full h-full object-contain" />
               ) : (
                 <Building2 className="w-7 h-7 text-slate-400" />
               )}
@@ -383,7 +385,7 @@ export default function PublicApplyPage() {
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
                   {job.company.logoUrl
-                    ? <img src={job.company.logoUrl} alt={job.company.name} className="w-full h-full object-contain" />
+                    ? <img src={globalPath(job.company.logoUrl)} alt={job.company.name} className="w-full h-full object-contain" />
                     : <Building2 className="w-5 h-5 text-slate-400" />}
                 </div>
                 <div>
@@ -400,31 +402,31 @@ export default function PublicApplyPage() {
               {(job.company.careerSocialLinkedin || job.company.careerSocialFacebook || job.company.careerSocialTwitter || job.company.careerSocialInstagram || job.company.website) && (
                 <div className="flex items-center gap-2 pt-1 flex-wrap">
                   {job.company.careerSocialLinkedin && (
-                    <a href={job.company.careerSocialLinkedin} target="_blank" rel="noopener noreferrer"
+                    <a href={globalPath(job.company.careerSocialLinkedin)} target="_blank" rel="noopener noreferrer"
                       className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center hover:bg-blue-100 transition-colors">
                       <Linkedin className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {job.company.careerSocialFacebook && (
-                    <a href={job.company.careerSocialFacebook} target="_blank" rel="noopener noreferrer"
+                    <a href={globalPath(job.company.careerSocialFacebook)} target="_blank" rel="noopener noreferrer"
                       className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition-colors">
                       <Facebook className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {job.company.careerSocialTwitter && (
-                    <a href={job.company.careerSocialTwitter} target="_blank" rel="noopener noreferrer"
+                    <a href={globalPath(job.company.careerSocialTwitter)} target="_blank" rel="noopener noreferrer"
                       className="w-8 h-8 rounded-lg bg-sky-50 text-sky-500 flex items-center justify-center hover:bg-sky-100 transition-colors">
                       <Twitter className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {job.company.careerSocialInstagram && (
-                    <a href={job.company.careerSocialInstagram} target="_blank" rel="noopener noreferrer"
+                    <a href={globalPath(job.company.careerSocialInstagram)} target="_blank" rel="noopener noreferrer"
                       className="w-8 h-8 rounded-lg bg-pink-50 text-pink-600 flex items-center justify-center hover:bg-pink-100 transition-colors">
                       <Instagram className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {job.company.website && (
-                    <a href={job.company.website} target="_blank" rel="noopener noreferrer"
+                    <a href={globalPath(job.company.website)} target="_blank" rel="noopener noreferrer"
                       className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200 transition-colors">
                       <Globe className="w-3.5 h-3.5" />
                     </a>

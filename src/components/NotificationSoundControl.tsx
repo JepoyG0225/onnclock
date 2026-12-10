@@ -1,4 +1,6 @@
 "use client";
+import { globalStorageKey } from '@/lib/global/paths'
+
 import { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { enableNotificationSound } from "./notifications-live";
@@ -8,7 +10,7 @@ export function NotificationSoundControl({ compact = false }: { compact?: boolea
   useEffect(() => {
     const sync = () => {
       try {
-        setMuted(localStorage.getItem("onclock-notification-muted") === "true");
+        setMuted(localStorage.getItem(globalStorageKey("onclock-notification-muted")) === "true");
       } catch {}
     };
     sync();
@@ -23,7 +25,7 @@ export function NotificationSoundControl({ compact = false }: { compact?: boolea
     const next = !muted;
     try {
       if (!next) await enableNotificationSound();
-      localStorage.setItem("onclock-notification-muted", String(next));
+      localStorage.setItem(globalStorageKey("onclock-notification-muted"), String(next));
       setMuted(next);
       window.dispatchEvent(new Event("notification-sound-setting"));
       toast.success(
