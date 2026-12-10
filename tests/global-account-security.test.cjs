@@ -62,3 +62,12 @@ test('password reset is one-use even when requests race',async()=>{
  const results=await Promise.all([route.POST(request()),route.POST(request())]);
  assert.deepEqual(results.map(r=>r.status).sort(),[200,400]);assert.notEqual(lookup.where.passwordResetToken,'a'.repeat(64));
 });
+
+test('Global authentication callbacks cannot escape to PH paths or other origins',async()=>{
+ const prior=process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH;process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH='/global'
+ try{authFixture();const redirect=authConfig.callbacks.redirect,baseUrl='https://onclockph.com';
+ assert.equal(await redirect({url:'/dashboard',baseUrl}),baseUrl+'/global/dashboard');
+ assert.equal(await redirect({url:baseUrl+'/dashboard',baseUrl}),baseUrl+'/global/dashboard');
+ assert.equal(await redirect({url:'https://other.onclockph.com/dashboard',baseUrl}),baseUrl+'/global');
+ }finally{if(prior===undefined)delete process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH;else process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH=prior}
+})

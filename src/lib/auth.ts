@@ -1,4 +1,4 @@
-import { globalPath, GLOBAL_COOKIE_PATH } from '@/lib/global/paths'
+import { globalPath, GLOBAL_COOKIE_PATH, GLOBAL_BASE_PATH } from '@/lib/global/paths'
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import { compare } from 'bcryptjs'
@@ -26,22 +26,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           ? `https://${portalBase}`
           : baseUrl
 
-      // Allow relative redirects and any host under the configured portal base domain.
+      // Keep authentication redirects on this origin and inside the Global application.
       if (url.startsWith('/')) return new URL(globalPath(url), effectiveBaseUrl).toString()
       try {
         const target = new URL(url)
         const base = new URL(effectiveBaseUrl)
-        const targetHost = target.hostname.toLowerCase()
-        const baseHost = base.hostname.toLowerCase()
 
-        if (targetHost === baseHost) return url
-        if (portalBase && (targetHost === portalBase || targetHost.endsWith(`.${portalBase}`))) {
-          return url
+        if (target.origin === base.origin) {
+          target.pathname = globalPath(target.pathname)
+          return target.toString()
         }
       } catch {
         // fall through to baseUrl
       }
-      return effectiveBaseUrl
+      return new URL(GLOBAL_BASE_PATH || '/', effectiveBaseUrl).toString()
     },
     async jwt({ token, user }) {
       if (user) {
