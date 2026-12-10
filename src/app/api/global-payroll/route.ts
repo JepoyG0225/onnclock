@@ -9,9 +9,14 @@ import { ctxHasPermission } from '@/lib/auth/effective-permissions'
 export async function GET(req:NextRequest){const {ctx,error}=await payAccess();if(error)return error;try{
  const company=await prisma.company.findUniqueOrThrow({where:{id:ctx.companyId},select:{payrollCurrency:true,globalPilotProfile:true}})
  const page=Math.max(1,Math.min(10000,Number(req.nextUrl.searchParams.get('page'))||1))
+ const q=(req.nextUrl.searchParams.get('q')||'').trim().slice(0,120)
+ const status=req.nextUrl.searchParams.get('status')||''
+ const payDate=req.nextUrl.searchParams.get('payDate')||''
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(payDate)?new Date(payDate):null
+ const where={companyId:ctx.companyId,...(q?{title:{contains:q,mode:'insensitive' as const}}:{}),...(['DRAFT','REVIEW','APPROVED','PAID','VOID'].includes(status)?{status}:{}),...(date&&Number.isFinite(date.getTime())?{payDate:date}:{})}
  const [runs,total,employees]=await Promise.all([
- prisma.globalPayRun.findMany({where:{companyId:ctx.companyId},orderBy:{createdAt:'desc'},skip:(page-1)*25,take:25,select:{id:true,title:true,periodStart:true,periodEnd:true,payDate:true,status:true,currency:true,totals:true,version:true,frequency:true}}),
- prisma.globalPayRun.count({where:{companyId:ctx.companyId}}),
+ prisma.globalPayRun.findMany({where,orderBy:{createdAt:'desc'},skip:(page-1)*25,take:25,select:{id:true,title:true,periodStart:true,periodEnd:true,payDate:true,status:true,currency:true,totals:true,version:true,frequency:true}}),
+ prisma.globalPayRun.count({where}),
  prisma.employee.findMany({where:{companyId:ctx.companyId,isActive:true},select:{id:true,firstName:true,lastName:true,employeeNo:true,payFrequency:true},orderBy:{lastName:'asc'},take:2000})])
  return NextResponse.json({runs,total,page,employees,currency:company.payrollCurrency,profile:company.globalPilotProfile,permissions:{write:await ctxHasPermission(ctx,'payroll:write'),approve:await ctxHasPermission(ctx,'payroll:approve'),pay:await ctxHasPermission(ctx,'payroll:lock')}},{headers:{'Cache-Control':'private, no-store'}})
  }catch(e){return payError(e)}}
