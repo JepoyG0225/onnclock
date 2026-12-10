@@ -44,7 +44,7 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { PesoIcon } from "@/components/ui/PesoIcon";
+import { Wallet as PesoIcon } from "lucide-react";
 import { useSidebar } from "./SidebarContext";
 import { isFeatureNew, BENEFITS_EXPENSES_RELEASED_AT } from "@/components/ui/NewFeatureBadge";
 import { canAccessRoute } from "@/lib/auth/permissions";

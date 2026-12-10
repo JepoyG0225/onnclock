@@ -1,3 +1,4 @@
+import { timezone, zonedParts } from '@/lib/attendance/timezone'
 import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils";
-import { PesoIcon } from "@/components/ui/PesoIcon";
+import { Wallet as PesoIcon } from "lucide-react";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { ctxHasPermission } from "@/lib/auth/effective-permissions";
 
@@ -52,16 +53,17 @@ export default async function DashboardPage() {
 
   const companyId = await resolveEffectiveCompanyId(session.user);
   if (!companyId) redirect("/login");
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
-  const todayEnd = new Date();
-  todayEnd.setHours(23, 59, 59, 999);
+  const region = await prisma.company.findUniqueOrThrow({where:{id:companyId},select:{timezone:true}});
+  const zone = timezone(region.timezone);
+  const todayStart = new Date(zonedParts(new Date(),zone).date+'T00:00:00Z');
+  const todayEnd = new Date(todayStart.getTime()+86400000-1);
+  const showPayroll = session.user.role !== 'DEPARTMENT_HEAD' && await ctxHasPermission({userId:session.user.id,companyId,role:session.user.role},'payroll:read');
 
   let company: { name: string } | null = null;
   let totalEmployees = 0;
   let activeEmployees = 0;
   let pendingLeaves = 0;
-  let lastPayrollRun: Awaited<ReturnType<typeof prisma.payrollRun.findFirst>> =
+  let lastPayrollRun: Awaited<ReturnType<typeof prisma.globalPayRun.findFirst>> =
     null;
   let clockedInToday = 0;
   let upcomingHolidays: Awaited<ReturnType<typeof prisma.holiday.findMany>> =
@@ -80,8 +82,8 @@ export default async function DashboardPage() {
       prisma.leaveRequest.count({
         where: { status: "PENDING", employee: { companyId } },
       }),
-      prisma.payrollRun.findFirst({
-        where: { companyId },
+      prisma.globalPayRun.findFirst({
+        where: { companyId, status: { in: ["REVIEW","APPROVED","PAID"] }, ...(showPayroll ? {} : {id:"__not_authorized__"}) },
         orderBy: { createdAt: "desc" },
       }),
       prisma.dTRRecord.count({
@@ -203,7 +205,7 @@ export default async function DashboardPage() {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const currency = (company as any)?.payrollCurrency ?? "PHP";
+  const currency = (company as any)?.payrollCurrency ?? "USD";
   const peso = (n: number | string | null | undefined) =>
     formatCurrency(n, currency);
 
@@ -251,8 +253,8 @@ export default async function DashboardPage() {
       ? Math.min(100, Math.round((clockedInToday / activeEmployees) * 100))
       : 0;
 
-  const todayLabel = new Date().toLocaleDateString("en-PH", {
-    timeZone: "Asia/Manila",
+  const todayLabel = new Date().toLocaleDateString("en-US", {
+    timeZone: zone,
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -261,8 +263,8 @@ export default async function DashboardPage() {
 
   // Use Philippine timezone (UTC+8) for greeting
   const phHour = parseInt(
-    new Intl.DateTimeFormat("en-PH", {
-      timeZone: "Asia/Manila",
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
       hour: "numeric",
       hour12: false,
     }).format(new Date()),
@@ -353,15 +355,15 @@ export default async function DashboardPage() {
           hint={`${activeEmployees} active`}
           tone="brandGreen"
         />
-        <KpiCard
+        {showPayroll && <KpiCard
           icon={<PesoIcon className="h-5 w-5 !text-[#ff5900]" />}
           label="Last Payroll"
           value={
-            lastPayrollRun ? peso(Number(lastPayrollRun.totalNetPay)) : "—"
+            lastPayrollRun ? peso(Number((lastPayrollRun.totals as {net?:number})?.net??0)) : "—"
           }
-          hint={lastPayrollRun?.periodLabel}
+          hint={lastPayrollRun?.title}
           tone="success"
-        />
+        />}
         <KpiCard
           icon={<CalendarDays className="h-5 w-5" />}
           label="Pending Leaves"
@@ -445,145 +447,7 @@ export default async function DashboardPage() {
       )}
 
       {/* ── Remittance Schedules ── */}
-      {(() => {
-        // Manila "today", derived WITHOUT a parse-as-local round trip.
-        //
-        // This used to be `new Date(new Date().toLocaleString('en-US', {
-        // timeZone: 'Asia/Manila' }))`. That builds a Manila wall-clock
-        // string and then re-parses it in the RUNTIME's zone — UTC on the
-        // server, +08 in the browser. The two disagreed by 8 hours, so the
-        // "Nd left" chips could render differently on each side and React
-        // reported a hydration mismatch on every dashboard load.
-        //
-        // Shifting the epoch and reading UTC parts gives the same Manila
-        // calendar date in both environments.
-        const manilaNow = new Date(Date.now() + 8 * 60 * 60 * 1000);
-        const y = manilaNow.getUTCFullYear();
-        const m = manilaNow.getUTCMonth();
-        const todayMs = Date.UTC(y, m, manilaNow.getUTCDate());
 
-        // Dates below are built with Date.UTC for the same reason, so
-        // comparisons stay in one frame of reference.
-        function daysLeft(date: Date) {
-          return Math.ceil((date.getTime() - todayMs) / 86400000);
-        }
-        function fmt(date: Date) {
-          return date.toLocaleDateString("en-PH", {
-            month: "short",
-            day: "numeric",
-            timeZone: "UTC",
-          });
-        }
-        function chip(diff: number) {
-          if (diff <= 0) return { color: "#ef4444", label: "Due today" };
-          if (diff <= 5) return { color: "#f59e0b", label: `${diff}d left` };
-          return { color: "var(--brand-primary)", label: `${diff}d left` };
-        }
-
-        const schedules = [
-          // Date.UTC so these sit in the same frame as todayMs above —
-          // mixing local-constructed dates with a UTC baseline reintroduces
-          // the off-by-a-day the hydration fix is meant to remove.
-          {
-            name: "SSS",
-            sub: "Contribution",
-            date: new Date(Date.UTC(y, m + 1, 0)),
-          },
-          {
-            name: "PhilHealth",
-            sub: "Contribution",
-            date: new Date(Date.UTC(y, m + 1, 10)),
-          },
-          {
-            name: "Pag-IBIG",
-            sub: "Contribution",
-            date: new Date(Date.UTC(y, m + 2, 0)),
-          },
-          {
-            name: "BIR 1601-C",
-            sub: "Withholding Tax",
-            date: new Date(Date.UTC(y, m + 1, 15)),
-          },
-        ];
-        const scheduleThemes = [
-          {
-            card: "#ffffff",
-            border: "#dfe7f1",
-            title: "#1f2937",
-            sub: "#64748b",
-            accent: "#0054d7",
-          },
-          {
-            card: "#ffffff",
-            border: "#dfe7f1",
-            title: "#1f2937",
-            sub: "#64748b",
-            accent: "#c74300",
-          },
-          {
-            card: "#ffffff",
-            border: "#dfe7f1",
-            title: "#1f2937",
-            sub: "#64748b",
-            accent: "#19c2f2",
-          },
-          {
-            card: "#ffffff",
-            border: "#dfe7f1",
-            title: "#1f2937",
-            sub: "#64748b",
-            accent: "#0054d7",
-          },
-        ];
-
-        return (
-          <div>
-            <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">
-              Remittance Schedules
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {schedules.map((s, index) => {
-                const diff = daysLeft(s.date);
-                const { color, label } = chip(diff);
-                const theme = scheduleThemes[index];
-                const deadlineColor = diff <= 0 ? color : theme.accent;
-                return (
-                  <div
-                    key={s.name}
-                    className="flex items-center gap-3 rounded-2xl px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                    style={{
-                      background: theme.card,
-                      border: `1px solid ${theme.border}`,
-                    }}
-                  >
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ background: deadlineColor }}
-                    />
-                    <div className="min-w-0">
-                      <p
-                        className="text-sm font-black"
-                        style={{ color: theme.title }}
-                      >
-                        {s.name}
-                      </p>
-                      <p className="text-[11px]" style={{ color: theme.sub }}>
-                        {s.sub}
-                      </p>
-                      <p
-                        className="mt-0.5 text-[11px] font-bold"
-                        style={{ color: deadlineColor }}
-                      >
-                        {fmt(s.date)} · {label}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })()}
 
       {/* ── Today's Highlights ── */}
       <div>
@@ -689,7 +553,7 @@ export default async function DashboardPage() {
                       >
                         <div className="w-9 h-9 rounded-xl bg-[var(--brand-primary)] flex flex-col items-center justify-center shrink-0 shadow-sm">
                           <span className="text-[9px] font-bold text-white/70 uppercase leading-none">
-                            {hDate.toLocaleDateString("en-PH", {
+                            {hDate.toLocaleDateString("en-US", {
                               month: "short",
                             })}
                           </span>

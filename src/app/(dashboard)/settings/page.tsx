@@ -11,7 +11,7 @@ import { Copy, Check, FileText, Briefcase, ArrowUpRight, Loader2, Sparkles, Aler
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { AppSpinner } from '@/components/ui/AppSpinner'
-import { PesoIcon } from '@/components/ui/PesoIcon'
+import { Wallet as PesoIcon } from 'lucide-react'
 import { SettingsTabs } from '@/components/settings/SettingsTabs'
 
 export default function SettingsPage() {

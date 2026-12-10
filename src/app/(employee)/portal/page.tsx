@@ -19,7 +19,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getEmployeeLiteByUser } from '@/lib/data/employee'
 import { getCompanySubscription, hasHrisProFeature } from '@/lib/feature-gates'
-import { getManilaDateOnly, MANILA_TIME_ZONE } from '@/lib/date-manila'
+import { timezone, zonedParts } from '@/lib/attendance/timezone'
 import { LiveClock } from '@/components/employee/LiveClock'
 import { PunchClock } from '@/components/employee/PunchClock'
 import { CalendarUserIcon } from '@/components/employee/CalendarUserIcon'
@@ -41,10 +41,10 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
 }
 
 /** Greeting keyed to Manila time — the server runs in UTC on Vercel. */
-function greeting(): string {
+function greeting(zone: string): string {
   const hour = Number(
     new Intl.DateTimeFormat('en-GB', {
-      timeZone: MANILA_TIME_ZONE, hour: '2-digit', hour12: false,
+      timeZone: zone, hour: '2-digit', hour12: false,
     }).format(new Date()),
   )
   if (hour < 12) return 'Good morning'
@@ -52,10 +52,10 @@ function greeting(): string {
   return 'Good evening'
 }
 
-function fmtTime(d: Date | null): string {
+function fmtTime(d: Date | null, zone: string): string {
   if (!d) return '--:--'
   return new Intl.DateTimeFormat('en-GB', {
-    timeZone: MANILA_TIME_ZONE, hour: '2-digit', minute: '2-digit', hour12: false,
+    timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(d)
 }
 
@@ -70,7 +70,9 @@ export default async function PortalHomePage() {
 
   // Manila "today" — the DTR date column is a calendar date in PH time, so
   // deriving the day from the server's UTC clock would roll over 8 hours early.
-  const today = getManilaDateOnly()
+  const region = await prisma.company.findUniqueOrThrow({where:{id:companyId},select:{timezone:true}})
+  const zone = timezone(region.timezone)
+  const today = new Date(zonedParts(new Date(),zone).date+'T00:00:00Z')
   const tomorrow = new Date(today)
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
 
@@ -160,7 +162,7 @@ export default async function PortalHomePage() {
       {/* Greeting and attendance status */}
       <header className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-slate-400 leading-tight">{greeting()}</p>
+          <p className="text-[13px] font-semibold text-slate-400 leading-tight">{greeting(zone)}</p>
           <h1 className="text-[22px] font-semibold tracking-tight leading-tight truncate" style={{ color: '#0054d7' }}>
             {firstName}
           </h1>
@@ -197,8 +199,8 @@ export default async function PortalHomePage() {
         {/* In / Out / Worked */}
         <div className="grid grid-cols-3 gap-2 mt-5">
           {[
-            { label: 'Check In',    value: fmtTime(dtr?.timeIn ?? null),  icon: LogIn,  tint: '#059669' },
-            { label: 'Check Out',   value: fmtTime(dtr?.timeOut ?? null), icon: LogOut, tint: '#dc2626' },
+            { label: 'Check In',    value: fmtTime(dtr?.timeIn ?? null,zone),  icon: LogIn,  tint: '#059669' },
+            { label: 'Check Out',   value: fmtTime(dtr?.timeOut ?? null,zone), icon: LogOut, tint: '#dc2626' },
             { label: 'Working Hrs', value: workedLabel,                   icon: Timer,  tint: '#0054d7' },
           ].map(stat => (
             <div key={stat.label} className="rounded-2xl bg-slate-50 border border-slate-100 px-2.5 py-3 text-center">
