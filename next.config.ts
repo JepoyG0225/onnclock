@@ -4,6 +4,12 @@ process.env.TZ = process.env.TZ || 'UTC'
 
 const nextConfig: NextConfig = {
   compress: true,
+  async redirects() {
+    return [
+      { source: '/global-payroll', destination: '/payroll', permanent: true },
+      { source: '/global/payroll', destination: '/payroll', permanent: false },
+    ];
+  },
   basePath: process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH === '/global' ? '/global' : '',
   turbopack: {
     root: process.cwd(),
