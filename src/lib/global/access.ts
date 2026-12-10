@@ -19,5 +19,7 @@ const UNAVAILABLE = [
 export function isGlobalRouteAvailable(path: string): boolean {
  if (path.startsWith('/settings?') && new URLSearchParams(path.split('?')[1]).get('tab') === 'government') return false;
  const pathname = path.split('?')[0].replace(/\/+$/, '') || '/';
+ // Only the replacement Global workspace is enabled; legacy PH subroutes stay blocked.
+ if (pathname === '/payroll') return true;
  return !UNAVAILABLE.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
 }

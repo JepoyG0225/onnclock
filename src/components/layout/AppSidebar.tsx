@@ -149,7 +149,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: PesoIcon,
     children: [
       { label: "Payroll Reconciliation", href: "/payroll/reconciliation", icon: ClipboardCheck },
-      { label: "Payroll Runs", href: "/global-payroll", icon: PesoIcon },
+      { label: "Payroll Runs", href: "/payroll", icon: PesoIcon },
         { label: "Planning & Remittances", href: "/payroll/operations", icon: Receipt, releasedAt: "2026-11-26T00:00:00+08:00" },
       { label: "Payroll Settings", href: "/payroll/settings", icon: Settings },
       { label: "13th Month Pay", href: "/thirteenth-month", icon: Gift },

@@ -1,2 +1,2 @@
-import { PayrollWorkspace } from '@/components/global/PayrollWorkspace'
-export default function Page(){return <PayrollWorkspace/>}
+import { redirect } from '@/lib/global/navigation'
+export default function Page(){redirect('/payroll')}
