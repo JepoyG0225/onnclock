@@ -71,3 +71,5 @@ test('Global authentication callbacks cannot escape to PH paths or other origins
  assert.equal(await redirect({url:'https://other.onclockph.com/dashboard',baseUrl}),baseUrl+'/global');
  }finally{if(prior===undefined)delete process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH;else process.env.NEXT_PUBLIC_GLOBAL_BASE_PATH=prior}
 })
+
+test('deferred email delivery is explicitly unavailable rather than reporting sent',async()=>{const route=loader({'@/lib/prisma':{prisma:{}},'@/lib/mailer':{sendPasswordResetEmail:async()=>{throw Error('Must not send')}}})('src/app/api/auth/forgot-password/route.ts');const previous=process.env.GLOBAL_EMAIL_ENABLED;try{process.env.GLOBAL_EMAIL_ENABLED='false';assert.equal((await route.POST({json:async()=>({email:'test@example.invalid'})})).status,503)}finally{if(previous===undefined)delete process.env.GLOBAL_EMAIL_ENABLED;else process.env.GLOBAL_EMAIL_ENABLED=previous}});

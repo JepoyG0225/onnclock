@@ -88,7 +88,7 @@ export default async function PortalHomePage() {
   let pendingLeaves = 0
   let openTasks = 0
   let overdueTasks = 0
-  let payslip: { payrollRun: { payDate: Date } } | null = null
+  let payslip: { run: { payDate: Date } } | null = null
 
   if (employee) {
     const notDone = {
@@ -110,15 +110,9 @@ export default async function PortalHomePage() {
           // count; the numbers are simply not rendered without the entitlement.
           prisma.task.count({ where: notDone }),
           prisma.task.count({ where: { ...notDone, dueDate: { lt: today } } }),
-          prisma.payslip.findFirst({
-            // Same visibility rule as /api/payroll/my-payslips — there is no
-            // PAID status on PayrollRun; a payslip becomes visible once APPROVED.
-            where: {
-              employeeId: employee.id,
-              payrollRun: { companyId, status: { in: ['APPROVED', 'LOCKED', 'DISBURSED'] } },
-            },
-            orderBy: { createdAt: 'desc' },
-            select: { payrollRun: { select: { payDate: true } } },
+          prisma.globalPayEntry.findFirst({
+            where: {employeeId:employee.id,run:{companyId,status:{in:['APPROVED','PAID']}}},
+            orderBy: {run:{payDate:'desc'}},select:{run:{select:{payDate:true}}},
           }),
         ]),
         6000,
@@ -219,7 +213,7 @@ export default async function PortalHomePage() {
       <section aria-label="Your overview" className={`grid grid-cols-2 gap-3 ${tasksEnabled ? 'lg:grid-cols-3' : ''}`}>
         {tasksEnabled && <Link href="/portal/tasks" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"><KpiCard label="Open tasks" value={openTasks} icon={<ListChecks />} tone="primary" hint={overdueTasks > 0 ? `${overdueTasks} overdue` : 'View your assigned tasks'} className="h-full hover:border-orange-300" /></Link>}
         <Link href="/portal/leaves" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"><KpiCard label="Pending leave" value={pendingLeaves} icon={<FileText />} tone="accent" hint="Track requests and leave credits" className="h-full hover:border-orange-300" /></Link>
-        {isGlobalRouteAvailable('/portal/payslips') && <Link href="/portal/payslips" className={`rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tasksEnabled ? 'col-span-2 lg:col-span-1' : ''}`}><KpiCard label="Latest payslip" value={payslip?.payrollRun?.payDate ? new Intl.DateTimeFormat('en-US', { timeZone: MANILA_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' }).format(payslip.payrollRun.payDate) : 'None yet'} icon={<CreditCard />} tone="success" hint="View your earnings and deductions" className="h-full hover:border-orange-300" /></Link>}
+        {isGlobalRouteAvailable('/portal/global-payslips') && <Link href="/portal/global-payslips" className={`rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tasksEnabled ? 'col-span-2 lg:col-span-1' : ''}`}><KpiCard label="Latest payslip" value={payslip?.run?.payDate ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(payslip.run.payDate) : 'None yet'} icon={<CreditCard />} tone="success" hint="View your earnings and deductions" className="h-full hover:border-orange-300" /></Link>}
       </section>
 
       {/* More actions */}

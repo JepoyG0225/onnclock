@@ -16,12 +16,13 @@ export default function ForgotPasswordPage() {
     e.preventDefault()
     setLoading(true)
     try {
-      await fetch('/api/auth/forgot-password', {
+      const response = await fetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       })
-      // Always show success to avoid leaking email existence
+      if (!response.ok) { const data = await response.json(); toast.error(data.error || 'Password recovery is temporarily unavailable.'); return }
+      // Successful responses do not reveal whether an account exists.
       setSent(true)
     } catch {
       toast.error('Something went wrong. Please try again.')

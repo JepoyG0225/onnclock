@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 })
     }
 
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS)
+    if (process.env.GLOBAL_EMAIL_ENABLED !== 'true' || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS)
       return NextResponse.json({ error: 'Password recovery is temporarily unavailable. Contact your administrator.' }, { status: 503 })
     const appUrl = globalPublicOrigin()
     if (!await allowAuthAttempt('password-reset', email, 3, 3600)) return NextResponse.json({ ok: true })

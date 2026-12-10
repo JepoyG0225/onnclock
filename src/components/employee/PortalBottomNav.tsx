@@ -34,7 +34,7 @@ interface MoreTab {
 
 const ALL_MORE_TABS: MoreTab[] = [
   { href: '/portal/clock',               label: 'My Attendance',       icon: Clock                           },
-  { href: '/portal/payslips',            label: 'Payslips',            icon: CreditCard                      },
+  { href: '/portal/global-payslips',            label: 'Payslips',            icon: CreditCard                      },
   { href: '/portal/time-corrections',    label: 'Time Corrections',    icon: ClipboardEdit                   },
   { href: '/portal/loans',               label: 'Loans & Advances',    icon: Banknote                        },
   { href: '/portal/budget-requisitions', label: 'Budget Requisitions', icon: ClipboardList, budgetReq: true  },
