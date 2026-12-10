@@ -152,3 +152,12 @@ This checkpoint supersedes older storage, dependency, and deduction status above
 - `scripts/global-pilot.cjs` inspects by default; activation requires explicit company, Global system operator, seats, expiry and reason, and creates an audit record. No invitations, invoices or payments are sent.
 - SMTP remains deferred by the user. Native/offline clients, statutory calculation/filing, and subscription checkout are unavailable. English remains the UI language.
 - Production routing and final hosted verification are in progress; do not infer launch completion from this checkpoint.
+
+### December 10: controlled pilot deployment verified
+- Global production release `560bb2b` is Ready. PH routing release `102d55a` is Ready; marketing stays at https://onclockph.com/global and the isolated application is available at /global/login and /global/register.
+- Public-path sign-in, regional settings, payroll and tasks passed for synthetic US, Netherlands and Nicaragua companies. Mobile employee sign-in passed with Global-scoped cookies and no unprefixed PH requests.
+- Public-path synthetic payroll passed create, review, calculation, approval, locked-edit rejection, payment recording, CSV register and PDF download. Test employee and payroll were deleted after verification.
+- Unauthenticated payroll returns 401. PH login remains accessible. Deferred email recovery returns 503 rather than claiming delivery. Production dependency audit reports zero known vulnerabilities.
+- Restricted database role has access to 124 Global tables and zero PH tables. No PH customer records were modified by the Global validation.
+- The user-designated sales@nexdevsystems.io Global system administrator was created in a separate administration company. A hashed, one-use, 24-hour password setup token was delivered only in a private Desktop file; no email or plaintext password was sent. Pilot activation remains explicit and audited through scripts/global-pilot.cjs.
+- This is an employer-reviewed pilot release, not a certified country tax engine. SMTP delivery is deferred at the user's request; automated statutory filing/calculation, subscription checkout and dedicated Global native/offline clients remain unavailable. Employers must configure and review deductions and their local obligations.
