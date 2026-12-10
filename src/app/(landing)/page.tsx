@@ -56,6 +56,7 @@ const features = [
 export default function LandingPage() {
   return (
     <div className={styles.page}>
+      <a href="#main-content" className={styles.skip}>Skip to content</a>
       <LandingNav />
       <main id="main-content">
         <section className={styles.hero}>
@@ -100,62 +101,12 @@ export default function LandingPage() {
                     width={100}
                     height={32}
                   />
-                  <span>Product overview</span>
+                  <span>Payroll, in focus</span>
                 </div>
-                <div className={styles.previewBody}>
-                  <div className={styles.previewHeading}>
-                    <div>
-                      <small>PAYROLL WORKSPACE</small>
-                      <h2>Ready for payday.</h2>
-                    </div>
-                    <span className={styles.roundIcon}>
-                      <Calculator size={23} />
-                    </span>
-                  </div>
-                  <div className={styles.previewStats}>
-                    <div>
-                      <small>Payroll period</small>
-                      <strong>December 1-15</strong>
-                    </div>
-                    <div>
-                      <small>Workflow</small>
-                      <strong>Review & approve</strong>
-                    </div>
-                  </div>
-                  <div className={styles.workflow}>
-                    <span>
-                      <Check size={13} /> Period
-                    </span>
-                    <span className={styles.current}>2 Review inputs</span>
-                    <span>3 Approval</span>
-                  </div>
-                  <div className={styles.table}>
-                    <div>
-                      <span>PAYROLL ITEMS</span>
-                      <span>REVIEW</span>
-                    </div>
-                    {[
-                      "Basic pay & attendance",
-                      "Additional earnings",
-                      "Mandatory deductions",
-                    ].map((t) => (
-                      <div key={t}>
-                        <span>{t}</span>
-                        <CheckCircle2 size={17} />
-                      </div>
-                    ))}
-                  </div>
-                  <div className={styles.previewBottom}>
-                    <span>
-                      <CheckCircle2 size={18} /> One organized payroll workflow
-                    </span>
-                    <ArrowRight size={18} />
-                  </div>
-                  <p className={styles.sample}>
-                    Illustrative preview. Your company data stays in your
-                    workspace.
-                  </p>
+                <div className={styles.realPreview}>
+                  <Image src="/images/global/features/payroll.webp" alt="Actual OnClock Philippine payroll review screen with demonstration records" width={1440} height={1000} priority sizes="(max-width: 900px) 92vw, 50vw" />
                 </div>
+                <div className={styles.productCaption}><span><CheckCircle2 size={16} /> From attendance to approved payroll</span><small>Actual app · Demo data</small></div>
               </div>
             </div>
           </div>
@@ -311,7 +262,8 @@ export default function LandingPage() {
           <nav aria-label="Footer">
             <Link href="/download">Download apps</Link>
             <Link href="/support">Support</Link>
-            <Link href="/privacy">Privacy</Link>
+            <Link href="/global">OnClock Global</Link>
+              <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/login">Sign in</Link>
           </nav>
