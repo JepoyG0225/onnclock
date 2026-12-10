@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { effectiveSubscriptionStatus } from '@/lib/billing/subscription-status'
-export function globalSubscriptionEnabled(sub: {status:'TRIAL'|'ACTIVE'|'PAST_DUE'|'CANCELLED'|'EXPIRED';plan:string;trialEndsAt?:Date|null;currentPeriodEnd?:Date|null}|null){if(!sub)return false;const status=effectiveSubscriptionStatus(sub);return status==='TRIAL'||status==='ACTIVE'&&sub.plan==='PRO'}
+export function globalSubscriptionEnabled(sub: {status:'TRIAL'|'ACTIVE'|'PAST_DUE'|'CANCELLED'|'EXPIRED';plan:string;trialEndsAt?:Date|null;currentPeriodEnd?:Date|null}|null){if(!sub)return false;const status=effectiveSubscriptionStatus(sub);return status==='TRIAL'||status==='ACTIVE'&&(sub.plan==='MONTHLY'||sub.plan==='ANNUAL')}
 
 export const PLAN_PRICE = {
   BASE: 50,

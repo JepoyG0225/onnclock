@@ -21,7 +21,7 @@ async function main(){
  if(await tx.employee.count({where:{companyId,isActive:true}})>seats)throw Error('Seat allowance is below active employee count.')
  await tx.company.update({where:{id:companyId},data:{isActive:true}})
  await tx.userCompany.updateMany({where:{companyId,role:'COMPANY_ADMIN'},data:{isActive:true}})
- const values={plan:'PRO',status:'ACTIVE',trialEndsAt:null,currentPeriodStart:new Date(),currentPeriodEnd:end,seatCount:seats,pricePerSeat:0,cancelledAt:null}
+ const values={plan:'MONTHLY',status:'ACTIVE',trialEndsAt:null,currentPeriodStart:new Date(),currentPeriodEnd:end,seatCount:seats,pricePerSeat:0,cancelledAt:null}
  await tx.subscription.upsert({where:{companyId},create:{companyId,...values},update:values})
  await tx.auditLog.create({data:{companyId,userId:operator,action:'UPDATE',entity:'GlobalPilotActivation',entityId:companyId,newValues:{seats,expires:end.toISOString(),reason,manual:true}}})
  });console.log('Pilot activated. No invoice, payment or email was sent.')
