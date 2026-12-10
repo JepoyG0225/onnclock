@@ -5,7 +5,7 @@ import { globalPath } from '@/lib/global/paths'
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import Link from 'next/link'
-import Image from 'next/image'
+
 import { toast } from 'sonner'
 import { Loader2, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react'
 
@@ -47,12 +47,13 @@ export default function LoginPage() {
 
       <form onSubmit={handleLogin} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+          <label htmlFor="email" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
             Email Address
           </label>
           <div className="relative">
             <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
+              id="email"
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -66,7 +67,7 @@ export default function LoginPage() {
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+            <label htmlFor="password" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
               Password
             </label>
             <Link href="/forgot-password" className="text-xs font-semibold" style={{ color: 'var(--brand-primary)' }}>
@@ -76,6 +77,7 @@ export default function LoginPage() {
           <div className="relative">
             <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
+              id="password"
               type={showPw ? 'text' : 'password'}
               value={password}
               onChange={e => setPassword(e.target.value)}
@@ -86,6 +88,8 @@ export default function LoginPage() {
             />
             <button
               type="button"
+              aria-label={showPw ? 'Hide password' : 'Show password'}
+              aria-pressed={showPw}
               onClick={() => setShowPw(v => !v)}
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
             >
@@ -129,24 +133,14 @@ export default function LoginPage() {
         href="/register"
         className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border-2 border-slate-200 text-sm font-bold text-slate-600 hover:border-[var(--brand-primary)] hover:text-primary hover:bg-[#dce5f7] transition-all"
       >
-        Create a free company account
+        Request pilot access
       </Link>
 
       <div className="rounded-xl px-4 py-3 text-center" style={{ background: 'rgba(34,127,132,0.06)' }}>
-        <p className="text-xs text-primary font-semibold">7-day free trial | No credit card needed</p>
+        <p className="text-xs text-primary font-semibold">Pilot workspaces are activated by the OnClock team.</p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 p-3 space-y-2">
-        <p className="text-xs font-semibold text-slate-500 text-center uppercase tracking-wide">Download Desktop App</p>
-        <a
-          href={globalPath("/download")}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:border-[var(--brand-primary)] hover:text-primary transition-colors"
-        >
-          <Image src={globalPath("/platform-icons/windows.svg")} alt="Windows" width={14} height={14} />
-          <Image src={globalPath("/platform-icons/mac-21.png")} alt="macOS" width={14} height={14} />
-          Download Desktop Apps
-        </a>
-      </div>
+
     </div>
   )
 }

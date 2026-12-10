@@ -12,7 +12,7 @@ import { Loader2, Building2, User, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCir
 const PERKS = [
   'Pilot access after account activation',
   'HR workspace for international teams',
-  'Fingerprint clock-in & GPS geofencing',
+  'Company currency and timezone settings',
 ]
 
 export default function RegisterPage() {
@@ -123,28 +123,28 @@ export default function RegisterPage() {
         <div className="rounded-xl border border-orange-100 bg-orange-50 p-4 space-y-3">
           <p className="text-sm font-semibold text-[#162d54]">Company employment country</p>
           <label className="block text-sm">Country
-            <select className={inputCls} value={region.country} onChange={e => setRegion(regionalDefaults(e.target.value as CountryCode))}>
+            <select aria-label="Country" className={inputCls} value={region.country} onChange={e => setRegion(regionalDefaults(e.target.value as CountryCode))}>
               {Object.entries(COUNTRIES).map(([code, country]) => <option key={code} value={code}>{country.name}</option>)}
             </select>
           </label>
           {region.country === 'US' && <label className="block text-sm">Primary work state
-            <select required className={inputCls} value={region.subdivision} onChange={e => setRegion({...region, subdivision: e.target.value})}>
+            <select aria-label="Primary work state" required className={inputCls} value={region.subdivision} onChange={e => setRegion({...region, subdivision: e.target.value})}>
               <option value="">Select state</option>{US_STATES.map(state => <option key={state}>{state}</option>)}
             </select>
           </label>}
           <label className="block text-sm">Company time zone
-            <input required className={inputCls} value={region.timezone} onChange={e => setRegion({...region, timezone: e.target.value})} />
+            <input aria-label="Company time zone" required className={inputCls} value={region.timezone} onChange={e => setRegion({...region, timezone: e.target.value})} />
           </label>
-          <p className="text-xs text-slate-600">Currency: {region.currency}. Confirm the legal employment country. Individual employee work locations are configured separately. Statutory payroll is not yet available.</p>
+          <p className="text-xs text-slate-600">Currency: {region.currency}. Confirm the legal employment country. Individual employee work locations are configured separately. Payroll uses employer-configured deductions. Automated statutory tax calculations and filings are not included.</p>
         </div>
 
         {/* Company Name */}
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Company Name</label>
+          <label htmlFor="companyName" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Company Name</label>
           <div className="relative">
             <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
-              name="companyName"
+              id="companyName" name="companyName"
               placeholder="ABC Corporation"
               value={formData.companyName}
               onChange={handleChange}
@@ -157,12 +157,12 @@ export default function RegisterPage() {
         {/* Name Row */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">First Name</label>
+            <label htmlFor="firstName" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">First Name</label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
               <input
-                name="firstName"
-                placeholder="Juan"
+                id="firstName" name="firstName"
+                placeholder="First name"
                 value={formData.firstName}
                 onChange={handleChange}
                 required
@@ -171,10 +171,10 @@ export default function RegisterPage() {
             </div>
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Last Name</label>
+            <label htmlFor="lastName" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Last Name</label>
             <input
-              name="lastName"
-              placeholder="dela Cruz"
+              id="lastName" name="lastName"
+              placeholder="Last name"
               value={formData.lastName}
               onChange={handleChange}
               required
@@ -185,12 +185,12 @@ export default function RegisterPage() {
 
         {/* Email */}
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Work Email</label>
+          <label htmlFor="email" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Work Email</label>
           <div className="relative">
             <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="email"
-              name="email"
+              id="email" name="email"
               placeholder="admin@company.com"
               value={formData.email}
               onChange={handleChange}
@@ -204,13 +204,13 @@ export default function RegisterPage() {
         {/* Password Row */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Password</label>
+            <label htmlFor="password" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
               <input
                 type={showPw ? 'text' : 'password'}
-                name="password"
-                placeholder="Min. 8 chars"
+                id="password" name="password"
+                placeholder="12+ characters"
                 value={formData.password}
                 onChange={handleChange}
                 required
@@ -218,19 +218,19 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 className={`${inputCls} pl-9 pr-9`}
               />
-              <button type="button" onClick={() => setShowPw(v => !v)}
+              <button type="button" aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw} onClick={() => setShowPw(v => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                 {showPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Confirm</label>
+            <label htmlFor="confirmPassword" className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Confirm</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
               <input
                 type={showConfirm ? 'text' : 'password'}
-                name="confirmPassword"
+                id="confirmPassword" name="confirmPassword"
                 placeholder="Repeat"
                 value={formData.confirmPassword}
                 onChange={handleChange}
@@ -238,7 +238,7 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 className={`${inputCls} pl-9 pr-9`}
               />
-              <button type="button" onClick={() => setShowConfirm(v => !v)}
+              <button type="button" aria-label={showConfirm ? 'Hide confirmation password' : 'Show confirmation password'} aria-pressed={showConfirm} onClick={() => setShowConfirm(v => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                 {showConfirm ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
@@ -266,7 +266,7 @@ export default function RegisterPage() {
         >
           {loading
             ? <><Loader2 className="w-4 h-4 animate-spin" /> Creating account...</>
-            : <><span>Create Free Account</span><ArrowRight className="w-4 h-4" /></>
+            : <><span>Request pilot activation</span><ArrowRight className="w-4 h-4" /></>
           }
         </button>
       </form>
