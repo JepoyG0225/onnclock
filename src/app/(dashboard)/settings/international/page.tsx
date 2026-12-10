@@ -2,7 +2,7 @@
 import { globalFetch as fetch } from '@/lib/global/paths'
 
 import { useEffect, useState } from "react";
-import { Globe2, CheckCircle2, Clock3, Save } from "lucide-react";
+import { Globe2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,6 @@ import {
   regionalDefaults,
   formatRegionalMoney,
   formatRegionalDate,
-  PILOT_READINESS,
   type RegionalProfile,
   type CountryCode,
 } from "@/lib/international/region";
@@ -255,34 +254,6 @@ export default function InternationalSettings() {
               <p className="mt-3 text-xs text-slate-500">
                 Illustrative amount and date. Currency selection does not
                 convert stored amounts.
-              </p>
-            </section>
-            <section className="rounded-2xl border bg-white p-5">
-              <h2 className="font-semibold">Country readiness</h2>
-              <div className="mt-4 space-y-4">
-                {PILOT_READINESS.map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex items-start gap-3 text-sm"
-                  >
-                    {item.ready ? (
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-green-700" />
-                    ) : (
-                      <Clock3 className="h-5 w-5 shrink-0 text-orange-600" />
-                    )}
-                    <div>
-                      {item.title}
-                      <p className="text-xs text-slate-500">
-                        {item.ready
-                          ? "Available"
-                          : "Pending validation / implementation"}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-5 border-t pt-4 text-xs text-slate-500">
-                Statutory payroll remains unavailable until country-specific rules are validated. Employee work and residence jurisdictions must also be configured before payroll.
               </p>
             </section>
           </aside>
