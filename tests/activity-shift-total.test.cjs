@@ -27,7 +27,7 @@ for (const scenario of ['active','completed','selected']) {
   const api=loader({
    '@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'company',userId:'user'}})},
    '@/lib/attendance/activities':{activityScope:async()=>({companyId:'company',userId:'user'}),monthRange:()=>({}),listActivities:async()=>[],numberActivities:async()=>[]},
-   '@/lib/prisma':{prisma:{employee:{findFirst:async()=>({id:'employee'})},dTRRecord:{findFirst:async args=>args.where.timeOut===null&&scenario==='completed'?null:{id:'shift',date:new Date()}},attendanceActivity:{count:async args=>{counts.push(args.where);return args.where.dtrRecord.id?73:150},findMany:async()=>[]}}}
+   '@/lib/prisma':{prisma:{company:{findUniqueOrThrow:async()=>({timezone:'America/Chicago'})},employee:{findFirst:async()=>({id:'employee'})},dTRRecord:{findFirst:async args=>args.where.timeOut===null&&scenario==='completed'?null:{id:'shift',date:new Date()}},attendanceActivity:{count:async args=>{counts.push(args.where);return args.where.dtrRecord.id?73:150},findMany:async()=>[]}}}
   })('src/app/api/attendance/activities/route.ts')
   const url=new URL('https://example.test/api/attendance/activities?page=2'+(scenario==='selected'?'&dtrRecordId=shift':''))
   const response=await api.GET({url:url.href,nextUrl:url})

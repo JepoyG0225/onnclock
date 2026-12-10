@@ -1,6 +1,5 @@
 import { zonedDate, zonedParts, zonedInstant, scheduleInstants, timezone } from './timezone'
 import { prisma } from '@/lib/prisma'
-import { getManilaDateOnly } from '@/lib/date-manila'
 import { effectiveGeofence, type EffectiveGeofence } from './location-policy'
 
 function minutes(value: string | null | undefined) {
@@ -9,14 +8,8 @@ function minutes(value: string | null | undefined) {
   return h * 60 + m
 }
 
-export function manilaMinutes(now: Date) {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
-  return Number(parts.find(p => p.type === 'hour')?.value) * 60 + Number(parts.find(p => p.type === 'minute')?.value)
-}
-
 export function chooseAssignment<T extends { timeIn: string | null; date?: Date; schedule: { timeIn: string | null; timezone?: string } | null }>(assignments: T[], actual: Date | null, fallbackZone = 'UTC'): T | undefined {
   if (!actual) return assignments[0]
-  const now = manilaMinutes(actual)
   return [...assignments].sort((a, b) => {
     const distance = (v: T) => {
       const start = minutes(v.timeIn ?? v.schedule?.timeIn)

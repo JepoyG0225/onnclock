@@ -28,25 +28,6 @@ function isMobileUserAgent(ua: string): boolean {
   return /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua)
 }
 
-function parseTimeToMinutes(value: string | null | undefined): number | null {
-  if (!value) return null
-  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value.trim())
-  if (!m) return null
-  return Number(m[1]) * 60 + Number(m[2])
-}
-
-function getManilaMinutes(base: Date): number {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Manila',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(base)
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0')
-  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0')
-  return hour * 60 + minute
-}
-
 function normalizeWorkDays(value: unknown): number[] {
   if (!Array.isArray(value)) return []
   return value.filter((v): v is number => typeof v === 'number' && v >= 0 && v <= 6)
@@ -189,23 +170,6 @@ export async function performClockIn(req: NextRequest, ctx: AuthContext, officeK
 
   const geofenceWarning: string | null = null
   const now = new Date()
-  const scheduleTimeInMins = parseTimeToMinutes(employee.workSchedule?.timeIn)
-  const scheduleTimeOutMins = parseTimeToMinutes(employee.workSchedule?.timeOut)
-  const hasOvernightFixedSchedule =
-    scheduleTimeInMins != null &&
-    scheduleTimeOutMins != null &&
-    scheduleTimeOutMins <= scheduleTimeInMins
-  const nowManilaMins = getManilaMinutes(now)
-  const overnightClockInWindowEnd =
-    scheduleTimeOutMins != null ? Math.min(24 * 60 - 1, scheduleTimeOutMins + 6 * 60) : null
-  const shouldUsePreviousDayForNightShift =
-    !!hasOvernightFixedSchedule &&
-    overnightClockInWindowEnd != null &&
-    nowManilaMins <= overnightClockInWindowEnd
-  const attendanceBase = shouldUsePreviousDayForNightShift
-    ? new Date(now.getTime() - 24 * 60 * 60 * 1000)
-    : now
-
   const attendance = await resolveAttendanceLocation(ctx.companyId, employee.id, now)
   const locationFailure = locationError(attendance.policy, lat, lng)
   if (locationFailure) return NextResponse.json({ error: locationFailure }, { status: 403 })
@@ -234,41 +198,6 @@ export async function performClockIn(req: NextRequest, ctx: AuthContext, officeK
   })
   if (activeOpenRecord) {
     return NextResponse.json({ error: 'You still have an active shift. Please clock out first.' }, { status: 409 })
-  }
-
-  // One-time correction: if today's most recent record is a closed overnight
-  // shift wrongly saved under today's date (an artifact from a prior bug),
-  // move it back to the previous day so it doesn't get confused with the
-  // fresh shift the employee is starting now.
-  const existingToday = await prisma.dTRRecord.findFirst({
-    where: { employeeId: employee.id, date: manilaDate, timeIn: { not: null }, timeOut: { not: null } },
-    orderBy: { timeIn: 'desc' },
-  })
-  if (
-    (attendance.schedule?.timezone??'Asia/Manila')==='Asia/Manila' &&
-    existingToday?.timeIn &&
-    existingToday.timeOut &&
-    hasOvernightFixedSchedule &&
-    !shouldUsePreviousDayForNightShift &&
-    scheduleTimeOutMins != null &&
-    scheduleTimeInMins != null &&
-    nowManilaMins >= scheduleTimeInMins
-  ) {
-    const existingTimeInMins = getManilaMinutes(existingToday.timeIn)
-    const looksLikeAfterMidnightShift = existingTimeInMins <= Math.min(24 * 60 - 1, scheduleTimeOutMins + 6 * 60)
-    if (looksLikeAfterMidnightShift) {
-      const previousDayDate = new Date(manilaDate)
-      previousDayDate.setDate(previousDayDate.getDate() - 1)
-      const previousDayRecord = await prisma.dTRRecord.findFirst({
-        where: { employeeId: employee.id, date: previousDayDate },
-      })
-      if (!previousDayRecord) {
-        await prisma.dTRRecord.update({
-          where: { id: existingToday.id },
-          data: { date: previousDayDate },
-        })
-      }
-    }
   }
 
   const [onLeave, holiday, reusableDraftToday] = await Promise.all([

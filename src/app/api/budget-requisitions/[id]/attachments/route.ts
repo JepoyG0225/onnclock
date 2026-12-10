@@ -5,6 +5,7 @@ import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { getCompanySubscription, hasHrisProFeature } from '@/lib/feature-gates'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
+import { attachmentUrl, attachmentKey, attachmentRedirect, privateAttachmentStorage } from '@/lib/global/private-attachments'
 
 const HR_ROLES = new Set(['COMPANY_ADMIN', 'HR_MANAGER', 'PAYROLL_OFFICER', 'SUPER_ADMIN'])
 
@@ -44,7 +45,7 @@ function extFromMime(mime: string): string {
 }
 
 function getStorageBucket() {
-  return process.env.SUPABASE_ATTACHMENTS_BUCKET || process.env.SUPABASE_LOGO_BUCKET || 'company-logos'
+  return 'global-budget-attachments'
 }
 
 /** Extract Supabase Storage object path from its public URL */
@@ -73,7 +74,7 @@ export async function GET(
 
   const { id } = await params
 
-  const isHR = HR_ROLES.has(ctx.role ?? '')
+  const isHR = await ctxHasPermission(ctx, 'budget:read')
   const employee = isHR ? null : await prisma.employee.findFirst({
     where: { userId: ctx.userId, companyId: ctx.companyId, isActive: true },
     select: { id: true },
@@ -90,6 +91,12 @@ export async function GET(
     select: { id: true },
   })
   if (!req) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  const key = _req.nextUrl.searchParams.get('download')
+  if (key) {
+    const file = await prisma.budgetRequisitionAttachment.findFirst({ where: { requisitionId: id, fileUrl: attachmentUrl('budget-requisitions', id, key) } })
+    if (!file || !key.startsWith(`budget-req/${ctx.companyId}/${id}/`)) return NextResponse.json({ error: 'File not found' }, { status: 404 })
+    return attachmentRedirect(getStorageBucket(), key, file.fileName)
+  }
 
   const attachments = await prisma.budgetRequisitionAttachment.findMany({
     where: { requisitionId: id },
@@ -147,9 +154,9 @@ export async function POST(
   if (!ALLOWED_MIME.has(file.type)) {
     return NextResponse.json({ error: 'Unsupported file type. Allowed: PDF, JPG, PNG, WEBP, DOC, DOCX, XLS, XLSX' }, { status: 400 })
   }
-  const MAX_BYTES = 20 * 1024 * 1024 // 20 MB
+  const MAX_BYTES = 4 * 1024 * 1024 // 20 MB
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: 'File exceeds 20 MB limit' }, { status: 400 })
+    return NextResponse.json({ error: 'File exceeds 4 MB limit' }, { status: 400 })
   }
 
   // Max 10 attachments per requisition
@@ -166,6 +173,7 @@ export async function POST(
   const bucket = getStorageBucket()
 
   const supabase = getSupabaseAdmin()
+  await privateAttachmentStorage(bucket)
   const bytes = Buffer.from(await file.arrayBuffer())
 
   const { error: uploadError } = await supabase.storage
@@ -177,8 +185,7 @@ export async function POST(
     return NextResponse.json({ error: `Upload failed: ${uploadError.message}` }, { status: 500 })
   }
 
-  const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(objectPath)
-  const fileUrl = urlData.publicUrl
+  const fileUrl = attachmentUrl('budget-requisitions', id, objectPath)
 
   try {
     const attachment = await prisma.budgetRequisitionAttachment.create({
@@ -233,7 +240,10 @@ export async function DELETE(
   if (!attachment) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   // Delete from Supabase Storage (full https URL) or legacy local path
-  if (attachment.fileUrl.startsWith('http')) {
+  const privateKey = attachmentKey(attachment.fileUrl)
+  if (privateKey?.startsWith(`budget-req/${ctx.companyId}/${id}/`)) {
+    await (await privateAttachmentStorage(getStorageBucket())).remove([privateKey])
+  } else if (attachment.fileUrl.startsWith('http')) {
     const bucket = getStorageBucket()
     const supabase = getSupabaseAdmin()
     const objectPath = objectPathFromUrl(attachment.fileUrl, bucket)

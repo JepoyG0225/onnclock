@@ -2,29 +2,12 @@ import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import { compare } from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
-
-const baseDomain = process.env.PORTAL_BASE_DOMAIN || ''
-const cookieDomain =
-  process.env.NODE_ENV === 'production' && baseDomain ? `.${baseDomain}` : undefined
+import { allowAuthAttempt, sessionVersion } from '@/lib/global/account-security'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || 'onclock-dev-secret',
-  session: { strategy: 'jwt' },
-  cookies: cookieDomain
-    ? {
-        sessionToken: {
-          name: '__Secure-next-auth.session-token',
-          options: {
-            httpOnly: true,
-            sameSite: 'lax' as const,
-            path: '/',
-            secure: true,
-            domain: cookieDomain,
-          },
-        },
-      }
-    : undefined,
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
+  session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
   pages: {
     signIn: '/login',
     error: '/login',
@@ -63,6 +46,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.name = user.name
         token.portalSubdomain = (user as { portalSubdomain?: string | null }).portalSubdomain ?? null
       }
+      if (typeof token.id !== 'string' || typeof token.companyId !== 'string') return null
+      const current = await prisma.user.findUnique({
+        where: { id: token.id as string },
+        select: { isActive: true, passwordHash: true, companies: { where: { companyId: token.companyId as string, isActive: true }, select: { role: true } } },
+      })
+      if (!current?.isActive || !current.companies.length) return null
+      const version = sessionVersion(current.passwordHash)
+      if (user) token.authVersion = version
+      else if (token.authVersion !== version) return null
+      if (token.role !== 'EMPLOYEE' && current.companies[0].role !== token.role) return null
       return token
     },
     async session({ session, token }) {
@@ -87,6 +80,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null
         const normalizedEmail = String(credentials.email).trim().toLowerCase()
+        if (normalizedEmail.length > 254 || Buffer.byteLength(String(credentials.password), 'utf8') > 72) return null
+        if (!await allowAuthAttempt('login', normalizedEmail, 10, 900)) return null
         const loginType = String(credentials.loginType || 'admin').toLowerCase()
 
         let user = await prisma.user.findUnique({

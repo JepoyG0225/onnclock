@@ -2,14 +2,20 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendPasswordResetEmail } from '@/lib/mailer'
 import crypto from 'crypto'
+import { allowAuthAttempt, globalPublicOrigin, tokenDigest } from '@/lib/global/account-security'
+import { z } from 'zod'
 
 export async function POST(req: NextRequest) {
   try {
     const { email } = await req.json()
-    if (!email || typeof email !== 'string') {
+    if (!z.string().email().max(254).safeParse(email).success) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 })
     }
 
+    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS)
+      return NextResponse.json({ error: 'Password recovery is temporarily unavailable. Contact your administrator.' }, { status: 503 })
+    const appUrl = globalPublicOrigin()
+    if (!await allowAuthAttempt('password-reset', email, 3, 3600)) return NextResponse.json({ ok: true })
     const user = await prisma.user.findUnique({
       where: { email: email.toLowerCase().trim() },
       select: { id: true, email: true, isActive: true },
@@ -25,17 +31,16 @@ export async function POST(req: NextRequest) {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { passwordResetToken: token, passwordResetExpiry: expiry },
+      data: { passwordResetToken: tokenDigest(token), passwordResetExpiry: expiry },
     })
 
-    const appUrl = process.env.NEXTAUTH_URL?.replace(/\/$/, '') || 'https://onclockph.com'
     const resetUrl = `${appUrl}/reset-password?token=${token}`
 
     try {
       await sendPasswordResetEmail(user.email, resetUrl)
-      console.log('[forgot-password] email sent to', user.email)
     } catch (mailErr) {
-      console.error('[forgot-password] SMTP error for', user.email, mailErr)
+      console.error('[global password recovery] Delivery failed')
+      await prisma.user.updateMany({ where: { id: user.id, passwordResetToken: tokenDigest(token) }, data: { passwordResetToken: null, passwordResetExpiry: null } })
       // Still return ok — don't leak internal errors to the client
     }
 

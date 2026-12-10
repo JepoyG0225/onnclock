@@ -10,7 +10,7 @@ const time = (value: number) => `${String(Math.floor(value / 60) % 24).padStart(
 
 /** Split scheduled working time evenly around the scheduled meal break.
  * AM/PM are the first/second halves of the attendance day, including overnight
- * shifts. Without fixed hours, use noon in Philippine time. */
+ * shifts. Without fixed hours, use noon in the schedule time zone. */
 export function halfDayWindows(schedule?: Schedule | null) {
   const start = minutes(schedule?.timeIn), rawEnd = minutes(schedule?.timeOut)
   if (start === null || rawEnd === null) return { start: 0, firstEnd: 720, secondStart: 720, end: 1440 }
@@ -53,7 +53,7 @@ export function halfDayWorkedShift<T extends { scheduledStart?: Date | null; sch
     for(const w of [...excludedWindows].sort((a,b)=>b.end.getTime()-a.end.getTime()))if(w.end>=end&&w.start<end)end=w.start
     if(record.timeIn && record.timeIn>=new Date(custom.end) && new Date(custom.end)>start)start=new Date(custom.end)
     if(record.timeOut && record.timeOut<=new Date(custom.start) && new Date(custom.start)<end)end=new Date(custom.start)
-    const clock=(d:Date)=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)
+    const clock=(d:Date)=>new Intl.DateTimeFormat('en-GB',{timeZone:timezone(custom.timezone),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)
     return {...shift,scheduledStart:start,scheduledEnd:end,scheduleTimeIn:clock(start),scheduleTimeOut:clock(end),allowedBreakMinutes:0,plannedRegularMinutes:Math.max(0,(end.getTime()-start.getTime())/60000-excludedMinutes(start,end,excludedWindows)),excludedWindows}
   }
   if(!record.halfDayPeriod)return shift

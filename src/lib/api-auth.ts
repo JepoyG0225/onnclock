@@ -8,7 +8,6 @@ import { auth } from '@/lib/auth'
 import { NextResponse, type NextRequest } from 'next/server'
 import { cookies, headers } from 'next/headers'
 import { verifyImpersonateToken, IMPERSONATE_COOKIE } from '@/lib/impersonate'
-import { verifyDesktopToken } from '@/lib/desktop-token'
 import { prisma } from '@/lib/prisma'
 
 export interface AuthContext {
@@ -46,23 +45,10 @@ export async function requireAuth(
     }
   }
   if (authHeader.startsWith('Bearer ')) {
-    const token = authHeader.slice(7)
-    const payload = verifyDesktopToken(token)
-    if (!payload) {
-      return { ctx: null, error: NextResponse.json({ error: 'Invalid or expired desktop token' }, { status: 401 }) }
-    }
-    const ctx: AuthContext = {
-      userId: payload.userId,
-      companyId: payload.companyId,
-      role: payload.role,
-      actorRole: payload.role,
-      email: payload.email,
-    }
-    const hasSuperAdminBypass = ctx.role === 'SUPER_ADMIN' || ctx.actorRole === 'SUPER_ADMIN'
-    if (allowedRoles && !allowedRoles.includes(ctx.role) && !hasSuperAdminBypass) {
-      return { ctx: null, error: NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 }) }
-    }
-    return { ctx, error: null }
+    // Global native clients are not released. Never accept the inherited desktop
+    // bearer flow, which does not perform Global session revocation checks.
+    return { ctx: null, error: NextResponse.json({ error: 'Use the Global web portal to sign in.' }, { status: 401 }) }
+
   }
 
   // ── NextAuth session ──────────────────────────────────────────────────────

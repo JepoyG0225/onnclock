@@ -26,3 +26,5 @@ tmp/payslip-design-qa/
 .env*
 tmp-global-*
 prisma/ph-migrations-reference/
+
+tmp-clean-*

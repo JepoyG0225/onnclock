@@ -3,11 +3,12 @@ import { hash } from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
 import { regionalProfileSchema } from '@/lib/international/region'
+import { allowAuthAttempt, validPasswordLength } from '@/lib/global/account-security'
 
 const registrationSchema = z.object({
  name: z.string().trim().min(1).max(200),
  adminEmail: z.string().trim().toLowerCase().email(),
- adminPassword: z.string().min(8).max(128),
+ adminPassword: z.string().refine(validPasswordLength, 'Use at least 12 characters and no more than 72 UTF-8 bytes.'),
  firstName: z.string().trim().min(1).max(100),
  lastName: z.string().trim().min(1).max(100),
  region: regionalProfileSchema,
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 422 })
     const { name, adminEmail, adminPassword, firstName, lastName, region } = parsed.data
 
+    if (!await allowAuthAttempt('signup', adminEmail, 3, 3600)) return NextResponse.json({ error: 'Please wait before trying again.' }, { status: 429 })
     const existing = await prisma.user.findUnique({ where: { email: adminEmail } })
     if (existing) {
       return NextResponse.json({ error: 'Email already registered' }, { status: 409 })
@@ -55,7 +57,7 @@ export async function POST(req: NextRequest) {
       })
 
       await tx.userCompany.create({
-        data: { userId: user.id, companyId: company.id, role: 'COMPANY_ADMIN' },
+        data: { userId: user.id, companyId: company.id, role: 'COMPANY_ADMIN', isActive: false },
       })
 
       // Global policies and holidays are configured explicitly; never seed Philippine law.
@@ -78,7 +80,7 @@ export async function POST(req: NextRequest) {
       return company
     })
 
-    return NextResponse.json({ company }, { status: 201 })
+    return NextResponse.json({ company, activationRequired: true }, { status: 201 })
   } catch (error) {
     console.error('Company creation error:', error)
     return NextResponse.json({ error: 'Failed to create company' }, { status: 500 })

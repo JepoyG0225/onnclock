@@ -15,8 +15,9 @@ import { prisma } from '@/lib/prisma'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { guardTask } from '@/lib/tasks/guard'
 import { logTaskActivity } from '@/lib/tasks/activity'
+import { attachmentUrl, attachmentKey, attachmentRedirect, privateAttachmentStorage } from '@/lib/global/private-attachments'
 
-const MAX_BYTES = 20 * 1024 * 1024 // 20 MB, matching budget attachments
+const MAX_BYTES = 4 * 1024 * 1024
 const MAX_PER_TASK = 20
 
 const ALLOWED_MIME = new Set([
@@ -54,7 +55,7 @@ const EXT_BY_MIME: Record<string, string> = {
 }
 
 function getStorageBucket() {
-  return process.env.SUPABASE_ATTACHMENTS_BUCKET || process.env.SUPABASE_LOGO_BUCKET || 'company-logos'
+  return 'global-task-attachments'
 }
 
 /** Recover the storage object path from a public URL, for deletion. */
@@ -91,6 +92,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params
   const g = await guardTask(req, id, 'view')
   if (!g.ok) return g.response
+  const key = req.nextUrl.searchParams.get('download')
+  if (key) {
+    const file = await prisma.taskAttachment.findFirst({ where: { taskId: id, fileUrl: attachmentUrl('tasks', id, key) } })
+    if (!file || !key.startsWith(`task-attachments/${g.companyId}/${id}/`)) return NextResponse.json({ error: 'File not found' }, { status: 404 })
+    return attachmentRedirect(getStorageBucket(), key, file.fileName)
+  }
   return NextResponse.json({ attachments: await listAttachments(id) })
 }
 
@@ -118,7 +125,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     )
   }
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: 'File exceeds the 20 MB limit' }, { status: 400 })
+    return NextResponse.json({ error: 'File exceeds the 4 MB limit' }, { status: 400 })
   }
 
   const existing = await prisma.taskAttachment.count({ where: { taskId: id } })
@@ -131,6 +138,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const bucket = getStorageBucket()
 
   const supabase = getSupabaseAdmin()
+  await privateAttachmentStorage(bucket)
   const bytes = Buffer.from(await file.arrayBuffer())
 
   const { error: uploadError } = await supabase.storage
@@ -142,14 +150,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: `Upload failed: ${uploadError.message}` }, { status: 500 })
   }
 
-  const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(objectPath)
+  const privateUrl = attachmentUrl('tasks', id, objectPath)
 
   try {
     await prisma.taskAttachment.create({
       data: {
         taskId: id,
         fileName: file.name || `file.${ext}`,
-        fileUrl: urlData.publicUrl,
+        fileUrl: privateUrl,
         fileSize: file.size,
         mimeType: file.type,
         uploadedByUserId: guard.ctx.userId,
@@ -196,7 +204,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     )
   }
 
-  if (attachment.fileUrl.startsWith('http')) {
+  const privateKey = attachmentKey(attachment.fileUrl)
+  if (privateKey?.startsWith(`task-attachments/${guard.companyId}/${id}/`)) {
+    await (await privateAttachmentStorage(getStorageBucket())).remove([privateKey])
+  } else if (attachment.fileUrl.startsWith('http')) {
     const bucket = getStorageBucket()
     const objectPath = objectPathFromUrl(attachment.fileUrl, bucket)
     if (objectPath) {

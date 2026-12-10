@@ -289,6 +289,7 @@ export async function PATCH(req: NextRequest) {
             employeeId: r.employeeId,
             documentType: data.documentType,
             fileName: r.files[0].fileName,
+            fileSize: r.files[0].size,
             fileUrl: "/api/document-workflow/file/" + r.files[0].id,
             expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
           },

@@ -790,6 +790,7 @@ model Employee {
 
 model EmployeeDocument {
   id           String    @id @default(cuid())
+  fileSize     Int       @default(0)
   employeeId   String
   documentType String
   fileName     String

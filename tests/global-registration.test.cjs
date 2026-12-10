@@ -23,11 +23,12 @@ function loader(overrides = {}) {
 
 
 
+process.env.AUTH_SECRET='synthetic-test-secret';
 const region=loader()('src/lib/international/region.ts');
 function registration(){
  const writes=[];
  const tx={user:{create:async({data})=>{writes.push(['user',data]);return {id:'u'}}},company:{create:async({data})=>{writes.push(['company',data]);return {id:'c',...data}}},userCompany:{create:async({data})=>writes.push(['membership',data])},subscription:{create:async({data})=>writes.push(['subscription',data])}};
- const prisma={user:{findUnique:async()=>null},$transaction:async fn=>fn(tx)};
+ const prisma={$queryRaw:async()=>[{attempts:1}],user:{findUnique:async()=>null},$transaction:async fn=>fn(tx)};
  const route=loader({'@/lib/prisma':{prisma},bcryptjs:{hash:async()=> 'hashed'}})('src/app/api/companies/route.ts');
  return {writes,post:body=>route.POST({json:async()=>body,headers:new Headers({'host':'global.example.test'})})};
 }
@@ -37,7 +38,7 @@ test('US and NL registration save regional identity without Philippine seeds',as
  const f=registration();const profile={...region.regionalDefaults(country),subdivision:country==='US'?'CA':''};
  const response=await f.post({...base,region:profile});assert.equal(response.status,201);
  assert.deepEqual(f.writes.map(([kind])=>kind),['user','company','membership','subscription']);
- const company=f.writes.find(([kind])=>kind==='company')[1];assert.equal(company.payrollCurrency,profile.currency);assert.equal(company.timezone,profile.timezone);assert.equal(company.globalPilotProfile.country,country);
+ const company=f.writes.find(([kind])=>kind==='company')[1];assert.equal(company.payrollCurrency,profile.currency);assert.equal(company.timezone,profile.timezone);assert.equal(company.globalPilotProfile.country,country);assert.equal(f.writes.find(([kind])=>kind==='membership')[1].isActive,false);
  }
 });
 test('invalid registrations never write records',async()=>{

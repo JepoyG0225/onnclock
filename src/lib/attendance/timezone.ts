@@ -21,3 +21,11 @@ export function scheduleInstants(date:Date,start?:string|null,end?:string|null,z
  const endDate=new Date(date.getTime()+(end<=start?86400000:0))
  return {scheduledStart:zonedInstant(date,start,zone),scheduledEnd:zonedInstant(endDate,end,zone)}
 }
+
+/** Calendar-day boundaries use the next local midnight, including 23/25-hour DST days. */
+export function zonedDayRange(day: string, zone = DEFAULT_TIMEZONE) {
+ if (!/^20\d{2}-\d{2}-\d{2}$/.test(day)) throw new Error('Choose a valid report date.')
+ const date = new Date(`${day}T00:00:00Z`)
+ if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== day) throw new Error('Choose a valid report date.')
+ return { gte: zonedInstant(date, '00:00', zone), lt: zonedInstant(new Date(date.getTime()+86400000), '00:00', zone) }
+}

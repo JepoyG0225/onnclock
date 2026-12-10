@@ -1,3 +1,4 @@
+import { timezone, zonedParts } from '@/lib/attendance/timezone'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { Prisma } from '@prisma/client'
@@ -9,9 +10,11 @@ export async function GET(req: NextRequest) {
   const { ctx, error } = await requireAuth(undefined, req)
   if (error) return error
   try {
+    const company = await prisma.company.findUniqueOrThrow({ where: { id: ctx.companyId }, select: { timezone: true } })
+    const zone = timezone(company.timezone)
     const scope = await activityScope(ctx)
     const dtrId = req.nextUrl.searchParams.get('dtrRecordId')
-    const month = req.nextUrl.searchParams.get('month') ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).format(new Date())
+    const month = req.nextUrl.searchParams.get('month') ?? zonedParts(new Date(), zone).date.slice(0, 7)
     const employee = await prisma.employee.findFirst({ where: { companyId: ctx.companyId, userId: ctx.userId, isActive: true }, select: { id: true } })
     const active = employee ? await prisma.dTRRecord.findFirst({ where: { employeeId: employee.id, timeIn: { not: null }, timeOut: null }, orderBy: { timeIn: 'desc' }, select: { id: true, date: true } }) : null
     const where: Prisma.AttendanceActivityWhereInput = { dtrRecord: { employee: scope, ...(dtrId ? { id: dtrId } : { employeeId: employee?.id ?? '__none__', date: monthRange(month) }) } }
@@ -26,8 +29,8 @@ export async function GET(req: NextRequest) {
     const page = Math.max(1, Math.min(10000, Number(req.nextUrl.searchParams.get('page')) || 1))
     const ids = await prisma.attendanceActivity.findMany({ where, orderBy: [{ loggedAt: 'asc' }, { id: 'asc' }], skip: (page - 1) * 50, take: 50, select: { id: true, loggedAt: true, dtrRecord: { select: { employeeId: true } } } })
     const activities = await listActivities({ AND: [where, { id: { in: ids.map(i => i.id) } }] })
-    const numbered = await numberActivities(activities, scope)
-    return NextResponse.json({ activities: numbered, count, page, shiftTotal, shiftLabel: dtrId ? 'This shift' : active ? 'Current shift' : 'Latest shift', activeDtr: active, photoUploadEnabled: false }, { headers: { 'Cache-Control': 'private, no-store' } })
+    const numbered = await numberActivities(activities, scope, zone)
+    return NextResponse.json({ timezone: zone, month, activities: numbered, count, page, shiftTotal, shiftLabel: dtrId ? 'This shift' : active ? 'Current shift' : 'Latest shift', activeDtr: active, photoUploadEnabled: false }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'Unable to load activities.' }, { status: 400 }) }
 }
 const schema = z.object({ id: z.string().uuid(), dtrRecordId: z.string().min(1), description: z.string().trim().min(1).max(2000), notes: z.string().trim().max(2000).optional(), photo: z.string().max(2_000_000).optional(), photos: z.array(z.string().max(2_000_000)).min(1).max(5).optional(), photoSource: z.enum(['camera', 'upload']).optional(), location: z.object({ latitude: z.number().finite().min(-90).max(90), longitude: z.number().finite().min(-180).max(180), locationAccuracy: z.number().finite().min(0), locationCapturedAt: z.string().datetime() }).optional() })

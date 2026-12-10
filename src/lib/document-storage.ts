@@ -146,24 +146,10 @@ async function dirSizeBytes(dirPath: string): Promise<number> {
 
 /** Employee 201 documents — measured via DB records (existing approach). */
 export async function getCompanyDocumentStorageUsedBytes(companyId: string): Promise<number> {
-  const docs = await prisma.employeeDocument.findMany({
-    where: { employee: { companyId } },
-    select: { fileUrl: true },
+  const result = await prisma.employeeDocument.aggregate({
+    where: { employee: { companyId } }, _sum: { fileSize: true },
   })
-
-  const sizes = await Promise.all(
-    docs.map(async (doc) => {
-      const localPath = toLocalManagedPath(doc.fileUrl)
-      if (!localPath) return 0
-      try {
-        const info = await stat(localPath)
-        return info.isFile() ? info.size : 0
-      } catch {
-        return 0
-      }
-    })
-  )
-  return sizes.reduce((sum, s) => sum + s, 0)
+  return result._sum.fileSize ?? 0
 }
 
 /** Recruitment resumes — measured by scanning the company's resume directory. */

@@ -59,3 +59,21 @@ test('resolved foreign shift computes exact lateness and undertime and half-day 
  assert.ok(half.leaveClockInError([{isHalfDay:true,halfDayPeriod:'AM'}],new Date('2026-11-12T18:59:00Z'),day('2026-11-12'),{timezone:'America/New_York',timeIn:'09:00',timeOut:'18:00',breakMinutes:60}))
  assert.equal(half.leaveClockInError([{isHalfDay:true,halfDayPeriod:'AM'}],new Date('2026-11-12T19:00:00Z'),day('2026-11-12'),{timezone:'America/New_York',timeIn:'09:00',timeOut:'18:00',breakMinutes:60}),null)
 })
+
+test('Global local reporting days use DST-aware midnights',()=>{
+ for(const [zone,day,hours] of [['America/Chicago','2026-03-08',23],['America/Chicago','2026-11-01',25],['America/Phoenix','2026-03-08',24],['America/Managua','2026-11-01',24],['Europe/Amsterdam','2026-03-29',23]]) {
+  const range=tz.zonedDayRange(day,zone)
+  assert.equal((range.lt-range.gte)/3600000,hours)
+  assert.equal(tz.zonedParts(range.gte,zone).date,day)
+  assert.equal(tz.zonedParts(range.gte,zone).time,'00:00')
+ }
+ assert.throws(()=>tz.zonedDayRange('2026-02-30','America/Chicago'))
+})
+test('custom half-day worked hours retain the saved schedule timezone',()=>{
+ const load=loader(),custom=load('src/lib/attendance/custom-half-day.ts'),half=load('src/lib/attendance/half-day-leave.ts')
+ for(const zone of ['America/Chicago','America/Phoenix','America/Managua','Europe/Amsterdam']) {
+  const window=custom.customHalfDayWindow(day('2026-12-10'),{timeIn:'08:00',timeOut:'17:00',breakMinutes:60,timezone:zone},'08:00','12:00')
+  const shift=half.halfDayWorkedShift({scheduleTimeIn:'08:00',scheduleTimeOut:'17:00',allowedBreakMinutes:60,plannedRegularMinutes:480},{isHalfDay:true,halfDayWindow:window})
+  assert.equal(shift.scheduleTimeIn,'13:00');assert.equal(shift.scheduleTimeOut,'17:00');assert.equal(shift.plannedRegularMinutes,240)
+ }
+})

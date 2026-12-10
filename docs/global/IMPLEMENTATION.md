@@ -113,3 +113,22 @@ Latest checkpoint: Global-only BIWEEKLY migration applied; independent dependenc
 Hosted QA found pooled connections resolving unqualified custom-role SQL to the default schema, correctly denied by database isolation. Qualified raw application table references with global across roles, attendance, schedules, leave and recruitment. US/NL hosted sign-in/settings/employee queries passed before the correction; NI retest pending. No PH table grants were added. Production dependency audit: four findings (two high, two low), zero critical.
 
 Final hosted checkpoint: protected preview https://onclock-global-3rhz2x8bl-jepoyg0225s-projects.vercel.app built successfully. US, Netherlands and Nicaragua credential sign-in, country-settings reads and employee queries all passed after schema qualification. No Global production release has been made.
+
+
+## December 10 checkpoint: regional attendance and pilot hardening
+This checkpoint supersedes older storage, dependency, and deduction status above. Global is still a protected preview, not a production-ready payroll service.
+
+- User selected employer-configured deductions with regional guidance instead of shipping automated statutory tax engines. The configuration/calculation helper exists; it is not yet connected to a complete Global payroll run, payslip, and export workflow. Philippine financial routes remain blocked.
+- Public marketing remains at onclockph.com/global and now advertises $7 per employee. Billing cadence is not confirmed. Pilot activation remains manual; there is no live subscription checkout.
+- Private employee document upload, quota accounting, authenticated signed download, cross-company denial, and public-object denial passed with a synthetic PDF that was deleted after testing. Global storage bucket names remain isolated.
+- Authentication hardening includes hashed, one-use reset tokens, shared rate limits, password-byte limits, and session revocation after password or access changes. Current hosted preview SMTP authentication still fails with provider error 535; no test email was sent.
+- Attendance activity dates, numbering, report boundaries, timestamps, CSV/print labels use company timezone. Custom half-day labels use the saved schedule timezone. Removed inherited clock-in logic that silently relocated historical Philippine overnight records.
+- Calendar-day filtering uses the next local midnight, not a fixed 24 hours. Tests cover Chicago 23/25-hour DST days, Phoenix, Managua and Amsterdam. Date-only shift fields remain UTC date keys.
+- Regional API checks passed for synthetic US (America/New_York), NL (Europe/Amsterdam), and NI (America/Managua) accounts. 71 focused tests and 29 permission tests passed; TypeScript passed. npm audit --omit=dev reported zero known vulnerabilities at this checkpoint.
+
+### Remaining launch gates
+1. Mount the isolated Global application under /global with separate asset/API paths, authentication cookie names and paths, reset/invitation URLs, storage references and service-worker/cache scope. Do not proxy the current root-path application into PH production.
+2. Repair SMTP authentication and verify actual reset and invitation delivery using authorized test recipients.
+3. Complete employer-configured Global payroll workflows and validate calculations, rounding, periods, earnings, deductions, net pay, payslips and exports. No fallback to PH statutory rules.
+4. Finish country/locale auditing for attendance beyond this activity/report fix, employee imports, recruitment, expenses, leave policies and holidays; review production privacy/retention settings.
+5. Run full hosted company-admin and employee end-to-end launch checks before opening pilot activation publicly.

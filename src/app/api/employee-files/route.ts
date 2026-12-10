@@ -38,7 +38,7 @@ export async function GET() {
     positions,
   ] = await Promise.all([
     prisma.employee.findMany({
-      where: { companyId: ctx.companyId, isActive: true },
+      where: { companyId: ctx.companyId, isActive: true, ...(ctx.managedDepartmentId ? { departmentId: ctx.managedDepartmentId } : {}) },
       select: {
         id: true,
         firstName: true,
@@ -77,8 +77,8 @@ export async function GET() {
     {
       employees: employees.map((e) => ({
         ...e,
-        allDocuments: e.documents,
-        documents: currentDocuments(e.documents, revisions),
+        allDocuments: e.documents.map(d => ({ ...d, fileUrl: `/api/employees/${e.id}/documents/${d.id}` })),
+        documents: currentDocuments(e.documents, revisions).map(d => ({ ...d, fileUrl: `/api/employees/${e.id}/documents/${d.id}` })),
         requirements: requiredTypes(readChecklist(config?.data), e),
       })),
       ...readChecklist(config?.data),

@@ -31,8 +31,18 @@ test('daily numbering matches history and reports across shifts, pages and Phili
   '@/lib/auth/effective-permissions':{}
  })('src/lib/attendance/activities.ts')
  const rows=[{id:'second',dtrRecordId:'shift2',loggedAt:new Date('2026-10-27T15:59:00Z')},{id:'next',dtrRecordId:'shift2',loggedAt:new Date('2026-10-27T16:00:00Z')},{id:'other',dtrRecordId:'shift3',loggedAt:new Date('2026-10-27T15:59:00Z')}]
- const result=await numberActivities(rows,{companyId:'company'})
+ const result=await numberActivities(rows,{companyId:'company'},'Asia/Manila')
  assert.deepEqual(result.map(a=>a.dailyNumber),[2,1,1])
  assert.deepEqual(calls[0].orderBy,[{loggedAt:'asc'},{id:'asc'}])
  assert.deepEqual(calls[0].where.dtrRecord.employee,{companyId:'company'})
+})
+
+test('Global numbering rolls over at company midnight rather than Philippine midnight',async()=>{
+ const calls=[]
+ const api=loader({'@/lib/prisma':{prisma:{dTRRecord:{findMany:async()=>[{id:'shift',employeeId:'employee'}]},attendanceActivity:{findMany:async({where})=>{calls.push(where);return where.loggedAt.gte.toISOString()==='2026-12-09T06:00:00.000Z'?[{id:'first'},{id:'second'}]:[{id:'next'}]}}}},'@/lib/auth/effective-permissions':{}})('src/lib/attendance/activities.ts')
+ const rows=[{id:'second',dtrRecordId:'shift',loggedAt:new Date('2026-12-10T05:59:00Z')},{id:'next',dtrRecordId:'shift',loggedAt:new Date('2026-12-10T06:00:00Z')}]
+ const result=await api.numberActivities(rows,{companyId:'company'},'America/Chicago')
+ assert.deepEqual(result.map(a=>a.dailyNumber),[2,1])
+ assert.equal(calls[1].loggedAt.gte.toISOString(),'2026-12-10T06:00:00.000Z')
+ assert.deepEqual(calls[1].dtrRecord.employee,{companyId:'company'})
 })

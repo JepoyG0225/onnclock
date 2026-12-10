@@ -1,3 +1,4 @@
+import { timezone } from '@/lib/attendance/timezone'
 import { reportMedia } from '@/lib/attendance/report-media'
 import { isEvidenceReport } from '@/lib/attendance/report-data'
 import { missingAttendanceDays } from '@/lib/attendance/report-absence'
@@ -11,6 +12,8 @@ export async function GET(req: NextRequest) {
   let scope
   try { scope = await activityScope(ctx, true) } catch { return NextResponse.json({ error: 'Attendance report access is required.' }, { status: 403 }) }
   try {
+    const regional = await prisma.company.findUniqueOrThrow({ where: { id: ctx.companyId }, select: { timezone: true } })
+    const zone = timezone(regional.timezone)
     const from = req.nextUrl.searchParams.get('from'), to = req.nextUrl.searchParams.get('to')
     if (!!from !== !!to) throw new Error('Choose both a start and end date.')
     const reportDate = req.nextUrl.searchParams.get('date')
@@ -23,9 +26,9 @@ export async function GET(req: NextRequest) {
     const employees = await prisma.employee.findMany({ where: req.nextUrl.searchParams.get('options') === '1' ? scope : employeeWhere, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], select: { id: true, firstName: true, lastName: true, employeeNo: true, department: { select: { name: true } } } })
     if (req.nextUrl.searchParams.get('options') === '1') {
       const departments = await prisma.department.findMany({ where: { companyId: ctx.companyId, ...(ctx.managedDepartmentId ? { id: ctx.managedDepartmentId } : {}) }, select: { id: true, name: true }, orderBy: { name: 'asc' } })
-      return NextResponse.json({ employees, departments })
+      return NextResponse.json({ employees, departments, timezone: zone })
     }
-    const loggedAt = isActivityDay ? (from && to ? { gte: reportDayRange(from, true).gte, lt: reportDayRange(to, true).lt } : reportDayRange(reportDate!, true)) : undefined
+    const loggedAt = isActivityDay ? (from && to ? { gte: reportDayRange(from, zone).gte, lt: reportDayRange(to, zone).lt } : reportDayRange(reportDate!, zone)) : undefined
     const where = { employee: employeeWhere, ...(loggedAt ? { activities: { some: { loggedAt } } } : { date }) }
     const activityWhere = { dtrRecord: where, ...(loggedAt ? { loggedAt } : {}) }
     const [count, activityCount] = await Promise.all([prisma.dTRRecord.count({ where }), prisma.attendanceActivity.count({ where: activityWhere })])
@@ -36,7 +39,7 @@ export async function GET(req: NextRequest) {
     ])
     const reportType = req.nextUrl.searchParams.get('type') ?? 'summary'
     const media = isEvidenceReport(reportType) ? await reportMedia(records.map(r => r.id), employeeWhere, ctx.companyId, reportType) : []
-    const numbered = await numberActivities(activities, scope)
+    const numbered = await numberActivities(activities, scope, zone)
     const grouped = new Map<string, typeof numbered>()
     for (const activity of numbered) { const list = grouped.get(activity.dtrRecordId) ?? []; list.push(activity); grouped.set(activity.dtrRecordId, list) }
     let inferred: ReturnType<typeof missingAttendanceDays> = []
@@ -51,7 +54,7 @@ export async function GET(req: NextRequest) {
       ])
       inferred = missingAttendanceDays(profiles,records,shifts,leaves,holidays.map(h=>h.date),date)
     }
-    return NextResponse.json({ companyName: company?.name, month, reportDate, rangeStart: from, rangeEnd: to, generatedAt: new Date(), employees,
+    return NextResponse.json({ timezone: zone, companyName: company?.name, month, reportDate, rangeStart: from, rangeEnd: to, generatedAt: new Date(), employees,
       records: [...records.map(r => ({ ...r, media: media.filter(m => m.dtrRecordId === r.id), regularHours: Number(r.regularHours ?? 0), overtimeHours: Number(r.overtimeHours ?? 0), nightDiffHours: Number(r.nightDiffHours ?? 0), lateMinutes: r.lateMinutes ?? 0, undertimeMinutes: r.undertimeMinutes ?? 0, activities: grouped.get(r.id) ?? [] })), ...inferred].sort((a,b)=>a.date.getTime()-b.date.getTime()) }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not generate attendance report.' }, { status: 400 }) }
 }

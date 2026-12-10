@@ -1,3 +1,4 @@
+import { zonedDayRange, zonedParts } from './timezone'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { type AuthContext } from '@/lib/api-auth'
@@ -42,17 +43,11 @@ export async function listActivities(where: Prisma.AttendanceActivityWhereInput,
   return rows.map(r => ({ ...r, photoUrl: ids.has(r.id) ? `/api/attendance/activities/${r.id}/photo` : null, photoUrls: Array.from({ length: r.photoCount || (ids.has(r.id) ? 1 : 0) }, (_, index) => `/api/attendance/activities/${r.id}/photo?index=${index}`) }))
 }
 
-/** Validate calendar dates before constructing Philippine-day or shift-date boundaries. */
-export function reportDayRange(day: string, philippineTime = false) {
-  if (!/^20\d{2}-\d{2}-\d{2}$/.test(day)) throw new Error('Choose a valid report date.')
-  const utc = new Date(`${day}T00:00:00Z`)
-  if (!Number.isFinite(utc.getTime()) || utc.toISOString().slice(0, 10) !== day) throw new Error('Choose a valid report date.')
-  const gte = new Date(utc.getTime() - (philippineTime ? 8 * 3600000 : 0))
-  return { gte, lt: new Date(gte.getTime() + 86400000) }
-}
+/** Date-only shift filters use UTC; activity filters supply the company time zone. */
+export function reportDayRange(day: string, zone = 'UTC') { return zonedDayRange(day, zone) }
 
-/** Rank across every shift for each employee's Philippine calendar day. */
-export async function numberActivities<T extends { id: string; loggedAt: Date; dtrRecordId: string }>(activities: T[], scope: Prisma.EmployeeWhereInput) {
+/** Rank across every shift for each employee's company-local calendar day. */
+export async function numberActivities<T extends { id: string; loggedAt: Date; dtrRecordId: string }>(activities: T[], scope: Prisma.EmployeeWhereInput, zone = 'UTC') {
   const sources = await prisma.dTRRecord.findMany({ where: { id: { in: [...new Set(activities.map(a => a.dtrRecordId))] }, employee: scope }, select: { id: true, employeeId: true } })
   const employees = new Map(sources.map(r => [r.id, r.employeeId]))
   const days = new Map<string, Map<string, number>>()
@@ -60,10 +55,10 @@ export async function numberActivities<T extends { id: string; loggedAt: Date; d
   for (const activity of activities) {
     const employeeId = employees.get(activity.dtrRecordId)
     if (!employeeId) continue
-    const day = new Date(activity.loggedAt.getTime() + 8 * 3600000).toISOString().slice(0, 10)
+    const day = zonedParts(activity.loggedAt, zone).date
     const key = `${employeeId}:${day}`
     if (!days.has(key)) {
-      const rows = await prisma.attendanceActivity.findMany({ where: { dtrRecord: { employee: scope, employeeId }, loggedAt: reportDayRange(day, true) }, select: { id: true }, orderBy: [{ loggedAt: 'asc' }, { id: 'asc' }] })
+      const rows = await prisma.attendanceActivity.findMany({ where: { dtrRecord: { employee: scope, employeeId }, loggedAt: reportDayRange(day, zone) }, select: { id: true }, orderBy: [{ loggedAt: 'asc' }, { id: 'asc' }] })
       days.set(key, new Map(rows.map((row, index) => [row.id, index + 1])))
     }
     result.push({ ...activity, dailyNumber: days.get(key)!.get(activity.id)! })

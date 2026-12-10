@@ -106,7 +106,7 @@ test('company upload policy rejects device and unclassified photos and requires 
 });
 
 test('single-day reports validate dates and include exactly one Philippine calendar day', () => {
-  const range=policies.reportDayRange('2026-10-23',true);
+  const range=policies.reportDayRange('2026-10-23','Asia/Manila');
   assert.equal(range.gte.toISOString(),'2026-10-22T16:00:00.000Z');
   assert.equal(range.lt.toISOString(),'2026-10-23T16:00:00.000Z');
   assert.throws(()=>policies.reportDayRange('2026-02-30'));
@@ -114,7 +114,7 @@ test('single-day reports validate dates and include exactly one Philippine calen
 });
 test('daily activity reports filter log timestamps rather than excluding overnight shifts', async () => {
   let activityFilter;
-  const route=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:{...base,role:'COMPANY_ADMIN'},error:null})},'@/lib/attendance/activities':{...policies,activityScope:async()=>({companyId:'company'}),numberActivities:async()=>[],listActivities:async where=>{activityFilter=where;return []}},'@/lib/prisma':{prisma:{employee:{findMany:async()=>[]},company:{findUnique:async()=>({name:'Company'})},attendanceActivity:{count:async()=>0},dTRRecord:{count:async()=>0,findMany:async({where})=>{assert.equal(where.date,undefined);assert.ok(where.activities.some.loggedAt);return []}}}}})('src/app/api/attendance/reports/route.ts');
+  const route=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:{...base,role:'COMPANY_ADMIN'},error:null})},'@/lib/attendance/activities':{...policies,activityScope:async()=>({companyId:'company'}),numberActivities:async()=>[],listActivities:async where=>{activityFilter=where;return []}},'@/lib/prisma':{prisma:{employee:{findMany:async()=>[]},company:{findUnique:async()=>({name:'Company'}),findUniqueOrThrow:async()=>({timezone:'Asia/Manila'})},attendanceActivity:{count:async()=>0},dTRRecord:{count:async()=>0,findMany:async({where})=>{assert.equal(where.date,undefined);assert.ok(where.activities.some.loggedAt);return []}}}}})('src/app/api/attendance/reports/route.ts');
   const response=await route.GET(new NextRequest('https://onclockph.com/api/attendance/reports?type=activities&date=2026-10-23'));
   assert.equal(response.status,200,await response.clone().text());assert.equal((await response.json()).reportDate,'2026-10-23');
   assert.equal(activityFilter.loggedAt.gte.toISOString(),'2026-10-22T16:00:00.000Z');
@@ -134,5 +134,5 @@ test('activity numbering uses full Philippine days across pagination and shifts'
  const selected=[{id:'a51',dtrRecordId:'shift',loggedAt:new Date('2026-10-21T15:00:00Z')},{id:'b1',dtrRecordId:'shift',loggedAt:new Date('2026-10-21T16:00:00Z')}]
  const db={dTRRecord:{findMany:async()=>[{id:'shift',employeeId:'employee'}]},attendanceActivity:{findMany:async args=>{assert.deepEqual(args.orderBy,[{loggedAt:'asc'},{id:'asc'}]);assert.equal(args.where.dtrRecord.employeeId,'employee');assert.equal(args.where.dtrRecord.employee.companyId,'company');return args.where.loggedAt.gte.toISOString()==='2026-10-20T16:00:00.000Z'?Array.from({length:51},(_,i)=>({id:'a'+(i+1)})):[{id:'b1'}]}}}
  const api=loader({'@/lib/prisma':{prisma:db}})('src/lib/attendance/activities.ts')
- assert.deepEqual((await api.numberActivities(selected,{companyId:'company'})).map(a=>a.dailyNumber),[51,1])
+ assert.deepEqual((await api.numberActivities(selected,{companyId:'company'},'Asia/Manila')).map(a=>a.dailyNumber),[51,1])
 })

@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { Loader2, Building2, User, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle, Globe, ExternalLink } from 'lucide-react'
 
 const PERKS = [
-  '14-day workspace trial, no credit card required',
+  'Pilot access after account activation',
   'HR workspace for international teams',
   'Fingerprint clock-in & GPS geofencing',
 ]
@@ -40,8 +40,8 @@ export default function RegisterPage() {
       toast.error('Passwords do not match')
       return
     }
-    if (formData.password.length < 8) {
-      toast.error('Password must be at least 8 characters')
+    if (formData.password.length < 12) {
+      toast.error('Password must be at least 12 characters')
       return
     }
     setLoading(true)
@@ -80,27 +80,10 @@ export default function RegisterPage() {
           <CheckCircle className="w-8 h-8 text-emerald-600" />
         </div>
         <div>
-          <h2 className="text-2xl font-black text-slate-900">You&apos;re all set!</h2>
-          <p className="text-sm text-slate-400 mt-1">Your company workspace has been created.</p>
+          <h2 className="text-2xl font-black text-slate-900">Account awaiting activation</h2>
+          <p className="text-sm text-slate-400 mt-1">Your request has been saved. The OnClock team will activate your pilot workspace before you can sign in.</p>
         </div>
 
-        {success.portalUrl && (
-          <div className="rounded-2xl border border-[#AAB7B7] bg-[#dce5f7] p-4 text-left space-y-2">
-            <p className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5" />Employee Portal URL
-            </p>
-            <p className="text-sm font-mono font-semibold text-primary break-all">{success.portalUrl}</p>
-            <p className="text-xs text-[var(--brand-primary)]">Share this link with your employees so they can clock in, manage their HR requests.</p>
-            <a
-              href={success.portalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline mt-1"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />Open portal
-            </a>
-          </div>
-        )}
 
         <button
           onClick={() => router.push('/login')}
@@ -110,7 +93,7 @@ export default function RegisterPage() {
             boxShadow: '0 6px 20px rgba(34,127,132,0.35)',
           }}
         >
-          <span>Sign in to your workspace</span>
+          <span>Back to sign in</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
@@ -121,8 +104,8 @@ export default function RegisterPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-black text-slate-900">Start for free</h2>
-        <p className="text-sm text-slate-400 mt-1">Set up your company workspace in 60 seconds</p>
+        <h2 className="text-2xl font-black text-slate-900">Request pilot access</h2>
+        <p className="text-sm text-slate-400 mt-1">Create your account for manual activation by the OnClock team.</p>
       </div>
 
       <div className="space-y-1.5">
@@ -229,7 +212,7 @@ export default function RegisterPage() {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                minLength={8}
+                minLength={12}
                 autoComplete="new-password"
                 className={`${inputCls} pl-9 pr-9`}
               />

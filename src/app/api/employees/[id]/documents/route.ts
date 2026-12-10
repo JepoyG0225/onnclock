@@ -5,6 +5,7 @@ import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { getCompanyPricePerSeat } from '@/lib/feature-gates'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
+import { privateDocuments, documentReference } from '@/lib/global/private-documents'
 import {
   formatStorage,
   getCompanyDocumentStorageLimitBytes,
@@ -55,7 +56,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   if (!await ctxHasPermission(ctx, 'employees:read')) return NextResponse.json({error:'Employee document access required'},{status:403})
 
   const employee = await prisma.employee.findFirst({
-    where: { id, companyId: ctx.companyId },
+    where: { id, companyId: ctx.companyId, ...(ctx.managedDepartmentId ? { departmentId: ctx.managedDepartmentId } : {}) },
     select: { id: true },
   })
   if (!employee) return NextResponse.json({ error: 'Employee not found' }, { status: 404 })
@@ -69,7 +70,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   ])
 
   return NextResponse.json({
-    documents,
+    documents: documents.map(document => ({ ...document, fileUrl: `/api/employees/${id}/documents/${document.id}` })),
     storage: {
       ...storage,
       usedLabel: formatStorage(storage.usedBytes),
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!await ctxHasPermission(ctx, 'employees:write')) return NextResponse.json({error:'Employee document upload access required'},{status:403})
 
   const employee = await prisma.employee.findFirst({
-    where: { id, companyId: ctx.companyId },
+    where: { id, companyId: ctx.companyId, ...(ctx.managedDepartmentId ? { departmentId: ctx.managedDepartmentId } : {}) },
     select: { id: true },
   })
   if (!employee) return NextResponse.json({ error: 'Employee not found' }, { status: 404 })
@@ -101,9 +102,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!(file instanceof File)) return NextResponse.json({ error: 'file is required' }, { status: 400 })
   if (!ALLOWED_MIME.has(file.type)) return NextResponse.json({ error: 'Unsupported file type' }, { status: 400 })
 
-  const maxSingleFileBytes = 25 * 1024 * 1024
+  const maxSingleFileBytes = 4 * 1024 * 1024
   if (file.size > maxSingleFileBytes) {
-    return NextResponse.json({ error: 'File exceeds 25MB limit' }, { status: 400 })
+    return NextResponse.json({ error: 'File exceeds 4MB limit' }, { status: 400 })
   }
 
   const storage = await getStorage(ctx.companyId)
@@ -123,21 +124,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const ext = extensionFromMime(file.type)
-  const objectPath = `employee-docs/${ctx.companyId}/${id}/${Date.now()}-${randomUUID()}.${ext}`
-  const bucket = getStorageBucket()
-  const supabase = getSupabaseAdmin()
+  const objectPath = documentReference(ctx.companyId, id, `${randomUUID()}.${ext}`)
+  const privateStorage = await privateDocuments()
   const bytes = Buffer.from(await file.arrayBuffer())
 
-  const { error: uploadError } = await supabase.storage
-    .from(bucket)
+  const { error: uploadError } = await privateStorage
     .upload(objectPath, bytes, { contentType: file.type, upsert: false })
   if (uploadError) {
     console.error('[employee documents] Supabase upload error:', uploadError)
     return NextResponse.json({ error: `Upload failed: ${uploadError.message}` }, { status: 500 })
   }
 
-  const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(objectPath)
-  const publicUrl = urlData.publicUrl
+  const privateReference = `global-document:${objectPath}`
 
   try {
     const document = await prisma.employeeDocument.create({
@@ -145,7 +143,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         employeeId: id,
         documentType,
         fileName: file.name || objectPath.split('/').pop() || 'document',
-        fileUrl: publicUrl,
+        fileUrl: privateReference,
+        fileSize: file.size,
         expiresAt: expiresAtRaw ? new Date(expiresAtRaw) : null,
         notes: notes || null,
       },
@@ -154,7 +153,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const nextStorage = await getStorage(ctx.companyId)
     return NextResponse.json(
       {
-        document,
+        document: { ...document, fileUrl: `/api/employees/${id}/documents/${document.id}` },
         storage: {
           ...nextStorage,
           usedLabel: formatStorage(nextStorage.usedBytes),
@@ -165,7 +164,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       { status: 201 }
     )
   } catch (e) {
-    await supabase.storage.from(bucket).remove([objectPath]).catch(() => {})
+    await privateStorage.remove([objectPath]).catch(() => {})
     const message = e instanceof Error ? e.message : 'Failed to save document'
     return NextResponse.json({ error: message }, { status: 500 })
   }
