@@ -224,7 +224,7 @@ const SYSTEM_ADMIN_NAV_ITEMS: NavItem[] = [
         href: "/admin/subscriptions",
         icon: CreditCard,
       },
-      { label: "Payments", href: "/admin/payments", icon: FileText },
+      { label: "Payment Approvals", href: "/admin/payments", icon: FileText },
       {
         label: "Payment Methods",
         href: "/admin/payment-methods",

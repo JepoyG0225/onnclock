@@ -516,7 +516,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "billing",
     "module": "Company & access",
     "title": "Review billing and seats",
-    "description": "Check your subscription, available seats, credits and renewal details.",
+    "description": "Review your subscription, seats and credits. Check how to submit QR payment proof for System Admin approval.",
     "href": "/settings/billing",
     "permission": "billing:manage",
     "automatic": null,

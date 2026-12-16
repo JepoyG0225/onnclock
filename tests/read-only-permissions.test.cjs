@@ -115,3 +115,21 @@ test('employee loan application remains pending and cannot target another employ
  const response=await POST({json:async()=>({employeeId:'other',loanType:'COMPANY_LOAN',amount:1000,monthlyAmortization:500,startDate:'2026-11-10'})})
  assert.equal(response.status,201);assert.equal(saved.employeeId,'e');assert.equal(saved.status,'PENDING')
 })
+
+
+test('manual subscription billing is gated independently from user management', async () => {
+  for (const route of ['/api/billing/manual', '/api/billing/manual/add-seats', '/api/billing/manual/inv/submit', '/api/billing/upgrade']) {
+    assert.deepEqual(policy.mutationPermissions(route, 'POST'), ['billing:manage'])
+  }
+  assert.equal(policy.mutationPermissions('/api/billing/webhook', 'POST'), null)
+  assert.equal(page.canAccessPath('/settings/billing', ['users:manage']), false)
+  assert.equal(page.canAccessPath('/settings/billing', ['billing:manage']), true)
+  let granted = ['settings:read']
+  const manual = loader({'@/lib/auth/effective-permissions': { getEffectivePermissions: async () => granted }})('src/lib/billing/manual.ts')
+  const ctx = { role: 'HR_MANAGER', companyId: 'c', userId: 'u' }
+  assert.equal((await manual.requireBilling(ctx)).status, 403)
+  granted = ['billing:manage']
+  assert.equal(await manual.requireBilling(ctx), null)
+  const legacy = loader({'@/lib/prisma': { prisma: {} }, '@/lib/api-auth': {}, '@/lib/billing/manual': {}, '@/lib/billing/payment-methods': {}})('src/app/api/billing/invoices/[id]/route.ts')
+  assert.equal((await legacy.PATCH()).status, 403)
+})

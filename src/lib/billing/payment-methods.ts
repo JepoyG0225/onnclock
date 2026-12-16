@@ -33,20 +33,10 @@ export async function ensureDefaultPaymentMethods() {
     DEFAULT_PAYMENT_METHODS.map((method) =>
       prisma.paymentMethod.upsert({
         where: { code: method.code },
-        update: {
-          label: method.label,
-          type: method.type,
-          qrImageUrl: method.qrImageUrl,
-          sortOrder: method.sortOrder,
-          isActive: true,
-        },
+        update: {},
         create: method,
       })
     )
   )
 
-  await prisma.paymentMethod.updateMany({
-    where: { code: 'BANK_BDO_MAIN' },
-    data: { isActive: false },
-  })
 }

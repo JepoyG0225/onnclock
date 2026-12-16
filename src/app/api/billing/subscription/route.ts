@@ -1,3 +1,4 @@
+import { requireBilling } from '@/lib/billing/manual'
 import { effectiveSubscriptionStatus } from '@/lib/billing/subscription-status'
 import { NextResponse } from 'next/server'
 import { requireAuth, requireAdminOrHR } from '@/lib/api-auth'
@@ -9,7 +10,7 @@ export async function GET() {
   try {
   const { ctx, error } = await requireAuth()
   if (error) return error
-  const denied = requireAdminOrHR(ctx)
+  const denied = await requireBilling(ctx)
   if (denied) return denied
 
   // SUPER_ADMIN without an active impersonation session has no

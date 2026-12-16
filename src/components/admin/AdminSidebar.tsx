@@ -27,7 +27,7 @@ const NAV_ITEMS = [
   {
     href: '/admin/payments',
     icon: Receipt,
-    label: 'Payments',
+    label: 'Payment Approvals',
   },
   {
     href: '/admin/payment-methods',

@@ -20,6 +20,7 @@ interface SubmittedPayment {
   paidAt: string | null
   proofOfPaymentDataUrl: string | null
   proofUploadedAt: string | null
+  reference?: string | null
   manualEntry?: boolean
   adminNotes?: string | null
   // Digital payment fields
@@ -40,16 +41,16 @@ function fmt(n: number) {
 
 const STATUS_BADGE: Record<InvoiceStatus, { label: string; className: string; icon: React.ReactNode }> = {
   DRAFT:  { label: 'Draft',  className: 'bg-slate-700/50 text-slate-400 border-slate-600',       icon: <Clock className="w-3 h-3" /> },
-  UNPAID: { label: 'Unpaid', className: 'bg-amber-500/10 text-amber-300 border-amber-500/20',    icon: <Clock className="w-3 h-3" /> },
+  UNPAID: { label: 'Pending review', className: 'bg-amber-500/10 text-amber-300 border-amber-500/20',    icon: <Clock className="w-3 h-3" /> },
   PAID:   { label: 'Paid',   className: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20', icon: <CheckCircle className="w-3 h-3" /> },
-  VOID:   { label: 'Void',   className: 'bg-red-500/10 text-red-400 border-red-500/20',          icon: <XCircle className="w-3 h-3" /> },
+  VOID:   { label: 'Rejected',   className: 'bg-red-500/10 text-red-400 border-red-500/20',          icon: <XCircle className="w-3 h-3" /> },
 }
 
 const FILTERS: { key: FilterTab; label: string }[] = [
   { key: 'ALL',    label: 'All' },
-  { key: 'UNPAID', label: 'Unpaid' },
+  { key: 'UNPAID', label: 'Pending review' },
   { key: 'PAID',   label: 'Paid' },
-  { key: 'VOID',   label: 'Void' },
+  { key: 'VOID',   label: 'Rejected' },
 ]
 
 const PAYMENT_METHODS = ['GCash', 'Bank Transfer', 'Maya', 'Cash', 'Check', 'Other']
@@ -134,19 +135,23 @@ export default function AdminPaymentsPage() {
     }
   }
 
-  async function updateStatus(id: string, status: 'PAID' | 'UNPAID' | 'VOID') {
+  async function updateStatus(id: string, status: 'PAID' | 'VOID') {
+    const note = status === 'VOID' ? window.prompt('Reason for rejecting this payment:')?.trim() : ''
+    if (status === 'VOID' && !note) return
+    if (status === 'PAID' && !window.confirm('Approve this payment and activate the purchased subscription or seats?')) return
     setUpdatingId(id)
     try {
       const res = await fetch(`/api/admin/payments/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, note }),
       })
-      if (!res.ok) throw new Error('Failed to update')
+      if (!res.ok) { const result = await res.json(); throw new Error(result.error ?? 'Failed to update') }
       setPayments(prev => prev.map(p =>
         p.id === id ? { ...p, status, paidAt: status === 'PAID' ? new Date().toISOString() : null } : p
       ))
-      toast.success(`Marked as ${status.toLowerCase()}`)
+      toast.success(status === 'PAID' ? 'Payment approved' : 'Payment rejected')
+      await load()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to update')
     } finally {
@@ -300,30 +305,22 @@ export default function AdminPaymentsPage() {
                         <span className="text-[10px] text-slate-600 font-mono">PI: {payment.paymentIntentId.slice(0, 20)}…</span>
                       )}
                     </div>
+                    {payment.reference && <p className="text-xs mt-2 text-slate-300">Transfer reference: {payment.reference}</p>}
                     {payment.adminNotes && (
                       <p className="mt-2 text-xs text-slate-400 italic">Notes: {payment.adminNotes}</p>
                     )}
 
                     {/* Actions */}
-                    {payment.status !== 'VOID' && (
+                    {payment.status === 'UNPAID' && (payment.paymentProvider === 'MANUAL_QR' || payment.paymentProvider === 'MANUAL' || payment.manualEntry) && (
                       <div className="mt-4 flex gap-2">
-                        {payment.status !== 'PAID' && (
+                        {(
                           <button
                             onClick={() => updateStatus(payment.id, 'PAID')}
                             disabled={updatingId === payment.id}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-60 transition-colors"
                           >
                             {updatingId === payment.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
-                            Mark Paid
-                          </button>
-                        )}
-                        {payment.status === 'PAID' && (
-                          <button
-                            onClick={() => updateStatus(payment.id, 'UNPAID')}
-                            disabled={updatingId === payment.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold disabled:opacity-60 transition-colors"
-                          >
-                            Revert to Unpaid
+                            Approve payment
                           </button>
                         )}
                         <button
@@ -331,7 +328,7 @@ export default function AdminPaymentsPage() {
                           disabled={updatingId === payment.id}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs font-semibold disabled:opacity-60 transition-colors"
                         >
-                          <XCircle className="w-3.5 h-3.5" /> Void
+                          <XCircle className="w-3.5 h-3.5" /> Reject
                         </button>
                       </div>
                     )}

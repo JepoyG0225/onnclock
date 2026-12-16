@@ -45,6 +45,8 @@ export function mutationPermissions(path: string, method: string): Permission[] 
   if (at('/api/holidays') || at('/api/income-types')) return ['settings:write']
   if (at('/api/settings/approvers') || at('/api/settings/workflows')) return ['approvals:manage']
   if (at('/api/settings/role-permissions') || at('/api/settings/custom-roles') || at('/api/users')) return ['users:manage']
+  if (p === '/api/billing/webhook') return null
+  if (at('/api/billing')) return ['billing:manage']
   if (at('/api/settings/storage')) return ['billing:manage']
   if (at('/api/setup-journey')) return ['settings:write']
   if (at('/api/settings')) return ['settings:write']

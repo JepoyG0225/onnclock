@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth, requireSuperAdmin } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -5,6 +6,8 @@ import { prisma } from '@/lib/prisma'
 interface ProofPayload {
   proofOfPaymentDataUrl?: string | null
   proofUploadedAt?: string
+  reference?: string
+  reviewNote?: string
   manualEntry?: boolean
   adminNotes?: string | null
   // Digital payment fields (QR Ph / Maya)
@@ -22,6 +25,7 @@ export async function GET() {
   const invoices = await prisma.invoice.findMany({
     where: {
       notes: { not: null },
+      status: { not: 'DRAFT' },
     },
     orderBy: { createdAt: 'desc' },
     include: {
@@ -43,7 +47,7 @@ export async function GET() {
         }
       }
       // Show if: has proof image, manually recorded by admin, OR paid via digital provider (QR Ph / Maya)
-      const isDigitalPayment = !!(parsed.paymentProvider && parsed.paymentProvider !== 'MANUAL')
+      const isDigitalPayment = !!(parsed.paymentProvider && !['MANUAL', 'MANUAL_QR'].includes(parsed.paymentProvider))
       if (!parsed.proofOfPaymentDataUrl && !parsed.manualEntry && !isDigitalPayment) return null
 
       return {
@@ -58,7 +62,8 @@ export async function GET() {
         proofOfPaymentDataUrl: parsed.proofOfPaymentDataUrl ?? null,
         proofUploadedAt: parsed.proofUploadedAt ?? null,
         manualEntry: parsed.manualEntry ?? false,
-        adminNotes: parsed.adminNotes ?? null,
+        adminNotes: parsed.reviewNote || parsed.adminNotes || null,
+        reference: parsed.reference ?? null,
         // Digital payment fields — passed through for UI badge/display
         paymentProvider: parsed.paymentProvider ?? null,
         paymentIntentId: parsed.paymentIntentId ?? null,
@@ -70,12 +75,6 @@ export async function GET() {
   return NextResponse.json({ payments })
 }
 
-function nextInvoiceNo(existing: string | null): string {
-  const now = new Date()
-  const ym = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`
-  const seq = existing ? (parseInt(existing.split('-')[2] ?? '0', 10) + 1) : 1
-  return `INV-${ym}-${String(seq).padStart(4, '0')}`
-}
 
 export async function POST(req: NextRequest) {
   const { ctx, error } = await requireAuth()
@@ -112,11 +111,7 @@ export async function POST(req: NextRequest) {
     select: { id: true },
   })
 
-  const lastInvoice = await prisma.invoice.findFirst({
-    orderBy: { createdAt: 'desc' },
-    select: { invoiceNo: true },
-  })
-  const invoiceNo = nextInvoiceNo(lastInvoice?.invoiceNo ?? null)
+  const invoiceNo = `INV-${new Date().toISOString().slice(0, 7).replace('-', '')}-${randomUUID().slice(0, 12).toUpperCase()}`
 
   const now = new Date()
   const invoice = await prisma.invoice.create({

@@ -1,3 +1,4 @@
+import { requireBilling } from '@/lib/billing/manual'
 import { NextResponse } from 'next/server'
 import { requireAuth, requireAdminOrHR } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -6,7 +7,7 @@ import { ensureDefaultPaymentMethods } from '@/lib/billing/payment-methods'
 export async function GET() {
   const { ctx, error } = await requireAuth()
   if (error) return error
-  const denied = requireAdminOrHR(ctx)
+  const denied = await requireBilling(ctx)
   if (denied) return denied
 
   await ensureDefaultPaymentMethods()

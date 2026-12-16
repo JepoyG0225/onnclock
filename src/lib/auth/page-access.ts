@@ -72,7 +72,7 @@ export const PATH_REQUIRED_PERMISSIONS: Array<{
   { prefix: "/attendance/map", required: ["dtr:read"] },
   { prefix: "/employee-files", required: ["employees:read"] },
   { prefix: "/tax-annualization", required: ["payroll:read"] },
-  { prefix: "/billing", required: ["users:manage", "billing:manage"] },
+  { prefix: "/billing", required: ["billing:manage"] },
   { prefix: "/settings/attendance", required: ["settings:read"] },
   { prefix: "/settings/workflows", required: ["approvals:manage"] },
   { prefix: "/timesheets", required: ["dtr:read"] },
@@ -142,7 +142,7 @@ export const PATH_REQUIRED_PERMISSIONS: Array<{
   // so they can never lock themselves out). A custom role can still be
   // granted users:manage explicitly if the admin wants to share access.
   { prefix: "/settings/profile", required: [] },
-  { prefix: "/settings/billing", required: ["users:manage", "billing:manage"] },
+  { prefix: "/settings/billing", required: ["billing:manage"] },
   { prefix: "/settings/users", required: ["users:manage"] },
   { prefix: "/settings/permissions", required: ["users:manage"] },
   { prefix: "/settings/approvals", required: ["settings:write", "approvals:manage"] },

@@ -1,3 +1,4 @@
+import { requireBilling } from '@/lib/billing/manual'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth, requireAdminOrHR } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -10,7 +11,7 @@ export async function GET(
   const { id } = await params
   const { ctx, error } = await requireAuth()
   if (error) return error
-  const denied = requireAdminOrHR(ctx)
+  const denied = await requireBilling(ctx)
   if (denied) return denied
 
   await ensureDefaultPaymentMethods()
@@ -68,26 +69,7 @@ export async function GET(
   })
 }
 
-// Mark invoice as PAID (admin action for manual billing)
-export async function PATCH(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params
-  const { ctx, error } = await requireAuth()
-  if (error) return error
-  const denied = requireAdminOrHR(ctx)
-  if (denied) return denied
-
-  const invoice = await prisma.invoice.findFirst({
-    where: { id, companyId: ctx.companyId },
-  })
-  if (!invoice) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  const updated = await prisma.invoice.update({
-    where: { id },
-    data: { status: 'PAID', paidAt: new Date(), updatedAt: new Date() },
-  })
-
-  return NextResponse.json({ invoice: updated })
+// Approval is restricted to the system-admin review endpoint.
+export async function PATCH() {
+  return NextResponse.json({ error: 'Payments must be reviewed in System Admin > Payments.' }, { status: 403 })
 }
