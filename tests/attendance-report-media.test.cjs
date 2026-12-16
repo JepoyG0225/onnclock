@@ -65,3 +65,14 @@ test('image endpoint enforces report access and scoped lookup',async()=>{
  const api=loader({...auth,'@/lib/attendance/activities':{activityScope:async()=>({companyId:'c',departmentId:'d'})},'@/lib/prisma':{prisma:{attendanceScreenshot:{findFirst:async q=>{assert.equal(q.where.companyId,'c');assert.equal(q.where.dtrRecord.employee.departmentId,'d');return null}}}}})('src/app/api/attendance/reports/media/route.ts')
  assert.equal((await api.GET({nextUrl:new URL('https://test/?id=other-company&kind=capture')})).status,404)
 })
+test('selfies share a page only within the same employee and shift day',()=>{
+ const shift=(employeeId,date,id)=>({...record,employeeId,date,id,media:['Clock-in','Break start','Break end','Clock-out'].map((name,i)=>({kind:'selfie',id:id+i,label:name+' selfie',capturedAt:date+'T0'+i+':00:00Z',url:'/photo/'+id+i}))})
+ const records=[shift('e','2026-11-14','a'),shift('e','2026-11-15','b'),shift('f','2026-11-14','c')]
+ const html=renderToStaticMarkup(React.createElement(ReportPages,{data:{...data,employees:[employee,{...employee,id:'f'}],records},type:'selfies'}))
+ const pages=html.split('<section').slice(1)
+ assert.equal(pages.length,3)
+ for(const [i,id] of ['a','b','c'].entries()){
+  for(let n=0;n<4;n++)assert.ok(pages[i].includes('/photo/'+id+n))
+  assert.equal((pages[i].match(/<img /g)||[]).length,4)
+ }
+})

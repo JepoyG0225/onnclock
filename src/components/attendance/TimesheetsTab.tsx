@@ -1904,7 +1904,7 @@ export function TimesheetsTab() {
                                 <>
                                   <PermissionGate permission="dtr:approve"><Button size="sm" variant="outline" className="h-7 text-green-600" onClick={() => approveEmployeeWeek(group, 'APPROVED')}>
                                     <Check className="w-3 h-3 mr-1" />
-                                    Approve
+                                    {overtimePayEnabled && group.totalPendingOvertime > 0 ? 'Approve / Review OT' : 'Approve'}
                                   </Button></PermissionGate>
                                   <PermissionGate permission="dtr:approve"><Button size="sm" variant="outline" className="h-7 text-red-600" onClick={() => approveEmployeeWeek(group, 'REJECTED')}>
                                     <X className="w-3 h-3 mr-1" />
@@ -2048,8 +2048,8 @@ export function TimesheetsTab() {
                                             <td className="py-2 text-center">
                                               <div className="flex items-center justify-center gap-1">
                                                 {r.employee.trackTime && r.timeIn && r.timeOut && (st !== 'APPROVED' || (overtimePayEnabled && Number(r.pendingOvertimeHours ?? 0) > 0)) && (
-                                                  <PermissionGate permission="dtr:approve"><Button size="sm" variant="outline" className="h-6 w-6 p-0 text-green-600 hover:bg-green-50 hover:text-green-600" title={st === 'APPROVED' ? 'Review pending overtime' : 'Approve timesheet'} aria-label={st === 'APPROVED' ? 'Review pending overtime' : 'Approve timesheet'} disabled={isApproving} onClick={() => approveRecord(r.id, 'APPROVED')}>
-                                                    <Check className="w-3 h-3" />
+                                                  <PermissionGate permission="dtr:approve"><Button size="sm" variant="outline" className="h-7 px-2 text-green-700" disabled={isApproving} onClick={() => approveRecord(r.id, 'APPROVED')}>
+                                                    {overtimePayEnabled && r.overtimePayEnabled !== false && Number(r.pendingOvertimeHours ?? 0) > 0 ? (st === 'APPROVED' ? 'Review OT' : 'Approve / Review OT') : 'Approve'}
                                                   </Button></PermissionGate>
                                                 )}
                                                 {r.employee.trackTime && r.timeIn && r.timeOut && st !== 'REJECTED' && (

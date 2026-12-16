@@ -185,11 +185,26 @@ export function EvidenceReport({ data, type, printAll = false }: { data: Attenda
   const entries = data.employees.flatMap(employee => data.records.filter(r => r.employeeId === employee.id).flatMap(record => evidenceItems(record, type).map(item => ({ employee, record, item }))))
   const parts = entries.flatMap(entry => Array.from({ length: Math.max(1, Math.ceil(entry.item.photos.length / 2)) }, (_, part) => ({ ...entry, part, photos: entry.item.photos.slice(part * 2, part * 2 + 2) })))
   const pages: (typeof parts)[] = []
+  const dailySelfies = new Map<string, typeof parts>()
   for (const part of parts) {
+    if (type === 'selfies') {
+      const key = part.employee.id + ':' + part.record.date.slice(0,10)
+      let day = dailySelfies.get(key)
+      if (!day) {
+        day = []
+        dailySelfies.set(key, day)
+        pages.push(day)
+      }
+      day.push(part)
+      continue
+    }
     const previous = pages[pages.length - 1]
     // Keep two chronological screen captures together, without mixing employees.
     if (part.item.label === 'Screen capture' && previous?.length === 1 && previous[0].item.label === 'Screen capture' && previous[0].employee.id === part.employee.id) previous.push(part)
     else pages.push([part])
+  }
+  for (const day of dailySelfies.values()) {
+    day.sort((a,b) => (a.item.at ?? '9999').localeCompare(b.item.at ?? '9999'))
   }
   const pageCount = Math.max(1, Math.ceil(pages.length / pageSize))
   const currentPage = Math.min(page, pageCount - 1)
@@ -210,6 +225,7 @@ export function EvidenceReport({ data, type, printAll = false }: { data: Attenda
         <p className="text-sm mt-2">{group[0].employee.lastName}, {group[0].employee.firstName} / {group[0].employee.employeeNo}</p>
         <p className="text-xs text-slate-500 mt-1">Period: {periodLabel(data)} / {entries.length} entries</p>
       </header>
+      <div className={type === 'selfies' ? 'grid grid-cols-2 gap-x-4' : 'contents'}>
       {group.map(({record, item, photos, part}) => <div key={item.id + ':' + part} className="mb-3"><div className="border-l-4 border-[#ff5900] pl-3 mb-2"><h3 className="font-semibold">{item.label}{part > 0 ? ' (continued)' : ''}</h3>
         <p className="text-xs mt-1">Shift date: {record.date.slice(0,10)} / {phTime(record.timeIn)} - {phTime(record.timeOut)}</p>
         <p className="text-xs text-slate-500 mt-1">{item.at ? new Date(item.at).toLocaleString('en-PH', {timeZone:'Asia/Manila'}) + ' / Philippine time' : 'Capture time unavailable'}</p>
@@ -217,10 +233,11 @@ export function EvidenceReport({ data, type, printAll = false }: { data: Attenda
       {part === 0 && <>{item.description && <p className="whitespace-pre-wrap break-words text-sm mb-3">{item.description}</p>}{item.notes && <p className="whitespace-pre-wrap break-words text-sm mb-3"><strong>Notes: </strong>{item.notes}</p>}{item.activity && <ActivityLocation activity={item.activity} />}</>}
       <div className="space-y-3 my-3">{photos.map((url, i) => <figure key={url} className="activity-entry rounded-lg border border-slate-200 p-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={item.label + ' photo ' + (part * 2 + i + 1)} className="w-full object-contain" style={{height:group.length === 2 ? '2.6in' : '2.7in'}} />
+        <img src={url} alt={item.label + ' photo ' + (part * 2 + i + 1)} className="w-full object-contain" style={{height:type === 'selfies' ? Math.max(0.65, 8 / Math.ceil(group.length / 2) - 1.45) + 'in' : group.length === 2 ? '2.6in' : '2.7in'}} />
         <figcaption className="text-[10px] text-slate-500 mt-1">{item.label} / Image {part * 2 + i + 1} of {item.photos.length}</figcaption>
       </figure>)}</div>
       </div>)}
+      </div>
       <footer className="mt-auto border-t pt-3 text-[10px] text-slate-500 flex justify-between"><span>{entries.length} entries in report / {periodLabel(data)}</span><span>Page {offset + index + 1} of {pages.length}</span></footer>
     </section>)}
   </div>

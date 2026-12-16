@@ -155,7 +155,7 @@ export function TimeCorrectionDetailDialog({
             label="Requested Times"
             value={requestedTimes.length ? requestedTimes.join(' · ') : 'No time values supplied'}
           />
-          {request.status === 'PENDING' && request.canAct && <div className="rounded-xl border border-orange-200 bg-orange-50/40 p-4 sm:col-span-2"><label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={override} onChange={e=>{setOverride(e.target.checked);setAction('approve')}}/>Adjust requested times before approval</label>{override && <><p className="mt-2 text-xs text-slate-500">Enter replacement times in Philippine time. Blank fields keep the requested values. Original and adjusted times are recorded in the approval history.</p><div className="mt-3 grid grid-cols-2 gap-3">{([['timeIn','Clock-in'],['timeOut','Clock-out'],['breakIn','Break start'],['breakOut','Break end']] as const).map(([key,label])=><label key={key} className="text-xs">{label}<input type="time" value={times[key]} onChange={e=>setTimes(t=>({...t,[key]:e.target.value}))} className="mt-1 block w-full rounded-lg border bg-white p-2 text-sm"/></label>)}</div></>}</div>}
+          {request.status === 'PENDING' && request.canAct && <div className="rounded-xl border border-orange-200 bg-orange-50/40 p-4 sm:col-span-2"><Button type="button" variant="outline" size="sm" aria-expanded={override} disabled={submitting} onClick={()=>{setOverride(!override);setAction(override?null:'approve')}}>{override?'Cancel time edit':'Edit requested times'}</Button>{override && <><p className="mt-2 text-xs text-slate-500">Enter replacement times in Philippine time. Blank fields keep the requested values. Original and adjusted times are recorded in the approval history.</p><div className="mt-3 grid grid-cols-2 gap-3">{([['timeIn','Clock-in'],['timeOut','Clock-out'],['breakIn','Break start'],['breakOut','Break end']] as const).map(([key,label])=><label key={key} className="text-xs">{label}<input type="time" value={times[key]} onChange={e=>setTimes(t=>({...t,[key]:e.target.value}))} className="mt-1 block w-full rounded-lg border bg-white p-2 text-sm"/></label>)}</div></>}</div>}
           <DetailRow
             icon={<User className="h-4 w-4" />}
             label="Filed By"
@@ -202,7 +202,7 @@ export function TimeCorrectionDetailDialog({
           ? action
             ? (
                 <>
-                  <Button variant="outline" size="sm" onClick={() => { setAction(null); setAdminNotes('') }} disabled={submitting}>
+                  <Button variant="outline" size="sm" onClick={() => { setOverride(false); setAction(null); setAdminNotes('') }} disabled={submitting}>
                     Cancel
                   </Button>
                   <Button
