@@ -64,6 +64,7 @@ const employeeSchema = z.object({
   bankBic: z.string().optional(),
   isExemptFromTax: z.boolean().default(false),
   isMinimumWageEarner: z.boolean().default(false),
+  disableRestDayPremium: z.boolean().default(false),
   disableNightDifferential: z.boolean().default(false),
   disableHolidayPay: z.boolean().default(false),
   disableEarlyInOt: z.boolean().default(false),
@@ -406,6 +407,7 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
       payFrequency: 'SEMI_MONTHLY',
       isExemptFromTax: false,
       isMinimumWageEarner: false,
+      disableRestDayPremium: false,
       disableNightDifferential: false,
       disableHolidayPay: false,
       disableEarlyInOt: false,
@@ -977,6 +979,7 @@ const lastTab = tabs[tabs.length - 1]?.value ?? 'settings'
                 {([
                   { title: 'Attendance & pay', description: "Control how attendance affects this employee's pay.", items: [
                     { field: 'trackTime', label: 'Track Time (DTR-Based Pay)', desc: 'Compute payroll using attendance records.' },
+                    { field: 'disableRestDayPremium', label: 'Disable Rest-Day Premium Pay', desc: 'Ordinary rest days only. Monthly salary covers regular hours. Daily and hourly staff keep base pay. OT and night pay follow separate settings. Use only for confirmed exemptions.' },
                     { field: 'disableNightDifferential', label: 'Disable Night Differential Pay', desc: 'Exclude night differential pay for this employee. Recorded night hours remain available for attendance tracking.' },
                     { field: 'disableHolidayPay', label: 'Disable Holiday Pay', desc: 'Exclude holiday premiums and unworked holiday credits.' },
                     { field: 'disableLateDeduction', label: 'Disable Late Deduction', desc: 'Skip deductions for late arrivals and overbreaks.' },

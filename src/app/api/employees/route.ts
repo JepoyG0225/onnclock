@@ -50,6 +50,7 @@ const createEmployeeSchema = z.object({
   bankBic: z.string().optional(),
   isExemptFromTax: z.boolean().default(false),
   isMinimumWageEarner: z.boolean().default(false),
+  disableRestDayPremium: z.boolean().default(false),
   disableNightDifferential: z.boolean().default(false),
   disableHolidayPay: z.boolean().default(false),
   disableEarlyInOt: z.boolean().default(false),

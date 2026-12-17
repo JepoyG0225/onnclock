@@ -105,7 +105,7 @@ export const SETUP_STEPS: SetupStep[] = [
   {
     "id": "timesheets",
     "module": "Attendance",
-    "title": "Review timesheets and approval flow",
+    "title": "Review timesheets, rest-day pay and approvals",
     "description": "Review completed sessions and pending OT separately. Check half-day leave and corrected punches, then recompute affected editable payrolls after time corrections.",
     "href": "/timesheets",
     "permission": "dtr:read",

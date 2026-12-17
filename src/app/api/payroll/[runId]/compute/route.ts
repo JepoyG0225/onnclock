@@ -1118,7 +1118,12 @@ export async function POST(
     payrollInput.retroBasic=retroItems.reduce((n,r)=>n+r.basic,0)+corrections.reduce((n,r)=>n+r.basic,0)
     payrollInput.additionalTaxableIncome+=retroItems.reduce((n,r)=>n+r.other,0)+corrections.reduce((n,r)=>n+r.other,0)
     const restDayBreak = emp.workSchedule?.breakEnabled === false ? 0 : emp.workSchedule?.breakMinutes ?? 60
-    const restDayBreakdown = restDayPay(restRecords.map(d => ({ ...d, holidayType: holidayMap.get(d.date.toISOString().slice(0,10))?.type ?? d.holidayType })), date => deriveHourlyRate({ ...rateEmployee, basicSalary: salaryAt(history, date, Number(emp.basicSalary)) }, rateBasis), restDayBreak)
+    const restDayBreakdown = restDayPay(restRecords.map(d => ({ ...d, holidayType: holidayMap.get(d.date.toISOString().slice(0,10))?.type ?? d.holidayType })), date => deriveHourlyRate({ ...rateEmployee, basicSalary: salaryAt(history, date, Number(emp.basicSalary)) }, rateBasis), restDayBreak, {
+      disableRestDayPremium: emp.disableRestDayPremium,
+      monthly: emp.rateType === 'MONTHLY',
+      disableOt: !(overtimeEnabled || emp.overtimePayOverride) || (emp.disableEarlyInOt && emp.disableBeyondScheduleOt),
+      disableNight: !nightDifferentialEnabled || emp.disableNightDifferential,
+    })
     const restDayTotal = Number(restDayBreakdown.reduce((sum, row) => sum + row.total, 0).toFixed(2))
     payrollInput.additionalTaxableIncome += restDayTotal
     const result=computePayroll(payrollInput)

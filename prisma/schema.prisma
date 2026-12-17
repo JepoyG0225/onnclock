@@ -697,6 +697,7 @@ model Employee {
   // the company calendar marks the date as a holiday. Overrides the
   // engine's default Art. 94 behaviour on a per-employee basis — useful
   // for project-based / consultancy roles where holidays aren't paid.
+  disableRestDayPremium Boolean @default(false)
   disableNightDifferential Boolean @default(false)
   disableHolidayPay         Boolean @default(false)
   disableEarlyInOt           Boolean @default(false)

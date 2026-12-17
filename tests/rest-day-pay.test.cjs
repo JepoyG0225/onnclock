@@ -53,3 +53,13 @@ test('unresolved or newly approved rest-day shifts hold an already-computed payr
  const lib=loader({'@/lib/prisma':{prisma:{payslip:{findMany:async()=>[{employeeId:'e',calculationBasis:basis}]},dTRRecord:{findMany:async()=>[row]}}}})('src/lib/payroll/rest-day-review.ts')
  assert.ok(await lib.restDayPayrollIssue('r','c',day,day));row.restDayApproval='APPROVED';assert.ok(await lib.restDayPayrollIssue('r','c',day,day));basis.restDayBreakdown=[{attendanceId:'shift'}];assert.equal(await lib.restDayPayrollIssue('r','c',day,day),null)
 })
+test('monthly rest-day exclusion preserves attendance, independent OT and night choices and holiday rates',()=>{
+ const shift={...session,timeOut:at('23:36')}
+ const policy={monthly:true,disableRestDayPremium:true}
+ const row=pay([shift],()=>100,60,{...policy,disableOt:true,disableNight:true})[0]
+ assert.equal(row.total,0);assert.equal(row.attendanceId,'s');assert.equal(row.overtimeHours,6.6)
+ const extra=pay([shift],()=>100,60,policy)[0]
+ assert.equal(extra.regularPay,0);assert.ok(extra.overtimePay>0);assert.ok(extra.nightPay>0)
+ assert.equal(pay([session],()=>100,60,{disableRestDayPremium:true})[0].total,800)
+ assert.equal(pay([{...session,holidayType:'REGULAR'}],()=>100,60,policy)[0].total,2080)
+})

@@ -92,6 +92,7 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
     disableHolidayPay: (employee as { disableHolidayPay?: boolean }).disableHolidayPay ?? false,
     disableLateDeduction: (employee as { disableLateDeduction?: boolean }).disableLateDeduction ?? false,
     disableUndertimeDeduction: (employee as { disableUndertimeDeduction?: boolean }).disableUndertimeDeduction ?? false,
+    disableRestDayPremium: employee.disableRestDayPremium ?? false,
     disableNightDifferential: employee.disableNightDifferential ?? false,
     disableEarlyInOt: employee.disableEarlyInOt,
     disableBeyondScheduleOt: employee.disableBeyondScheduleOt,
