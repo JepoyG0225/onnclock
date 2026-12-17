@@ -16,7 +16,7 @@ import { scheduledHourlyPayDays } from '@/lib/payroll/scheduled-hours'
 import { hourlyCalculationBasis } from '@/lib/payroll/calculation-basis'
 import { payslipTotals } from '@/lib/payroll/payslip-totals'
 import { deriveDailyRate, deriveHourlyRate } from '@/lib/payroll/rates'
-import { loanInstallment } from '@/lib/payroll/loan-repayment'
+import { scheduledInstallment } from '@/lib/payroll/loan-repayment'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -495,6 +495,30 @@ export async function POST(
   const existingRepayments = await prisma.payslipLoanDeduction.findMany({
     where: { payslip: { payrollRunId: runId } }, select: { loanId: true, amount: true },
   })
+  // Count deferred principal here too, since carryover adds it separately below.
+  const scheduledThisMonth = new Map<string, number>()
+  if (run.payFrequency === 'SEMI_MONTHLY') {
+    const priorSlips = await prisma.payslip.findMany({
+      where: { employeeId: { in: affectedEmployeeIds }, payrollRunId: { not: runId }, payrollRun: {
+        companyId: scopedCompanyId, runType: 'REGULAR',
+        status: { in: ['COMPUTED', 'FOR_APPROVAL', 'APPROVED', 'LOCKED', 'DISBURSED'] },
+        periodEnd: { gte: contributionPeriod.monthStart },
+        OR: [{ periodEnd: { lt: run.periodEnd } }, { periodEnd: run.periodEnd, createdAt: { lt: run.createdAt } }],
+      } },
+      select: { calculationBasis: true, loanDeductions: { select: { loanId: true, amount: true } } },
+    })
+    for (const slip of priorSlips) {
+      const dues = readDeductionCarryover(slip.calculationBasis)?.loans ?? []
+      for (const loan of dues) {
+        scheduledThisMonth.set(loan.id, (scheduledThisMonth.get(loan.id) ?? 0) + Math.max(0, loan.amount - (loan.incoming ?? 0)))
+      }
+      for (const payment of slip.loanDeductions) {
+        if (!dues.some(d => d.id === payment.loanId)) {
+          scheduledThisMonth.set(payment.loanId, (scheduledThisMonth.get(payment.loanId) ?? 0) + Number(payment.amount))
+        }
+      }
+    }
+  }
   const restoredLoanAmounts = new Map(existingRepayments.map(d => [d.loanId, Number(d.amount)]))
   // A downstream payroll has consumed this run's carryover. Prevent stale chains.
   const laterPayroll = await prisma.payslip.findFirst({ where: {
@@ -956,7 +980,10 @@ export async function POST(
     const loanDeductions = emp.loans.filter(l => l.startDate <= run.periodEnd && l.manualPaidBalance == null).map(loan => {
       const balance = Number(loan.balance) + (restoredLoanAmounts.get(loan.id) ?? 0)
       const arrears = incoming?.loans.find(l => l.id === loan.id)?.deferred ?? 0
-      const installment = loan.cutoffInstallment != null ? Math.min(Number(loan.cutoffInstallment), balance) : loanInstallment(Number(loan.monthlyAmortization), periodDivisor, balance)
+      const installment = loan.cutoffInstallment != null ? Math.min(Number(loan.cutoffInstallment), balance) : scheduledInstallment(
+        loan.loanType, Number(loan.monthlyAmortization), periodDivisor, balance,
+        payrollConfig, mandatoryDeductionFrequency === 'MONTHLY', firstCutoff, scheduledThisMonth.get(loan.id) ?? 0,
+      )
       return { id: loan.id, type: loan.loanType, label: loan.loanNo || `${loan.loanType.replaceAll('_', ' ')} (${loan.id.slice(-6)})`, incoming: Math.min(balance, arrears), amount: Math.min(balance, installment + arrears) }
     }).filter(l => l.amount > 0)
 

@@ -275,7 +275,7 @@ export default function PayrollCycleSettingsCard({
                       </Select>
                     </div>
                   ))}
-                  <p className="text-xs text-gray-500">First-cutoff amounts are provisional. The second cutoff reconciles actual monthly earnings against contributions already collected. Cutoffs follow the earnings period, not payday. Recompute editable payrolls after changing these settings, earliest cutoff first.</p>
+                  <p className="text-xs text-gray-500">First-cutoff amounts are provisional. The second cutoff reconciles actual monthly earnings against contributions already collected. SSS and Pag-IBIG loans follow their respective schedules for semi-monthly payroll. Cutoffs follow the earnings period, not payday. Recompute editable payrolls after changing these settings, earliest cutoff first.</p>
                 </div>
                 <div className="grid gap-3 md:grid-cols-3">
                   {[

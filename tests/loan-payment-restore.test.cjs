@@ -55,3 +55,22 @@ test('confirmation, current balance and write permission are required',async()=>
  assert.equal(f.row().balance,735.25)
  assert.equal((await fixture(false).send({status:'FULLY_PAID',confirmed:true,expectedBalance:735.25})).status,403)
 })
+
+test('statutory loans follow agency cutoffs and credit earlier installments', () => {
+  const { scheduledInstallment } = loader()('src/lib/payroll/loan-repayment.ts')
+  const schedules = { sssSchedule: 'SECOND_CUTOFF', pagibigSchedule: 'FIRST_CUTOFF' }
+  const due = (type, first, prior = 0, config = schedules) =>
+    scheduledInstallment(type, 1500.73, 2, 5000, config, false, first, prior)
+  assert.equal(due('SSS_SALARY_LOAN', true), 0)
+  assert.equal(due('SSS_CALAMITY_LOAN', false), 1500.73)
+  assert.equal(due('SSS_SALARY_LOAN', false, 750.37), 750.36)
+  assert.equal(due('PAGIBIG_MULTI_PURPOSE', true), 1500.73)
+  assert.equal(due('PAGIBIG_CALAMITY', false, 1500.73), 0)
+  assert.equal(due('PAGIBIG_MULTI_PURPOSE', false, 750.37), 750.36)
+  assert.equal(due('PAGIBIG_MULTI_PURPOSE', false), 0)
+  assert.equal(due('SSS_SALARY_LOAN', false, 750.37, null), 750.36)
+  assert.equal(due('COMPANY_LOAN', true), 750.37)
+  assert.equal(due('CASH_ADVANCE', false), 750.37)
+  assert.equal(scheduledInstallment('SSS_SALARY_LOAN', 5200, 52 / 12, 5000, schedules, false, true, 0), 1200)
+  assert.equal(scheduledInstallment('SSS_SALARY_LOAN', 5200, 2, 100, schedules, false, false, 0), 100)
+})
