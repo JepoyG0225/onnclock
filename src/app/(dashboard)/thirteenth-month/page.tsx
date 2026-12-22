@@ -1,4 +1,6 @@
 "use client";
+import { months as MONTH_KEYS, replacePrior, coveredMonth, type PriorBasic } from '@/lib/payroll/prior-basic'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 
 import { AppSpinner } from '@/components/ui/AppSpinner';
 import ThirteenthPayrollActions, { ThirteenthDeadlineCountdown } from '@/components/payroll/ThirteenthPayrollActions';
@@ -21,7 +23,9 @@ import { Button } from "@/components/ui/button";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { useCurrency } from "@/hooks/useCurrency";
 
+
 interface ThirteenthMonthEntry {
+  priorBasic: PriorBasic | null;
   id: string;
   updatedAt: string;
   payrollRunId: string | null;
@@ -73,21 +77,6 @@ const MONTHS = [
   "Nov",
   "Dec",
 ];
-const MONTH_KEYS = [
-  "janBasic",
-  "febBasic",
-  "marBasic",
-  "aprBasic",
-  "mayBasic",
-  "junBasic",
-  "julBasic",
-  "augBasic",
-  "sepBasic",
-  "octBasic",
-  "novBasic",
-  "decBasic",
-] as const;
-
 function toDateInput(month: number, day: number, year: number): string {
   const dt = new Date(Date.UTC(year, month - 1, day));
   const y = dt.getUTCFullYear();
@@ -109,6 +98,7 @@ export default function ThirteenthMonthPage() {
   const [selectedEntry, setSelectedEntry] =
     useState<ThirteenthMonthEntry | null>(null);
 
+  const [savedMonths,setSavedMonths] = useState([1,12])
   async function load() {
     setLoading(true);
     try {
@@ -118,6 +108,7 @@ export default function ThirteenthMonthPage() {
 
       const s = data.settings as ThirteenthSettings | undefined;
       if (s) {
+        setSavedMonths([s.startMonth,s.endMonth])
         const wrapsAcrossYear =
           Number(s.startMonth) > Number(s.endMonth) ||
           (Number(s.startMonth) === Number(s.endMonth) &&
@@ -304,54 +295,9 @@ export default function ThirteenthMonthPage() {
         />
       </div>
 
-      {selectedEntry && (
-        <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-          onClick={() => setSelectedEntry(null)}
-        >
-          <div
-            className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900">
-                  {selectedEntry.employee.firstName}{" "}
-                  {selectedEntry.employee.lastName}
-                </h2>
-                <p className="text-sm text-gray-500">
-                  {selectedEntry.employee.employeeNo} -{" "}
-                  {selectedEntry.employee.department?.name}
-                </p>
-              </div>
-              <button
-                onClick={() => setSelectedEntry(null)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                x
-              </button>
-            </div>
-            <div className="grid grid-cols-6 gap-1.5 mb-4">
-              {MONTHS.map((m, i) => {
-                const val = Number(selectedEntry[MONTH_KEYS[i]]);
-                return (
-                  <div
-                    key={m}
-                    className={`rounded-lg p-2 text-center ${val > 0 ? "border border-blue-200 bg-blue-50" : "border border-gray-200 bg-gray-50"}`}
-                  >
-                    <p className="text-xs text-gray-400">{m}</p>
-                    <p
-                      className={`text-xs font-bold ${val > 0 ? "text-[var(--brand-primary)]" : "text-gray-400"}`}
-                    >
-                      {val > 0 ? peso(val) : "-"}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {selectedEntry && <PriorPayDialog entry={selectedEntry} coverage={savedMonths}
+        editable={canWrite && !selectedEntry.isPaid && !selectedEntry.payrollRunId && !computing}
+        close={()=>setSelectedEntry(null)} saved={()=>{setSelectedEntry(null);void load()}} />}
 
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
@@ -434,7 +380,8 @@ export default function ThirteenthMonthPage() {
                         onClick={() => setSelectedEntry(entry)}
                         className="text-xs font-medium text-[var(--brand-primary)] hover:underline"
                       >
-                        View breakdown
+                        {canWrite && !entry.isPaid && !entry.payrollRunId ? 'Edit monthly pay' : 'View breakdown'}
+                        {Object.keys(entry.priorBasic ?? {}).length > 0 && <span className="block text-xs text-slate-500">Includes prior pay</span>}
                       </button>
                     </td>
                   </tr>
@@ -446,4 +393,68 @@ export default function ThirteenthMonthPage() {
       </div>
     </div>
   );
+}
+
+
+function PriorPayDialog({entry,coverage,editable,close,saved}:{
+  entry:ThirteenthMonthEntry;coverage:number[];editable:boolean;close:()=>void;saved:()=>void
+}) {
+  const {fmt:peso}=useCurrency()
+  const old=entry.priorBasic ?? {}
+  const [inputs,setInputs]=useState(()=>MONTH_KEYS.map(k=>String(old[k] || '')))
+  const [reason,setReason]=useState('')
+  const [busy,setBusy]=useState(false)
+  const amounts=inputs.map(Number)
+  const prior=Object.fromEntries(MONTH_KEYS.map((key,i)=>[key,amounts[i]]))
+  const base=replacePrior(entry,old,{})
+  const preview=replacePrior(entry,old,prior)
+  const changed=MONTH_KEYS.some((key,i)=>amounts[i] !== (old[key] ?? 0))
+  async function save(e:React.FormEvent) {
+    e.preventDefault()
+    if (!editable || busy || !changed) return
+    setBusy(true)
+    try {
+      const res=await fetch('/api/thirteenth-month/compute',{method:'PATCH',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:entry.id,updatedAt:entry.updatedAt,amounts,reason})})
+      if (!res.ok) throw new Error((await res.json()).error)
+      toast.success('13th-month pay updated')
+      saved()
+    } catch (err) { toast.error(err instanceof Error ? err.message : 'Could not save prior pay') }
+    finally {setBusy(false)}
+  }
+  return <Dialog open onOpenChange={open=>{if(!open&&!busy)close()}}>
+    <DialogContent className="max-w-2xl max-h-[92dvh] overflow-y-auto">
+      <DialogHeader>
+        <DialogTitle>{entry.employee.lastName}, {entry.employee.firstName} · {entry.year}</DialogTitle>
+        <DialogDescription>{entry.employee.employeeNo} · {editable ?
+          'Enter only basic pay missing from OnClock for this coverage period. Clear an amount to remove it. Original payslips stay unchanged.' :
+          'Monthly basic pay breakdown · Read only'}</DialogDescription>
+      </DialogHeader>
+      <form onSubmit={save} className="space-y-4">
+        <div className="grid grid-cols-[3rem_1fr_1fr] items-center gap-2 text-sm">
+          <strong>Month</strong><strong className="text-right">OnClock</strong><strong className="text-right">Prior basic pay</strong>
+          {MONTH_KEYS.map((key,i)=> <div key={key} className="contents">
+            <span>{MONTHS[i]}</span><span className="text-right tabular-nums">{peso(base[key])}</span>
+            {editable && (coveredMonth(i+1,coverage[0],coverage[1]) || old[key]) ?
+              <input aria-label={MONTHS[i]+' prior basic pay'} className="min-w-0 rounded-lg border px-2 py-1.5 text-right" type="number" inputMode="decimal" step="0.01" min="0" max="99999999" placeholder="0.00" disabled={busy}
+                value={inputs[i]} onChange={e=>setInputs(inputs.map((v,j)=>i===j?e.target.value:v))}/> :
+              <span className="text-right">{peso(amounts[i])}</span>}
+          </div>)}
+        </div>
+        {editable && <label className="block text-sm">Reason for adjustment
+          <input className="mt-1 w-full rounded-lg border p-2" placeholder="e.g. January–June payroll from previous provider" required minLength={3} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/>
+        </label>}
+        <div className="sticky bottom-0 space-y-3 bg-white py-2">
+          <div className="flex flex-wrap justify-between gap-2 rounded-xl bg-blue-50 p-3 text-sm">
+            <span>Total basic pay <b>{peso(preview.totalBasicPaid)}</b></span>
+            <span>13th-month pay <b>{peso(preview.thirteenthAmount)}</b></span>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={close} disabled={busy}>Close</Button>
+            {editable && <Button type="submit" disabled={busy||!changed||reason.trim().length<3}>{busy?'Saving…':'Save adjustment'}</Button>}
+          </div>
+        </div>
+      </form>
+    </DialogContent>
+  </Dialog>
 }

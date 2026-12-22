@@ -2071,6 +2071,7 @@ model ThirteenthMonthLog {
   companyId        String
   employeeId       String
   year             Int
+  priorBasic       Json?
   janBasic         Decimal   @default(0) @db.Decimal(12, 2)
   febBasic         Decimal   @default(0) @db.Decimal(12, 2)
   marBasic         Decimal   @default(0) @db.Decimal(12, 2)

@@ -5,13 +5,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 
-type MonthField = 'janBasic' | 'febBasic' | 'marBasic' | 'aprBasic' | 'mayBasic' | 'junBasic' |
-  'julBasic' | 'augBasic' | 'sepBasic' | 'octBasic' | 'novBasic' | 'decBasic'
-
-const MONTH_FIELDS: MonthField[] = [
-  'janBasic', 'febBasic', 'marBasic', 'aprBasic', 'mayBasic', 'junBasic',
-  'julBasic', 'augBasic', 'sepBasic', 'octBasic', 'novBasic', 'decBasic',
-]
+import { months as MONTH_FIELDS, replacePrior, coveredMonth, type Month as MonthField, type PriorBasic } from '@/lib/payroll/prior-basic'
+import { logAudit } from '@/lib/audit'
 
 interface MonthlyData extends Record<MonthField, number> {
   totalBasicPaid: number
@@ -90,20 +85,26 @@ export async function POST(req: NextRequest) {
       monthData[MONTH_FIELDS[month - 1]] = payslips.reduce((sum, ps) => sum + earnedBasicPay(ps), 0)
     }
 
-    const totalBasicPaid = MONTH_FIELDS.reduce((sum, f) => sum + monthData[f], 0)
-    const proRatedMonths = MONTH_FIELDS.filter(f => monthData[f] > 0).length
-    const thirteenthAmount = Math.round((totalBasicPaid / 12) * 100) / 100
-
-    results.push({
-      employeeId: emp.id,
-      monthData: { ...monthData, totalBasicPaid, thirteenthAmount, proRatedMonths },
-    })
+    const existing = existingLogs.find(row => row.employeeId === emp.id)
+    const prior = (existing?.priorBasic ?? {}) as PriorBasic
+    for (const [index, key] of MONTH_FIELDS.entries()) {
+      if (existing && prior[key] && (!coveredMonth(index+1, coverageStartMonth, coverageEndMonth) ||
+        Math.round(Number(existing[key])*100) !== Math.round(monthData[key]*100) + Math.round(prior[key]!*100))) {
+        const employee = await prisma.employee.findFirst({where:{id:emp.id,companyId:ctx.companyId},select:{employeeNo:true}})
+        return NextResponse.json({error:'Payroll or coverage changed for '+employee?.employeeNo+' in '+key.slice(0,3)+'. Clear prior pay for this month, recompute, then enter only the missing amount.'},{status:409})
+      }
+    }
+    results.push({employeeId: emp.id, monthData: replacePrior(monthData, {}, prior)})
   }
 
   const saved=await prisma.$transaction(async tx=>{
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${ctx.companyId}))`
     if(await tx.thirteenthMonthLog.count({where:{companyId:ctx.companyId,year:targetYear,payrollRunId:{not:null},isPaid:false}}))return false
     if(await tx.thirteenthMonthLog.count({where:{companyId:ctx.companyId,year:targetYear,employeeId:{in:results.map(r=>r.employeeId)},isPaid:true}}))return false
+    if (await tx.thirteenthMonthLog.count({where:{companyId:ctx.companyId,year:targetYear}}) !== existingLogs.length) return false
+    if (existingLogs.length && await tx.thirteenthMonthLog.count({where:{
+      companyId:ctx.companyId, year:targetYear, OR:existingLogs.map(l=>({id:l.id,updatedAt:l.updatedAt}))
+    }}) !== existingLogs.length) return false
   await Promise.all(results.map(({ employeeId, monthData }) =>
     tx.thirteenthMonthLog.upsert({
       where: { employeeId_year: { employeeId, year: targetYear } },
@@ -118,7 +119,7 @@ export async function POST(req: NextRequest) {
   ))
     return true
   },{timeout:60000,maxWait:10000})
-  if(!saved)return NextResponse.json({error:'Payment state changed during computation. Refresh the page.'},{status:409})
+  if(!saved)return NextResponse.json({error:'Payroll data changed during computation. Refresh the page.'},{status:409})
 
   return NextResponse.json({
     computed: results.length,
@@ -129,4 +130,41 @@ export async function POST(req: NextRequest) {
     },
     totalAmount: results.reduce((sum, r) => sum + r.monthData.thirteenthAmount, 0),
   })
+}
+
+export async function PATCH(req: NextRequest) {
+  const {ctx,error} = await requireAuth()
+  if (error) return error
+  if (!await ctxHasPermission(ctx,'payroll:write')) return NextResponse.json({error:'Payroll write access is required.'},{status:403})
+  const parsed = z.object({
+    id:z.string().min(1), updatedAt:z.string().datetime(), reason:z.string().trim().min(3).max(500),
+    amounts:z.array(z.number().nonnegative().max(99999999).multipleOf(0.01)).length(12),
+  }).safeParse(await req.json().catch(()=>null))
+  if (!parsed.success) return NextResponse.json({error:'Enter 12 valid monthly amounts and a reason.'},{status:422})
+  const {id,updatedAt,reason,amounts} = parsed.data
+  const result = await prisma.$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${ctx.companyId}))`
+    const where = {id,companyId:ctx.companyId,updatedAt:new Date(updatedAt),isPaid:false,payrollRunId:null}
+    const row = await tx.thirteenthMonthLog.findFirst({where,include:{
+      company:{select:{thirteenthPayStartMonth:true,thirteenthPayEndMonth:true}},
+    }})
+    if (!row) return null
+    const priorBasic: PriorBasic = {}
+    for (const [i,key] of MONTH_FIELDS.entries()) {
+      if (!amounts[i]) continue
+      if (!coveredMonth(i+1,row.company.thirteenthPayStartMonth ?? 1,row.company.thirteenthPayEndMonth ?? 12)) {
+        return {error:'Clear amounts outside the saved coverage period.'}
+      }
+      priorBasic[key] = amounts[i]
+    }
+    const values = replacePrior(row,(row.priorBasic ?? {}) as PriorBasic,priorBasic)
+    if (values.totalBasicPaid >= 1e10) return {error:'Total basic pay exceeds the supported amount.'}
+    const saved = await tx.thirteenthMonthLog.updateMany({where,data:{priorBasic,...values}})
+    if (!saved.count) return null
+    return {before:row.priorBasic,priorBasic}
+  })
+  if (!result) return NextResponse.json({error:'Entry changed or linked to payroll. Refresh before editing.'},{status:409})
+  if ('error' in result) return NextResponse.json({error:result.error},{status:422})
+  await logAudit(ctx,'UPDATE','ThirteenthMonthLog',id,{description:reason,oldValues:{priorBasic:result.before},newValues:{priorBasic:result.priorBasic}})
+  return NextResponse.json({saved:true})
 }

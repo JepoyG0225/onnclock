@@ -61,3 +61,9 @@ test('setup catalog covers recent modules with unique stable IDs and current nav
 });
 
 test('international pilot is an optional review step with a stable settings destination',()=>{const {SETUP_STEPS}=loader()('src/lib/onboarding/setup-journey.ts');const step=SETUP_STEPS.find(s=>s.id==='international-pilot');assert.equal(step.href,'/settings/international');assert.equal(step.automatic,null);assert.equal(step.permission,'settings:read');assert.match(step.description,/Optional/)});
+
+test('year-end setup points payroll reviewers to prior basic pay',()=>{
+ const step=loader()('src/lib/onboarding/setup-journey.ts').SETUP_STEPS.find(s=>s.id==='year-end')
+ assert.equal(step.href,'/thirteenth-month')
+ assert.match(step.description,/prior basic pay/)
+})

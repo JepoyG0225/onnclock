@@ -64,3 +64,50 @@ test('annual computation counts cross-month cutoffs by ending month and excludes
 test('generated unpaid source logs block recomputation before any payroll amounts change',async()=>{
  const api=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'company'}})},'@/lib/auth/effective-permissions':{ctxHasPermission:async()=>true},'@/lib/prisma':{prisma:{thirteenthMonthLog:{findMany:async()=>[{payrollRunId:'run',isPaid:false}]}}}})('src/app/api/thirteenth-month/compute/route.ts');assert.equal((await api.POST({json:async()=>({year:2026})})).status,409)
 })
+
+test('editing historical months replaces prior amounts without duplicating payroll',()=>{
+ const {months,replacePrior,coveredMonth}=loader()('src/lib/payroll/prior-basic.ts')
+ const base=Object.fromEntries(months.map(k=>[k,k==='novBasic'?10000:0]))
+ const first=replacePrior(base,{}, {janBasic:12000,novBasic:2000})
+ assert.equal(first.thirteenthAmount,2000)
+ assert.equal(first.proRatedMonths,2)
+ const edited=replacePrior(first,{janBasic:12000,novBasic:2000},{janBasic:14000})
+ assert.equal(edited.novBasic,10000)
+ assert.equal(edited.totalBasicPaid,24000)
+ assert.equal(replacePrior(edited,{janBasic:14000},{}).thirteenthAmount,833.33)
+ assert.equal(coveredMonth(1,11,3),true)
+ assert.equal(coveredMonth(6,11,3),false)
+})
+
+test('prior pay requires write access and a current, unlinked, unpaid company record', async()=>{
+ let write=false, stored
+ const tx={$executeRaw:async()=>{},thirteenthMonthLog:{findFirst:async({where})=>{
+   assert.equal(where.companyId,'company');assert.equal(where.isPaid,false);assert.equal(where.payrollRunId,null)
+   assert.equal(where.updatedAt.toISOString(),'2026-12-01T00:00:00.000Z')
+   if(where.id!=='editable')return null
+   const {months}=loader()('src/lib/payroll/prior-basic.ts')
+   return {...Object.fromEntries(months.map(k=>[k,0])),company:{}}
+ },updateMany:async({data})=>{stored=data;return {count:1}}}}
+ const api=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'company'}})},'@/lib/auth/effective-permissions':{ctxHasPermission:async(_,p)=>write&&p==='payroll:write'},'@/lib/prisma':{prisma:{$transaction:async f=>f(tx)}},'@/lib/audit':{logAudit:async()=>{}}})('src/app/api/thirteenth-month/compute/route.ts')
+ const edit=(id,value)=>api.PATCH({json:async()=>({id,amounts:[value,...Array(11).fill(0)],reason:'Prior payroll',updatedAt:'2026-12-01T00:00:00.000Z'})})
+ assert.equal((await edit('editable',12000)).status,403)
+ write=true
+ assert.equal((await edit('editable',-1)).status,422)
+ assert.equal((await edit('locked',12000)).status,409)
+ assert.equal(stored,undefined)
+ assert.equal((await edit('editable',12000)).status,200)
+ assert.equal(stored.thirteenthAmount,1000)
+ assert.equal(stored.priorBasic.janBasic,12000)
+})
+
+test('annual recompute preserves prior amounts and stops on possible overlap',async()=>{
+ let basic=0,saved
+ const row={id:'row',employeeId:'emp',janBasic:12000,priorBasic:{janBasic:12000},updatedAt:new Date()}
+ const tx={$executeRaw:async()=>{},thirteenthMonthLog:{count:async({where})=>where.isPaid!==undefined?0:1,upsert:async({update})=>{saved=update}}}
+ const api=loader({'@/lib/api-auth':{requireAuth:async()=>({ctx:{companyId:'company'}})},'@/lib/auth/effective-permissions':{ctxHasPermission:async()=>true},'@/lib/prisma':{prisma:{thirteenthMonthLog:{findMany:async()=>[row]},company:{findUnique:async()=>({})},employee:{findMany:async()=>[{id:'emp'}],findFirst:async()=>({employeeNo:'001'})},payslip:{findMany:async({where})=>where.payrollRun.periodEnd.gte.getUTCMonth()===0?[{basicSalary:basic}]:[]},$transaction:async f=>f(tx)}}})('src/app/api/thirteenth-month/compute/route.ts')
+ const compute=()=>api.POST({json:async()=>({year:2026})})
+ assert.equal((await compute()).status,200)
+ assert.equal(saved.thirteenthAmount,1000)
+ basic=12000
+ assert.equal((await compute()).status,409)
+})

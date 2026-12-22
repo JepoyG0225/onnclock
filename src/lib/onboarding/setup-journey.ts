@@ -236,7 +236,7 @@ export const SETUP_STEPS: SetupStep[] = [
     "id": "year-end",
     "module": "Payroll & finance",
     "title": "Review 13th month and final pay",
-    "description": "Check year-end and separation calculations before your first payout.",
+    "description": "Review prior basic pay for months missing from OnClock, then check year-end and separation calculations.",
     "href": "/thirteenth-month",
     "permission": "payroll:read",
     "automatic": null,

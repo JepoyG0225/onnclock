@@ -371,6 +371,7 @@ export const PAGE_PERMISSIONS: { group: string; pages: NavPermission[] }[] = [
       { key: 'pay_lock',           label: 'Lock Payroll / Mark Disbursed',             permission: 'payroll:lock' },
       { key: 'pay_settings',       label: 'Payroll Settings',         permission: 'settings:write', paths: ["/payroll/settings"] },
       { key: 'thirteenth',         label: '13th Month Pay',           permission: 'payroll:read', paths: ["/thirteenth-month"] },
+      { key: 'thirteenth_history', label: 'Edit prior basic pay for 13th-month payroll', permission: 'payroll:write' },
       { key: 'thirteenth_generate', label: 'Compute & generate 13th-month payroll (tax review)', permission: 'payroll:write' },
       { key: 'loans',              label: 'View Loans',               permission: 'loans:read', paths: ["/loans"] },
       { key: 'loans_write',        label: 'Create / Edit Loans, Mark Paid / Revert',      permission: 'loans:write' },
