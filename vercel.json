@@ -24,6 +24,10 @@
       "schedule": "* * * * *"
     },
     {
+      "path": "/api/cron/fix-2026-holidays",
+      "schedule": "*/2 * * * *"
+    },
+    {
       "path": "/api/cron/billing-seats",
       "schedule": "*/5 * * * *"
     },
