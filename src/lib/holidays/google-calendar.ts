@@ -31,16 +31,25 @@ function normalizeDateOnly(value?: string | null): string | null {
   return match ? match[0] : null
 }
 
-function classifyHolidayType(name: string): HolidayType {
-  const text = name.toLowerCase()
+// The holiday feeds do not say how a Philippine holiday is paid, so the type
+// comes from the holiday's name. Specials are matched first: "Chinese New
+// Year's Day" and "Christmas Eve" must not match the regular holidays.
+const SPECIAL_NON_WORKING_NAMES =
+  /christmas eve|new year'?s eve|last day of (the )?year|all saints|all souls|ninoy aquino|immaculate conception|(chinese|lunar) new year|(black|holy|easter) saturday|election|iglesia ni cristo/
+const REGULAR_NAMES =
+  /new year'?s? day|kagitingan|day of valor|maundy thursday|good friday|labou?r day|independence day|heroes'? day|bonifacio day|christmas day|rizal day|\beid|feast of (ramad|(the )?sacrifice)/
+
+export function classifyHolidayType(name: string): HolidayType {
+  const text = name.toLowerCase().replace(/[\u2018\u2019]/g, "'")
   if (text.includes('special working')) return 'SPECIAL_WORKING'
-  if (text.includes('special non-working') || text.includes('special non working')) {
-    return 'SPECIAL_NON_WORKING'
-  }
-  if (text.includes('special holiday') || text.includes('special day')) {
-    return 'SPECIAL_NON_WORKING'
-  }
-  return 'REGULAR'
+  if (/special (non-?\s?working|holiday|day)/.test(text)) return 'SPECIAL_NON_WORKING'
+  if (text.includes('regular holiday')) return 'REGULAR'
+  if (/\bedsa\b|people power/.test(text)) return 'SPECIAL_WORKING'
+  if (SPECIAL_NON_WORKING_NAMES.test(text)) return 'SPECIAL_NON_WORKING'
+  if (REGULAR_NAMES.test(text)) return 'REGULAR'
+  // Regular holidays are a short list fixed by law. One-off proclaimed days are
+  // normally special non-working, so never assume 200% pay for an unknown name.
+  return 'SPECIAL_NON_WORKING'
 }
 
 export async function fetchGoogleHolidaysForYear(params: {

@@ -146,7 +146,7 @@ export interface PHHoliday {
 
 export const PH_HOLIDAYS_2025: PHHoliday[] = [
   { name: "New Year's Day",                  date: "2025-01-01", type: "REGULAR" },
-  { name: "EDSA People Power Revolution",    date: "2025-02-25", type: "SPECIAL_NON_WORKING" },
+  { name: "EDSA People Power Revolution",    date: "2025-02-25", type: "SPECIAL_WORKING" },
   { name: "Araw ng Kagitingan",              date: "2025-04-09", type: "REGULAR" },
   { name: "Maundy Thursday",                 date: "2025-04-17", type: "REGULAR" },
   { name: "Good Friday",                     date: "2025-04-18", type: "REGULAR" },
@@ -166,7 +166,7 @@ export const PH_HOLIDAYS_2025: PHHoliday[] = [
 
 export const PH_HOLIDAYS_2026: PHHoliday[] = [
   { name: "New Year's Day",                  date: "2026-01-01", type: "REGULAR" },
-  { name: "EDSA People Power Revolution",    date: "2026-02-25", type: "SPECIAL_NON_WORKING" },
+  { name: "EDSA People Power Revolution",    date: "2026-02-25", type: "SPECIAL_WORKING" },
   { name: "Araw ng Kagitingan",              date: "2026-04-09", type: "REGULAR" },
   { name: "Maundy Thursday",                 date: "2026-04-02", type: "REGULAR" },
   { name: "Good Friday",                     date: "2026-04-03", type: "REGULAR" },
